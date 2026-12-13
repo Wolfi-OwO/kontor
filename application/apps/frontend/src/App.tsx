@@ -8,6 +8,7 @@ import { Invoices, InvoiceDetail, NewInvoice, Payments } from './pages/Finance.t
 import { SettingsPage } from './pages/Settings.tsx';
 import { Soon } from './pages/Soon.tsx';
 import { ProposalDetail, Proposals } from './pages/Proposals.tsx';
+import { Followups } from './pages/Followups.tsx';
 import { ProjectDetail, Projects } from './pages/Projects.tsx';
 
 const NAV: { group: string; items: [string, string, string?][] }[] = [
@@ -16,7 +17,7 @@ const NAV: { group: string; items: [string, string, string?][] }[] = [
     { group: 'Projects', items: [['/projects', 'Projects & time']] },
     { group: 'Finance', items: [['/invoices', 'Invoices'], ['/payments', 'Payments & receipts']] },
     { group: 'Marketing', items: [['/marketing', 'Marketing dashboard', 'P6'], ['/seo', 'SEO assistant', 'P6'], ['/ads', 'Google Ads', 'P6']] },
-    { group: 'Communication', items: [['/inbox', 'Inbox', 'P4'], ['/followups', 'Follow-ups', 'P7']] },
+    { group: 'Communication', items: [['/inbox', 'Inbox', 'P4'], ['/followups', 'Follow-ups']] },
     { group: 'System', items: [['/automations', 'Automations', 'P7'], ['/settings', 'Settings'], ['/audit', 'Audit log', 'P8']] },
 ];
 
@@ -56,6 +57,7 @@ export function App() {
                     <Route path="/invoices/new" element={<NewInvoice />} />
                     <Route path="/invoices/:id" element={<InvoiceDetail />} />
                     <Route path="/payments" element={<Payments />} />
+                    <Route path="/followups" element={<Followups />} />
                     <Route path="/proposals" element={<Proposals />} />
                     <Route path="/proposals/:id" element={<ProposalDetail />} />
                     <Route path="/projects" element={<Projects />} />

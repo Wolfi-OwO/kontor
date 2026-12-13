@@ -56,3 +56,6 @@ router.get('/projects/:id', requireAuth, proj.get);
 router.patch('/projects/:id', requireAuth, proj.patch);
 router.post('/projects/:id/time', requireAuth, proj.addTime);
 router.post('/projects/:id/invoice-draft', requireAuth, proj.invoice);
+
+import * as follow from '../handlers/followup.handlers.ts';
+router.get('/followups', requireAuth, follow.list);

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 - 2026-12-13
+- Proposals: written from the lead's measured findings, editable, prices only from me, approve to freeze, PDF. A model failure is shown as an error and never replaced by invented text.
+- Accepting a proposal creates a project with starter tasks and marks the lead won.
+- Projects and time tracking: hours, effective hourly rate, invoiced and paid net, draft invoice from hours.
+- Follow-ups: overdue invoices, quiet proposals, expiring offers, due tasks and idle leads, each with its measured reason.
+- Phone layout fixes (tables, grid), Menu button hidden on desktop, favicon.
+- Gmail is not in this release.
+
 ## 0.1.0 - 2026-12-13
 First release.
 - Sign-in with hashed sessions, CSRF protection, login rate limit, audit log (append-only by database trigger).

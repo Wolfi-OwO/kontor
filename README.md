@@ -2,9 +2,9 @@
 
 My private workspace for finding clients, writing proposals, running projects and issuing invoices. Everything that leaves the system (email, proposal, invoice) is a draft until I approve it.
 
-Status: v0.1.0. Working end to end: sign-in, company settings, lead discovery from OpenStreetMap, a drag-and-drop pipeline, website analysis with evidence and an explained score, invoices with gapless Austrian numbering, payments, receipts, credit notes and PDFs, and a dashboard computed from real rows.
+Status: v0.2.0. Working end to end: sign-in, company settings, lead discovery from OpenStreetMap, a drag-and-drop pipeline, website analysis with evidence and an explained score, proposals written from the measured findings (editable draft, my own prices, approval, PDF), accepting a proposal creates a project with starter tasks, time tracking with the effective hourly rate and a draft invoice from hours, invoices with gapless Austrian numbering, payments, receipts, credit notes and PDFs, follow-ups with the measured reason for every flag, and a dashboard computed from real rows.
 
-Not built yet (the sidebar marks these with their phase): proposals and proposal PDFs, Gmail, projects and time tracking, SEO and Google Ads, automations and nurturing, the AI assistant. See `documentation/roadmap.md`. Google Places search is only wired to its key check.
+Not built yet (the sidebar marks these with their phase): Gmail (needs real Google OAuth credentials to test, so I did not ship untested code), SEO and Google Ads, automations and nurturing drafts, the AI assistant. Proposals in Italian and Slovenian need a language model (`AI_PROVIDER`); the template writer covers German and English. See `documentation/roadmap.md`. Google Places search is only wired to its key check.
 
 ## Tech stack
 TypeScript, Express 5, PostgreSQL 16 (plain SQL migrations), zod, pdfkit, React 19 + Vite, vitest. Run with tsx.

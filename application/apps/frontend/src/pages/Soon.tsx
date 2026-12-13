@@ -5,7 +5,7 @@ const PHASE: Record<string, string> = {
     P7: 'Phase 7: automations, follow-ups and the AI assistant', P8: 'Phase 8: production review',
 };
 const MAP: Record<string, string> = { '/inbox': 'P4', '/marketing': 'P6', '/seo': 'P6', '/ads': 'P6',
-    '/assistant': 'P7', '/activity': 'P7', '/followups': 'P7', '/automations': 'P7', '/audit': 'P8' };
+    '/assistant': 'P7', '/activity': 'P7', '/automations': 'P7', '/audit': 'P8' };
 
 /** Honest placeholder: says what is planned instead of showing fake data. */
 export function Soon() {
