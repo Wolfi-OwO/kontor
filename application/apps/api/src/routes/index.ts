@@ -39,3 +39,20 @@ router.get('/payments/:id/receipt.pdf', requireAuth, fin.receiptPdf);
 router.get('/discovery/industries', requireAuth, crm.industries);
 router.post('/discovery/search', requireAuth, crm.discover);
 router.post('/discovery/import', requireAuth, crm.importLeads);
+
+import * as prop from '../handlers/proposal.handlers.ts';
+router.get('/proposals', requireAuth, prop.list);
+router.post('/leads/:id/proposals', requireAuth, prop.create);
+router.get('/proposals/:id', requireAuth, prop.get);
+router.patch('/proposals/:id', requireAuth, prop.patch);
+router.post('/proposals/:id/approve', requireAuth, prop.approve);
+router.post('/proposals/:id/decline', requireAuth, prop.decline);
+router.post('/proposals/:id/accept', requireAuth, prop.accept);
+router.get('/proposals/:id/pdf', requireAuth, prop.pdf);
+
+import * as proj from '../handlers/project.handlers.ts';
+router.get('/projects', requireAuth, proj.list);
+router.get('/projects/:id', requireAuth, proj.get);
+router.patch('/projects/:id', requireAuth, proj.patch);
+router.post('/projects/:id/time', requireAuth, proj.addTime);
+router.post('/projects/:id/invoice-draft', requireAuth, proj.invoice);

@@ -9,6 +9,8 @@ import { hashPassword } from '../src/lib/password.ts';
 import { createUser } from '../src/repository/auth.repository.ts';
 import { createLead, moveLead } from '../src/repository/crm.repository.ts';
 import { createDraft, issue, recordPayment, issueReceipt } from '../src/services/invoice.service.ts';
+import * as proposals from '../src/services/proposal.service.ts';
+import { addTime } from '../src/services/project.service.ts';
 
 if (!/demo/i.test(new URL(config.databaseUrl).pathname)) throw new Error('Refusing to seed: DATABASE_URL is not a demo database');
 await migrate();
@@ -34,7 +36,30 @@ for (const [name, industry, city, website, stage, score] of leads) {
 await pool.query("UPDATE companies SET tags = '{demo}', street = 'Demostraße 3', postal_code = '9500'");
 await pool.query("INSERT INTO tasks (title, lead_id, due_at, priority) SELECT 'Angebot nachfassen', id, now() + interval '2 days', 'high' FROM leads WHERE stage = 'proposal_sent'");
 
-const company = (await pool.query("SELECT company_id FROM leads WHERE stage = 'won'")).rows[0].company_id;
+// Measured-looking findings for three leads (demo values), then proposals through the real service
+const findings: [string, string, string, object][] = [
+    ['mobile', 'major', 'No viewport meta tag.', { viewport: null }], ['accessibility', 'minor', '5 of 8 images have no alt text.', { images: 8, withoutAlt: 5 }],
+    ['conversion', 'major', 'No tap-to-call link, email link or form.', { tel: false, mail: false, form: false }], ['seo', 'minor', 'No meta description.', { description: null }],
+];
+for (const [i, stage] of [[2, 'qualified'], [4, 'proposal_sent'], [5, 'won']] as const) {
+    await pool.query('UPDATE companies SET website = $2 WHERE id = (SELECT company_id FROM leads WHERE id = $1)', [ids[i], `https://demo-${i}.example`]);
+    for (const [cat, sev, msg, ev] of findings) await pool.query('INSERT INTO website_findings (lead_id, url, category, severity, message, evidence) VALUES ($1,$2,$3,$4,$5,$6)', [ids[i], `https://demo-${i}.example`, cat, sev, msg, JSON.stringify(ev)]);
+    void stage;
+}
+const wonProposal = await proposals.createForLead(ids[5]!, undefined, 'seed');
+await proposals.patch(wonProposal, { items: [{ description: 'Responsive Webseite mit Online-Terminbuchung (Demo)', quantityMilli: 1000, unitNetCents: 180000, optional: false }, { description: 'Fotoshooting vor Ort (Demo)', quantityMilli: 1000, unitNetCents: 45000, optional: true }] }, 'seed');
+await proposals.approve(wonProposal, 'seed');
+const { projectId } = await proposals.accept(wonProposal, 'seed');
+await addTime(projectId, { minutes: 150, startedAt: '2026-12-01T08:30:00Z', note: 'Kick-off und Struktur' }, 'seed');
+await addTime(projectId, { minutes: 270, startedAt: '2026-12-03T08:00:00Z', note: 'Umsetzung Startseite' }, 'seed');
+await pool.query("UPDATE projects SET status = 'in_progress', deadline = current_date + 12 WHERE id = $1", [projectId]);
+await pool.query("UPDATE tasks SET done_at = now() WHERE project_id = $1 AND title IN ('Kick-off und Zugangsdaten klären','Inhalte und Bilder einsammeln')", [projectId]);
+const sentProposal = await proposals.createForLead(ids[4]!, undefined, 'seed');
+await proposals.patch(sentProposal, { items: [{ description: 'Webseite mit Terminbuchung (Demo)', quantityMilli: 1000, unitNetCents: 150000, optional: false }] }, 'seed');
+await proposals.approve(sentProposal, 'seed');
+await proposals.createForLead(ids[2]!, undefined, 'seed'); // left as an unpriced draft
+
+const company = (await pool.query("SELECT company_id FROM leads WHERE id = $1", [ids[5]])).rows[0].company_id;
 const mk = async (desc: string, net: number) => createDraft({ companyId: company, serviceFrom: '2026-11-01', serviceTo: '2026-11-30', lines: [{ description: desc, quantityMilli: 1000, unitNetCents: net }] }, 'seed');
 const a = await mk('Webseite mit Online-Terminbuchung (Demo)', 180000); await issue(a, 'seed');
 const p = await recordPayment(a, { amountCents: 216000, paidOn: new Date().toISOString().slice(0, 10) }, 'seed'); await issueReceipt(p.paymentId, 'seed');

@@ -7,11 +7,13 @@ import { Pipeline, LeadDetail } from './pages/Pipeline.tsx';
 import { Invoices, InvoiceDetail, NewInvoice, Payments } from './pages/Finance.tsx';
 import { SettingsPage } from './pages/Settings.tsx';
 import { Soon } from './pages/Soon.tsx';
+import { ProposalDetail, Proposals } from './pages/Proposals.tsx';
+import { ProjectDetail, Projects } from './pages/Projects.tsx';
 
 const NAV: { group: string; items: [string, string, string?][] }[] = [
     { group: 'Overview', items: [['/', 'Dashboard'], ['/assistant', 'AI Assistant', 'P7'], ['/activity', 'Activity', 'P7']] },
-    { group: 'Sales', items: [['/discover', 'Discover leads'], ['/pipeline', 'Pipeline & CRM'], ['/proposals', 'Proposals', 'P4']] },
-    { group: 'Projects', items: [['/projects', 'Projects', 'P2'], ['/time', 'Time tracking', 'P2']] },
+    { group: 'Sales', items: [['/discover', 'Discover leads'], ['/pipeline', 'Pipeline & CRM'], ['/proposals', 'Proposals']] },
+    { group: 'Projects', items: [['/projects', 'Projects & time']] },
     { group: 'Finance', items: [['/invoices', 'Invoices'], ['/payments', 'Payments & receipts']] },
     { group: 'Marketing', items: [['/marketing', 'Marketing dashboard', 'P6'], ['/seo', 'SEO assistant', 'P6'], ['/ads', 'Google Ads', 'P6']] },
     { group: 'Communication', items: [['/inbox', 'Inbox', 'P4'], ['/followups', 'Follow-ups', 'P7']] },
@@ -54,6 +56,10 @@ export function App() {
                     <Route path="/invoices/new" element={<NewInvoice />} />
                     <Route path="/invoices/:id" element={<InvoiceDetail />} />
                     <Route path="/payments" element={<Payments />} />
+                    <Route path="/proposals" element={<Proposals />} />
+                    <Route path="/proposals/:id" element={<ProposalDetail />} />
+                    <Route path="/projects" element={<Projects />} />
+                    <Route path="/projects/:id" element={<ProjectDetail />} />
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="*" element={<Soon />} />
                 </Routes>

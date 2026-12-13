@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, STAGES } from '../api.ts';
 
 export function Pipeline() {
@@ -59,6 +59,7 @@ function AddLead({ onDone }: { onDone: () => void }) {
 
 export function LeadDetail() {
     const { id } = useParams();
+    const nav = useNavigate();
     const [l, setL] = useState<any>(null);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
@@ -73,14 +74,16 @@ export function LeadDetail() {
                     <label className="f" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span>Stage</span>
                         <select value={l.stage} aria-label="Pipeline stage" onChange={async (e) => { await api(`/leads/${id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }); load(); }}>
                             {STAGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select></label>
+                    <button className="btn" disabled={busy || l.findings.length === 0 && Boolean(l.company.website)} title={l.findings.length === 0 && l.company.website ? 'Analyse the website first' : ''}
+                        onClick={async () => { setErr(''); try { const r = await api(`/leads/${id}/proposals`, { method: 'POST', body: {} }); nav(`/proposals/${r.id}`); } catch (x) { setErr((x as Error).message); } }}>Create proposal</button>
                     <button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? 'Analysing' : 'Analyse website'}</button></div></div>
             {err && <p className="err" role="alert">{err}</p>}
-            {!l.outreachAllowed && <div className="notice">Outreach basis: <b>{l.lawful_basis === 'none' ? 'none recorded' : l.lawful_basis}</b>. A first email to this business is blocked until a legal basis is set. Phone, letter or the site's contact form remain open.</div>}
+            {!l.outreachAllowed && !['won', 'lost'].includes(l.stage) && <div className="notice">Outreach basis: <b>{l.lawful_basis === 'none' ? 'none recorded' : l.lawful_basis}</b>. A first email to this business is blocked until a legal basis is set. Phone, letter or the site's contact form remain open.</div>}
             <div className="cols" style={{ marginTop: 0 }}>
                 <div>
                     <h2>Website findings</h2>
                     {l.findings.length === 0 ? <p className="empty">{l.company.website ? 'Not analysed yet.' : 'This business has no website on record, which is itself the opportunity.'}</p> :
-                        <table><tbody>{l.findings.map((f: any) => (
+                        <table><tbody>{[...l.findings].sort((a: any, b: any) => ['major', 'minor', 'info'].indexOf(a.severity) - ['major', 'minor', 'info'].indexOf(b.severity)).map((f: any) => (
                             <tr key={f.id}><td style={{ width: 70 }}><span className={`tag ${f.severity === 'major' ? 'bad' : f.severity === 'minor' ? 'warn' : ''}`}>{f.severity}</span></td>
                                 <td>{f.message}<div className="small muted mono">{JSON.stringify(f.evidence)} · measured {dateAT(f.measured_at)}</div></td></tr>))}</tbody></table>}
                 </div>

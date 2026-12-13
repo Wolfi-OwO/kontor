@@ -13,4 +13,9 @@ export const config = {
     /** 32 bytes, hex. Optional until an integration that stores tokens is connected. */
     encryptionKey: process.env.APP_ENCRYPTION_KEY ?? '',
     googlePlacesKey: process.env.GOOGLE_PLACES_API_KEY ?? '',
+    aiProvider: process.env.AI_PROVIDER ?? 'template', // template | ollama | anthropic
+    ollamaUrl: process.env.OLLAMA_URL ?? 'http://localhost:11434',
+    ollamaModel: process.env.OLLAMA_MODEL ?? '',
+    anthropicKey: process.env.ANTHROPIC_API_KEY ?? '',
+    anthropicModel: process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5',
 } as const;
