@@ -36,3 +36,9 @@ export const setTaskDone = async (req: Request, res: Response) =>
 import * as intelligence from '../services/intelligence.service.ts';
 export const analyseLead = async (req: Request, res: Response) =>
     void res.json(await intelligence.analyseLead(id(req), req.user!.id));
+
+import * as discovery from '../services/discovery.service.ts';
+export const industries = (_req: Request, res: Response) => void res.json(Object.entries(discovery.INDUSTRIES).map(([key, v]) => ({ key, label: v.label })));
+export const discover = async (req: Request, res: Response) => void res.json(await discovery.search(req.body));
+export const importLeads = async (req: Request, res: Response) =>
+    void res.status(201).json(await discovery.importCandidates(discovery.importInput.parse(req.body).candidates, req.user!.id));
