@@ -1,0 +1,20 @@
+{
+  "name": "@bos/api", "version": "0.1.0", "private": true, "type": "module",
+  "scripts": {
+    "dev": "node --watch --experimental-strip-types src/server.ts",
+    "start": "node --experimental-strip-types src/server.ts",
+    "create-owner": "node --experimental-strip-types scripts/create-owner.ts",
+    "migrate": "node --experimental-strip-types src/database/migrate.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@bos/shared": "*", "express": "^5.1.0", "pg": "^8.13.0", "zod": "^4.0.0",
+    "helmet": "^8.0.0", "cookie-parser": "^1.4.7", "express-rate-limit": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0", "@types/pg": "^8.11.0", "@types/cookie-parser": "^1.4.8",
+    "@types/node": "^24.0.0", "supertest": "^7.0.0", "@types/supertest": "^6.0.0",
+    "typescript": "^5.7.0", "vitest": "^3.0.0"
+  }
+}

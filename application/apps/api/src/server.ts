@@ -1,0 +1,48 @@
+import express, { type NextFunction, type Request, type Response } from 'express';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import { rateLimit } from 'express-rate-limit';
+import http from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { ZodError } from 'zod';
+import { config } from './config/index.ts';
+import { disconnectDatabase, pool } from './database/connection.ts';
+import { router } from './routes/index.ts';
+import { ApiError } from './lib/types.ts';
+
+export const app = express();
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(express.json({ limit: '256kb' }));
+app.use(cookieParser());
+
+app.get('/livez', (_req, res) => void res.json({ ok: true }));
+app.get('/readyz', async (_req, res) => {
+    try {
+        await pool.query('SELECT 1');
+        res.json({ ok: true });
+    } catch {
+        res.status(503).json({ ok: false });
+    }
+});
+
+// Brute-force guard on sign-in only; the rest is behind a session.
+app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: true, legacyHeaders: false }));
+app.use('/api', router);
+
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof ZodError) return void res.status(400).json({ error: 'Invalid input', issues: err.issues });
+    if (err instanceof ApiError) return void res.status(err.status).json({ error: err.message });
+    // Database trigger refusals (immutable invoices etc.) are the caller's mistake, not a crash.
+    if ((err as { code?: string }).code === 'P0001') return void res.status(409).json({ error: (err as Error).message });
+    console.error(err);
+    res.status(500).json({ error: 'Internal error' });
+});
+
+const isMainModule = process.argv[1] === fileURLToPath(import.meta.url);
+if (isMainModule) {
+    const server = http.createServer(app).listen(config.port, () => console.log(`api listening on ${config.port}`));
+    const stop = () => server.close(() => void disconnectDatabase());
+    process.on('SIGTERM', stop);
+    process.on('SIGINT', stop);
+}

@@ -1,0 +1,12 @@
+# Local Postgres only. Port 55440 so it does not clash with the other projects' containers.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bos
+      POSTGRES_PASSWORD: bos_local_only
+      POSTGRES_DB: bos
+    ports: ["55440:5432"]
+    volumes: ["bos-pg:/var/lib/postgresql/data"]
+volumes:
+  bos-pg:

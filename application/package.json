@@ -1,0 +1,14 @@
+{
+  "name": "woofi-business-os",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:api": "npm run dev -w @bos/api",
+    "migrate": "npm run migrate -w @bos/api",
+    "test": "npm test -ws --if-present",
+    "typecheck": "npm run typecheck -ws --if-present"
+  }
+}
