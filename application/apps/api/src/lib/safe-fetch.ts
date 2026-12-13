@@ -19,6 +19,9 @@ export interface SafeFetchOptions {
     maxBytes?: number; timeoutMs?: number; maxRedirects?: number;
     /** Tests only: a local fixture server is loopback by definition. */
     allowPrivate?: boolean;
+    /** Tests only: replaces DNS and the network so each redirect hop can be driven. */
+    resolve?: (host: string) => Promise<string[]>;
+    fetchImpl?: typeof fetch;
 }
 
 export interface SafeResponse { url: string; status: number; contentType: string; body: string; ms: number; redirects: number; truncated: boolean }
@@ -36,10 +39,10 @@ export async function safeFetch(rawUrl: string, o: SafeFetchOptions = {}): Promi
         if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new FetchRefused(`Scheme ${url.protocol} is not allowed`);
         if (!o.allowPrivate) {
             const host = url.hostname.replace(/^\[|\]$/g, '');
-            const addrs = net.isIP(host) ? [host] : (await dns.lookup(host, { all: true })).map((a) => a.address);
+            const addrs = net.isIP(host) ? [host] : (o.resolve ? await o.resolve(host) : (await dns.lookup(host, { all: true })).map((a) => a.address));
             if (!addrs.length || addrs.some(isPrivateAddress)) throw new FetchRefused(`${host} resolves to a non-public address`);
         }
-        const res = await fetch(url, {
+        const res = await (o.fetchImpl ?? fetch)(url, {
             redirect: 'manual', signal: AbortSignal.timeout(timeoutMs),
             headers: { 'user-agent': 'WoofiBusinessBot/0.1 (+website review; respects robots.txt)', accept: 'text/html,*/*;q=0.5' },
         });

@@ -46,9 +46,21 @@ describe('safeFetch', () => {
         await expect(safeFetch('http://169.254.169.254/latest/meta-data')).rejects.toBeInstanceOf(FetchRefused);
         await expect(safeFetch('file:///etc/passwd')).rejects.toBeInstanceOf(FetchRefused);
     });
-    it('checks every redirect hop', async () => {
-        // The fixture is allowed to be reached, but the redirect target is checked as private only when not allowPrivate.
-        await expect(safeFetch(`${base}/redir`, { allowPrivate: true, maxRedirects: 0 })).rejects.toThrow(/redirects/);
+    it('blocks a public page that redirects to a private address', async () => {
+        const hops: string[] = [];
+        const fetchImpl = (async (u: URL) => {
+            hops.push(String(u));
+            return new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/latest/meta-data' } });
+        }) as unknown as typeof fetch;
+        await expect(safeFetch('http://public.example/', { resolve: async () => ['93.184.216.34'], fetchImpl })).rejects.toThrow(/non-public/);
+        expect(hops).toEqual(['http://public.example/']); // the private hop was never requested
+    });
+    it('blocks a hostname that resolves to a private address (DNS rebinding style)', async () => {
+        await expect(safeFetch('http://evil.example/', { resolve: async () => ['10.0.0.5'] })).rejects.toThrow(/non-public/);
+    });
+    it('stops after too many redirects', async () => {
+        const fetchImpl = (async () => new Response(null, { status: 302, headers: { location: 'http://public.example/' } })) as unknown as typeof fetch;
+        await expect(safeFetch('http://public.example/', { resolve: async () => ['93.184.216.34'], fetchImpl, maxRedirects: 2 })).rejects.toThrow(/redirects/);
     });
 });
 

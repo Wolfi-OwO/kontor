@@ -20,14 +20,16 @@ const NAV: { group: string; items: [string, string, string?][] }[] = [
 
 export function App() {
     const [user, setUser] = useState<{ email: string } | null | undefined>(undefined);
+    const [open, setOpen] = useState(false);
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
     if (user === undefined) return null;
     if (!user) return <Login onDone={(u) => setUser(u)} />;
     return (
         <div className="shell">
-            <aside className="side">
-                <div className="brand">Woofi <span>Business</span></div>
-                <nav className="nav">
+            <aside className={`side${open ? ' open' : ''}`}>
+                <div className="brand">Woofi <span>Business</span>
+                    <button className="btn menu-btn" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button></div>
+                <nav className="nav" id="nav" aria-label="Main" onClick={() => setOpen(false)}>
                     {NAV.map((g) => (
                         <div className="nav-group" key={g.group}>
                             <div className="small">{g.group}</div>
@@ -88,10 +90,10 @@ function Picker() {
     const apply = useCallback(() => { document.documentElement.dataset.theme = theme; document.documentElement.style.setProperty('--h', String(hue)); }, [theme, hue]);
     useEffect(() => { apply(); localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-hue', String(hue)); }, [apply, theme, hue]);
     return (
-        <div className="picker">
+        <aside className="picker" aria-label="Appearance">
             <button className="btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Toggle theme">{theme === 'dark' ? 'Light' : 'Dark'}</button>
             <label>Accent <input type="range" min="0" max="360" value={hue} onChange={(e) => setHue(Number(e.target.value))} aria-label="Accent hue" /></label>
-        </div>
+        </aside>
     );
 }
 

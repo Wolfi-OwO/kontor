@@ -69,7 +69,11 @@ export function LeadDetail() {
     return (
         <>
             <div className="top"><div><h1>{l.name}</h1><p className="sub">{[l.industry, l.city].filter(Boolean).join(' · ')} · <Link to="/pipeline">Pipeline</Link></p></div>
-                <div className="actions"><button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? 'Analysing' : 'Analyse website'}</button></div></div>
+                <div className="actions">
+                    <label className="f" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span>Stage</span>
+                        <select value={l.stage} aria-label="Pipeline stage" onChange={async (e) => { await api(`/leads/${id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }); load(); }}>
+                            {STAGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select></label>
+                    <button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? 'Analysing' : 'Analyse website'}</button></div></div>
             {err && <p className="err" role="alert">{err}</p>}
             {!l.outreachAllowed && <div className="notice">Outreach basis: <b>{l.lawful_basis === 'none' ? 'none recorded' : l.lawful_basis}</b>. A first email to this business is blocked until a legal basis is set. Phone, letter or the site's contact form remain open.</div>}
             <div className="cols" style={{ marginTop: 0 }}>

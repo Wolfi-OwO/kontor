@@ -15,7 +15,7 @@ export function Invoices() {
             {rows && (rows.length === 0 ? <p className="empty">No invoices yet.</p> : (
                 <table><thead><tr><th>Number</th><th>Customer</th><th>Status</th><th>Due</th><th className="num">Gross</th><th className="num">Paid</th></tr></thead><tbody>
                     {rows.map((r) => <tr key={r.id} className="link" onClick={() => nav(`/invoices/${r.id}`)}>
-                        <td className="mono">{r.number ?? 'draft'}{r.kind === 'credit_note' && <span className="tag"> credit</span>}</td><td>{r.company_name}</td>
+                        <td className="mono"><Link to={`/invoices/${r.id}`}>{r.number ?? 'draft'}</Link>{r.kind === 'credit_note' && <span className="tag"> credit</span>}</td><td>{r.company_name}</td>
                         <td><span className={`tag ${tone(r.status, r.overdue)}`}>{r.overdue ? 'overdue' : r.status}</span></td><td className="mono small">{dateAT(r.due_date)}</td>
                         <td className="num">{eur(Number(r.gross_cents))}</td><td className="num">{eur(Number(r.paid_cents))}</td></tr>)}</tbody></table>))}
         </>
