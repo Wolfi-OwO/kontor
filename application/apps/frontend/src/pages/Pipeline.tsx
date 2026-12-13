@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Skeleton } from '../ui.tsx';
 import { api, dateAT, STAGES } from '../api.ts';
 
+const age = (iso?: string) => { if (!iso) return ''; const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000); return d <= 0 ? 'today' : `${d} d`; };
+
 export function Pipeline() {
-    const [leads, setLeads] = useState<any[]>([]);
+    const [leads, setLeads] = useState<any[] | null>(null);
     const [over, setOver] = useState('');
-    const [adding, setAdding] = useState(false);
+    const [dragging, setDragging] = useState(false);
+    const [params] = useSearchParams();
+    const [adding, setAdding] = useState(params.get('add') === '1');
     const load = useCallback(() => api('/leads').then(setLeads), []);
     useEffect(() => { load(); }, [load]);
     const drop = async (stage: string, e: React.DragEvent) => {
-        e.preventDefault(); setOver('');
+        e.preventDefault(); setOver(''); setDragging(false);
+        if (!leads) return;
         const id = e.dataTransfer.getData('text/plain');
         const pos = Math.max(0, ...leads.filter((l) => l.stage === stage).map((l) => l.stage_position)) + 1;
         setLeads(leads.map((l) => (l.id === id ? { ...l, stage, stage_position: pos } : l))); // optimistic, reloaded below
@@ -21,18 +27,21 @@ export function Pipeline() {
             <div className="top"><div><h1>Pipeline</h1><p className="sub">Drag a lead to another stage. Every move is written to the audit log.</p></div>
                 <div className="actions"><button className="btn primary" onClick={() => setAdding(!adding)}>Add lead</button></div></div>
             {adding && <AddLead onDone={() => { setAdding(false); load(); }} />}
-            {leads.length === 0 && !adding ? <p className="empty">No leads yet. Use <Link to="/discover">Discover leads</Link> or add one by hand.</p> : (
-                <div className="board">
+            {!leads ? <Skeleton rows={5} /> : leads.length === 0 && !adding ? <p className="empty">No leads yet. Use <Link to="/discover">Discover leads</Link> or add one by hand.</p> : (
+                <div className={`board${dragging ? ' dragging' : ''}`}>
                     {STAGES.map(([key, label]) => {
                         const items = leads.filter((l) => l.stage === key);
                         return (
-                            <div key={key} className={`col${over === key ? ' over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(key); }} onDragLeave={() => setOver('')} onDrop={(e) => drop(key, e)}>
+                            <div key={key} className={`col${over === key ? ' over' : ''}${items.length === 0 ? ' rail' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(key); }} onDragLeave={() => setOver('')} onDrop={(e) => drop(key, e)}>
                                 <div className="h"><span>{label}</span><span className="mono">{items.length}</span></div>
                                 {items.map((l) => (
-                                    <Link key={l.id} to={`/leads/${l.id}`} className="card" draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', l.id)}>
-                                        <div>{l.name}</div>
+                                    <Link key={l.id} to={`/leads/${l.id}`} className="card" draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', l.id); setDragging(true); }} onDragEnd={() => setDragging(false)}>
+                                        <b>{l.name}</b>
                                         <div className="small">{[l.industry, l.city].filter(Boolean).join(' · ')}</div>
-                                        {l.effective_score !== null && <div className="score">{l.effective_score}/100</div>}
+                                        <div className="meta">
+                                            {l.effective_score !== null ? <span className={`score ${l.effective_score >= 80 ? 'hot' : l.effective_score >= 60 ? 'high' : l.effective_score < 30 ? 'low' : ''}`} title="Lead score, open the lead for the reasons">{l.effective_score}</span> : <span>not scored</span>}
+                                            <span>{age(l.updated_at)}</span>
+                                        </div>
                                     </Link>))}
                             </div>);
                     })}

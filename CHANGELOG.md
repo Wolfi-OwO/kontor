@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- UI overhaul: app shell with a phone drawer and top bar, command palette (Ctrl/Cmd-K), outline icons, picker moved into the sidebar footer.
+- Dashboard: one revenue figure with a six-month chart, figures grouped as ledger rows with dotted leaders, a "needs you today" list from follow-ups.
+- Pipeline: empty stages collapse to rails and open while dragging, cards show score band and age.
+- Loading skeletons, wrapped evidence text, per-theme scrollbars.
+
 ## 0.2.0 - 2026-12-13
 - Proposals: written from the lead's measured findings, editable, prices only from me, approve to freeze, PDF. A model failure is shown as an error and never replaced by invented text.
 - Accepting a proposal creates a project with starter tasks and marks the lead won.

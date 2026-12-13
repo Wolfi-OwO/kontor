@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { api, setCsrf } from './api.ts';
+import { Icon, Mark, Palette, type Command } from './ui.tsx';
+import { useLocation } from 'react-router-dom';
 import { Dashboard } from './pages/Dashboard.tsx';
 import { Discover } from './pages/Discover.tsx';
 import { Pipeline, LeadDetail } from './pages/Pipeline.tsx';
@@ -11,43 +13,58 @@ import { ProposalDetail, Proposals } from './pages/Proposals.tsx';
 import { Followups } from './pages/Followups.tsx';
 import { ProjectDetail, Projects } from './pages/Projects.tsx';
 
-const NAV: { group: string; items: [string, string, string?][] }[] = [
-    { group: 'Overview', items: [['/', 'Dashboard'], ['/assistant', 'AI Assistant', 'P7'], ['/activity', 'Activity', 'P7']] },
-    { group: 'Sales', items: [['/discover', 'Discover leads'], ['/pipeline', 'Pipeline & CRM'], ['/proposals', 'Proposals']] },
-    { group: 'Projects', items: [['/projects', 'Projects & time']] },
-    { group: 'Finance', items: [['/invoices', 'Invoices'], ['/payments', 'Payments & receipts']] },
-    { group: 'Marketing', items: [['/marketing', 'Marketing dashboard', 'P6'], ['/seo', 'SEO assistant', 'P6'], ['/ads', 'Google Ads', 'P6']] },
-    { group: 'Communication', items: [['/inbox', 'Inbox', 'P4'], ['/followups', 'Follow-ups']] },
-    { group: 'System', items: [['/automations', 'Automations', 'P7'], ['/settings', 'Settings'], ['/audit', 'Audit log', 'P8']] },
+const NAV: { group: string; items: [string, string, string, string?][] }[] = [
+    { group: 'Overview', items: [['/', 'Dashboard', 'home'], ['/assistant', 'AI Assistant', 'spark', 'P7'], ['/activity', 'Activity', 'pulse', 'P7']] },
+    { group: 'Sales', items: [['/discover', 'Discover leads', 'search'], ['/pipeline', 'Pipeline & CRM', 'board'], ['/proposals', 'Proposals', 'doc']] },
+    { group: 'Projects', items: [['/projects', 'Projects & time', 'folder']] },
+    { group: 'Finance', items: [['/invoices', 'Invoices', 'invoice'], ['/payments', 'Payments & receipts', 'coin']] },
+    { group: 'Marketing', items: [['/marketing', 'Marketing dashboard', 'chart', 'P6'], ['/seo', 'SEO assistant', 'target', 'P6'], ['/ads', 'Google Ads', 'target', 'P6']] },
+    { group: 'Communication', items: [['/inbox', 'Inbox', 'mail', 'P4'], ['/followups', 'Follow-ups', 'bell']] },
+    { group: 'System', items: [['/automations', 'Automations', 'bolt', 'P7'], ['/settings', 'Settings', 'gear'], ['/audit', 'Audit log', 'shield', 'P8']] },
+];
+
+const COMMANDS: Command[] = [
+    { label: 'New invoice', to: '/invoices/new', icon: 'plus', hint: 'Action' },
+    { label: 'Add lead', to: '/pipeline?add=1', icon: 'plus', hint: 'Action' },
+    { label: 'Find leads nearby', to: '/discover', icon: 'search', hint: 'Action' },
+    ...NAV.flatMap((g) => g.items.filter((i) => !i[3]).map(([to, label, icon]) => ({ label, to, icon, hint: g.group }))),
 ];
 
 export function App() {
     const [user, setUser] = useState<{ email: string } | null | undefined>(undefined);
     const [open, setOpen] = useState(false);
+    const loc = useLocation();
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
     if (user === undefined) return null;
     if (!user) return <Login onDone={(u) => setUser(u)} />;
     return (
-        <div className="shell">
-            <aside className={`side${open ? ' open' : ''}`}>
-                <div className="brand">Woofi <span>Business</span>
-                    <button className="btn menu-btn" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button></div>
-                <nav className="nav" id="nav" aria-label="Main" onClick={() => setOpen(false)}>
+        <div className={`shell${open ? ' drawer' : ''}`}>
+            <header className="topbar">
+                <button className="icon-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /></button>
+                <span className="brand"><Mark />Woofi <span>Business</span></span>
+                <button className="icon-btn" aria-label="Search and commands" onClick={() => dispatchEvent(new Event('open-palette'))}><Icon name="search" /></button>
+            </header>
+            <div className="backdrop" onClick={() => setOpen(false)} />
+            <aside className="side" id="nav">
+                <div className="brand"><Mark />Woofi <span>Business</span></div>
+                <button className="searchbtn" onClick={() => dispatchEvent(new Event('open-palette'))}><Icon name="search" /><span>Search</span><kbd>Ctrl K</kbd></button>
+                <nav className="nav" aria-label="Main" onClick={() => setOpen(false)}>
                     {NAV.map((g) => (
                         <div className="nav-group" key={g.group}>
                             <div className="small">{g.group}</div>
-                            {g.items.map(([to, label, soon]) => (
-                                <NavLink key={to} to={to} end={to === '/'}>{label}{soon && <span className="soon" title="Planned, see documentation/roadmap.md">{soon}</span>}</NavLink>
+                            {g.items.map(([to, label, icon, soon]) => (
+                                <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} /><span>{label}</span>{soon && <span className="soon" title="Planned, see documentation/roadmap.md">{soon}</span>}</NavLink>
                             ))}
                         </div>
                     ))}
                 </nav>
-                <div className="small muted" style={{ padding: '24px 8px 0' }}>
-                    {user.email}<br />
-                    <a href="#" onClick={async (e) => { e.preventDefault(); await api('/auth/logout', { method: 'POST' }); setUser(null); }}>Sign out</a>
+                <div className="side-foot">
+                    <Picker />
+                    <div className="who"><span title={user.email}>{user.email}</span>
+                        <button className="icon-btn" aria-label="Sign out" title="Sign out" onClick={async () => { await api('/auth/logout', { method: 'POST' }); setUser(null); }}><Icon name="out" /></button></div>
                 </div>
             </aside>
-            <main className="main">
+            <main className="main" key={loc.pathname}>
                 <Routes>
                     <Route path="/" element={<Dashboard />} />
                     <Route path="/discover" element={<Discover />} />
@@ -66,7 +83,7 @@ export function App() {
                     <Route path="*" element={<Soon />} />
                 </Routes>
             </main>
-            <Picker />
+            <Palette commands={COMMANDS} />
         </div>
     );
 }
@@ -95,13 +112,12 @@ function Login({ onDone }: { onDone: (u: { email: string }) => void }) {
 function Picker() {
     const [theme, setTheme] = useState(() => localStorage.getItem('bos-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
     const [hue, setHue] = useState(() => Number(localStorage.getItem('bos-hue') ?? 228));
-    const apply = useCallback(() => { document.documentElement.dataset.theme = theme; document.documentElement.style.setProperty('--h', String(hue)); }, [theme, hue]);
-    useEffect(() => { apply(); localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-hue', String(hue)); }, [apply, theme, hue]);
+    useEffect(() => { document.documentElement.dataset.theme = theme; document.documentElement.style.setProperty('--h', String(hue)); localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-hue', String(hue)); }, [theme, hue]);
     return (
-        <aside className="picker" aria-label="Appearance">
-            <button className="btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Toggle theme">{theme === 'dark' ? 'Light' : 'Dark'}</button>
-            <label>Accent <input type="range" min="0" max="360" value={hue} onChange={(e) => setHue(Number(e.target.value))} aria-label="Accent hue" /></label>
-        </aside>
+        <div className="picker" role="group" aria-label="Appearance">
+            <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Theme"><Icon name="sun" /></button>
+            <input type="range" min="0" max="360" value={hue} onChange={(e) => setHue(Number(e.target.value))} aria-label="Accent hue" style={{ ['--hue-thumb' as string]: `hsl(${hue} 80% 55%)` }} />
+        </div>
     );
 }
 

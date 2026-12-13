@@ -7,7 +7,7 @@ export const STAGES = ['discovered', 'analyzed', 'qualified', 'contact_research'
 const LEAD_SELECT = `
   SELECT l.id, l.stage, l.stage_position, l.score, l.score_override,
          COALESCE(l.score_override, l.score) AS effective_score, l.score_explanation,
-         l.source, l.source_ref, l.retrieved_at, l.lawful_basis, l.lost_reason, l.created_at,
+         l.source, l.source_ref, l.retrieved_at, l.lawful_basis, l.lost_reason, l.created_at, l.updated_at,
          c.id AS company_id, c.name, c.industry, c.city, c.website, c.email, c.phone, c.language, c.tags
     FROM leads l JOIN companies c ON c.id = l.company_id`;
 
