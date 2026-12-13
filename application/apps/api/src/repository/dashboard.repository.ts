@@ -34,6 +34,8 @@ export async function kpis() {
         completedProjects: k.completed_projects,
         avgProjectCents: Math.round(Number(k.avg_project_cents)),
         conversionRate: k.closed ? k.won / k.closed : null, // null = nothing closed yet, not 0 %
+        wonLeads: k.won,
+        closedLeads: k.closed,
     };
 }
 

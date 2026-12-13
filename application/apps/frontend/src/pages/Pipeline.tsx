@@ -1,0 +1,100 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { api, dateAT, STAGES } from '../api.ts';
+
+export function Pipeline() {
+    const [leads, setLeads] = useState<any[]>([]);
+    const [over, setOver] = useState('');
+    const [adding, setAdding] = useState(false);
+    const load = useCallback(() => api('/leads').then(setLeads), []);
+    useEffect(() => { load(); }, [load]);
+    const drop = async (stage: string, e: React.DragEvent) => {
+        e.preventDefault(); setOver('');
+        const id = e.dataTransfer.getData('text/plain');
+        const pos = Math.max(0, ...leads.filter((l) => l.stage === stage).map((l) => l.stage_position)) + 1;
+        setLeads(leads.map((l) => (l.id === id ? { ...l, stage, stage_position: pos } : l))); // optimistic, reloaded below
+        await api(`/leads/${id}/move`, { method: 'POST', body: { stage, position: pos } }).catch(() => undefined);
+        load();
+    };
+    return (
+        <>
+            <div className="top"><div><h1>Pipeline</h1><p className="sub">Drag a lead to another stage. Every move is written to the audit log.</p></div>
+                <div className="actions"><button className="btn primary" onClick={() => setAdding(!adding)}>Add lead</button></div></div>
+            {adding && <AddLead onDone={() => { setAdding(false); load(); }} />}
+            {leads.length === 0 && !adding ? <p className="empty">No leads yet. Use <Link to="/discover">Discover leads</Link> or add one by hand.</p> : (
+                <div className="board">
+                    {STAGES.map(([key, label]) => {
+                        const items = leads.filter((l) => l.stage === key);
+                        return (
+                            <div key={key} className={`col${over === key ? ' over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(key); }} onDragLeave={() => setOver('')} onDrop={(e) => drop(key, e)}>
+                                <div className="h"><span>{label}</span><span className="mono">{items.length}</span></div>
+                                {items.map((l) => (
+                                    <Link key={l.id} to={`/leads/${l.id}`} className="card" draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', l.id)}>
+                                        <div>{l.name}</div>
+                                        <div className="small">{[l.industry, l.city].filter(Boolean).join(' · ')}</div>
+                                        {l.effective_score !== null && <div className="score">{l.effective_score}/100</div>}
+                                    </Link>))}
+                            </div>);
+                    })}
+                </div>)}
+        </>
+    );
+}
+
+function AddLead({ onDone }: { onDone: () => void }) {
+    const [err, setErr] = useState('');
+    return (
+        <form className="form" style={{ marginBottom: 24 }} onSubmit={async (e) => {
+            e.preventDefault();
+            const f = Object.fromEntries([...new FormData(e.currentTarget)].filter(([, v]) => v !== ''));
+            try { await api('/leads', { method: 'POST', body: f }); onDone(); } catch (x) { setErr((x as Error).message); }
+        }}>
+            <div className="row"><label className="f"><span>Business name</span><input name="name" required /></label><label className="f"><span>City</span><input name="city" /></label></div>
+            <div className="row"><label className="f"><span>Industry</span><input name="industry" /></label><label className="f"><span>Website</span><input name="website" type="url" placeholder="https://" /></label></div>
+            {err && <p className="err" role="alert">{err}</p>}
+            <div><button className="btn primary">Save lead</button></div>
+        </form>
+    );
+}
+
+export function LeadDetail() {
+    const { id } = useParams();
+    const [l, setL] = useState<any>(null);
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState('');
+    const load = useCallback(() => api(`/leads/${id}`).then(setL), [id]);
+    useEffect(() => { load(); }, [load]);
+    if (!l) return null;
+    const analyse = async () => { setBusy(true); setErr(''); try { await api(`/leads/${id}/analyse`, { method: 'POST' }); await load(); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } };
+    return (
+        <>
+            <div className="top"><div><h1>{l.name}</h1><p className="sub">{[l.industry, l.city].filter(Boolean).join(' · ')} · <Link to="/pipeline">Pipeline</Link></p></div>
+                <div className="actions"><button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? 'Analysing' : 'Analyse website'}</button></div></div>
+            {err && <p className="err" role="alert">{err}</p>}
+            {!l.outreachAllowed && <div className="notice">Outreach basis: <b>{l.lawful_basis === 'none' ? 'none recorded' : l.lawful_basis}</b>. A first email to this business is blocked until a legal basis is set. Phone, letter or the site's contact form remain open.</div>}
+            <div className="cols" style={{ marginTop: 0 }}>
+                <div>
+                    <h2>Website findings</h2>
+                    {l.findings.length === 0 ? <p className="empty">{l.company.website ? 'Not analysed yet.' : 'This business has no website on record, which is itself the opportunity.'}</p> :
+                        <table><tbody>{l.findings.map((f: any) => (
+                            <tr key={f.id}><td style={{ width: 70 }}><span className={`tag ${f.severity === 'major' ? 'bad' : f.severity === 'minor' ? 'warn' : ''}`}>{f.severity}</span></td>
+                                <td>{f.message}<div className="small muted mono">{JSON.stringify(f.evidence)} · measured {dateAT(f.measured_at)}</div></td></tr>))}</tbody></table>}
+                </div>
+                <div>
+                    <h2>Score {l.effective_score !== null && <span className="mono">{l.effective_score}/100</span>}</h2>
+                    {l.score_explanation.length === 0 ? <p className="muted small">No score yet.</p> :
+                        <table><tbody>{l.score_explanation.map((p: any, i: number) => <tr key={i}><td>{p.label}</td><td className="num">+{p.points}</td></tr>)}</tbody></table>}
+                    <h2 style={{ marginTop: 28 }}>Record</h2>
+                    <dl className="kv">
+                        <dt>Website</dt><dd>{l.company.website ? <a href={l.company.website} target="_blank" rel="noreferrer noopener">{l.company.website}</a> : '–'}</dd>
+                        <dt>Email</dt><dd>{l.company.email ?? '–'}</dd><dt>Phone</dt><dd>{l.company.phone ?? '–'}</dd>
+                        <dt>Source</dt><dd className="mono small">{l.source} {l.source_ref ?? ''}<br />retrieved {dateAT(l.retrieved_at)}</dd>
+                        <dt>Outreach basis</dt><dd>{l.lawful_basis}</dd>
+                    </dl>
+                    <h2 style={{ marginTop: 28 }}>Tasks</h2>
+                    {l.tasks.length === 0 ? <p className="muted small">None.</p> : <table><tbody>{l.tasks.map((t: any) => <tr key={t.id}><td>{t.title}</td><td className="num">{dateAT(t.due_at)}</td></tr>)}</tbody></table>}
+                </div>
+            </div>
+        </>
+    );
+}

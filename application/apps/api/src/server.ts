@@ -9,6 +9,8 @@ import { config } from './config/index.ts';
 import { disconnectDatabase, pool } from './database/connection.ts';
 import { router } from './routes/index.ts';
 import { ApiError } from './lib/types.ts';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -29,6 +31,13 @@ app.get('/readyz', async (_req, res) => {
 // Brute-force guard on sign-in only; the rest is behind a session.
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: true, legacyHeaders: false }));
 app.use('/api', router);
+
+// In the container the built frontend sits next to the API; in development Vite serves it and proxies /api.
+const webRoot = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
+if (existsSync(webRoot)) {
+    app.use(express.static(webRoot, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api\/).*/, (_req, res) => void res.sendFile(path.join(webRoot, 'index.html')));
+}
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof ZodError) return void res.status(400).json({ error: 'Invalid input', issues: err.issues });
