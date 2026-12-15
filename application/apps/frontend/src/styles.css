@@ -4,12 +4,12 @@
 
 /* Same token names as the portfolio so the two read as one brand. --h is the accent hue the picker moves.
    Hierarchy comes from ink versus muted colour and from weight, as on Stripe and Linear, not from size jumps. */
-:root { --h: 172; --font: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+:root { --h: 147; --nh: 38; --font: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --ease: cubic-bezier(.2,.7,.2,1); --dur: 140ms; --side: 244px; --bar: 52px; }
-[data-theme='light'] { color-scheme: light; --bg: hsl(var(--h) 20% 98%); --surface: #fff; --surface-2: hsl(var(--h) 22% 95%); --text: hsl(var(--h) 40% 9%);
-  --muted: hsl(var(--h) 10% 40%); --line: hsl(var(--h) 20% 90%); --line-2: hsl(var(--h) 16% 80%); --accent: hsl(var(--h) 80% 28%); --on-accent: #fff; --good: #1a7f46; --bad: #b8321f; --warn: #8a5a00; --hot: #b8321f; --high: #b45309; --mid: #5b6b8a; }
-[data-theme='dark'] { color-scheme: dark; --bg: hsl(var(--h) 24% 6%); --surface: hsl(var(--h) 20% 9%); --surface-2: hsl(var(--h) 18% 13%); --text: hsl(var(--h) 30% 95%);
-  --muted: hsl(var(--h) 10% 64%); --line: hsl(var(--h) 16% 16%); --line-2: hsl(var(--h) 14% 26%); --accent: hsl(var(--h) 90% 68%); --on-accent: hsl(var(--h) 40% 8%); --good: #4cd48a; --bad: #ff7b6b; --warn: #e3b341; --hot: #ff7b6b; --high: #f0a050; --mid: #8c9ab8; }
+[data-theme='light'] { color-scheme: light; --bg: hsl(var(--nh) 28% 92%); --surface: #fcfaf6; --surface-2: hsl(var(--nh) 26% 88%); --text: hsl(75 14% 14%);
+  --muted: hsl(var(--nh) 9% 36%); --line: hsl(var(--nh) 22% 83%); --line-2: hsl(var(--nh) 16% 72%); --accent: hsl(var(--h) 40% 27%); --on-accent: #fff; --good: #1a7f46; --bad: #b8321f; --warn: #8a5a00; --hot: #b8321f; --high: #b45309; --mid: #5b6b8a; }
+[data-theme='dark'] { color-scheme: dark; --bg: hsl(75 12% 8%); --surface: hsl(75 10% 11%); --surface-2: hsl(75 9% 15%); --text: hsl(40 25% 93%);
+  --muted: hsl(40 8% 62%); --line: hsl(75 8% 18%); --line-2: hsl(75 7% 28%); --accent: hsl(var(--h) 38% 66%); --on-accent: hsl(var(--h) 30% 10%); --good: #4cd48a; --bad: #ff7b6b; --warn: #e3b341; --hot: #ff7b6b; --high: #f0a050; --mid: #8c9ab8; }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -212,15 +212,15 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 /* identity layer: the same solid accent and card surfaces as the PDFs, so app and documents read as one product */
-:root { --shadow: 0 1px 2px hsl(var(--h) 40% 12% / .06), 0 4px 16px hsl(var(--h) 40% 12% / .04); --r: 14px; }
+:root { --shadow: 0 1px 2px hsl(var(--nh) 40% 14% / .07), 0 4px 16px hsl(var(--nh) 40% 14% / .05); --r: 14px; }
 [data-theme='dark'] { --shadow: 0 1px 0 hsl(var(--h) 30% 100% / .03) inset; }
-[data-theme='light'] { --bg: hsl(var(--h) 30% 96.5%); }
+[data-theme='light'] { --bg: hsl(var(--nh) 28% 92%); }
 .side { background: var(--surface); }
 .nav a { position: relative; }
 .nav a.active { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--text); }
 .nav a.active::before { content: ''; position: absolute; left: -12px; top: 6px; bottom: 6px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
 .nav-group > .small { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; font-weight: 600; }
-.btn.primary { box-shadow: 0 1px 0 rgb(255 255 255 / .18) inset, 0 1px 2px hsl(var(--h) 60% 20% / .25); }
+.btn.primary { box-shadow: 0 1px 0 rgb(255 255 255 / .18) inset, 0 1px 2px hsl(var(--h) 50% 12% / .3); }
 
 /* dashboard hero: one solid accent card carrying the single most important number */
 .hero { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 20px; padding: var(--s6) var(--s6) var(--s5); margin-bottom: var(--s5); align-items: stretch; box-shadow: var(--shadow); }

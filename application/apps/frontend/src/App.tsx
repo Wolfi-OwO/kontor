@@ -111,8 +111,8 @@ function Login({ onDone }: { onDone: (u: { email: string }) => void }) {
 /** Theme and accent hue; stored locally, same idea as the portfolio's colour picker. */
 function Picker() {
     const [theme, setTheme] = useState(() => localStorage.getItem('bos-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-    const [hue, setHue] = useState(() => Number(localStorage.getItem('bos-hue-v2') ?? 172));
-    useEffect(() => { document.documentElement.dataset.theme = theme; document.documentElement.style.setProperty('--h', String(hue)); localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-hue-v2', String(hue)); }, [theme, hue]);
+    const [hue, setHue] = useState(() => Number(localStorage.getItem('bos-hue-v3') ?? 147));
+    useEffect(() => { document.documentElement.dataset.theme = theme; document.documentElement.style.setProperty('--h', String(hue)); localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-hue-v3', String(hue)); }, [theme, hue]);
     return (
         <div className="picker" role="group" aria-label="Appearance">
             <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Theme"><Icon name="sun" /></button>
