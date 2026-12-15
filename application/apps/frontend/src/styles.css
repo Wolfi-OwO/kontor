@@ -4,10 +4,10 @@
 
 /* Same token names as the portfolio so the two read as one brand. --h is the accent hue the picker moves.
    Hierarchy comes from ink versus muted colour and from weight, as on Stripe and Linear, not from size jumps. */
-:root { --h: 228; --font: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+:root { --h: 172; --font: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --ease: cubic-bezier(.2,.7,.2,1); --dur: 140ms; --side: 244px; --bar: 52px; }
 [data-theme='light'] { color-scheme: light; --bg: hsl(var(--h) 20% 98%); --surface: #fff; --surface-2: hsl(var(--h) 22% 95%); --text: hsl(var(--h) 40% 9%);
-  --muted: hsl(var(--h) 10% 40%); --line: hsl(var(--h) 20% 90%); --line-2: hsl(var(--h) 16% 80%); --accent: hsl(var(--h) 78% 46%); --on-accent: #fff; --good: #1a7f46; --bad: #b8321f; --warn: #8a5a00; --hot: #b8321f; --high: #b45309; --mid: #5b6b8a; }
+  --muted: hsl(var(--h) 10% 40%); --line: hsl(var(--h) 20% 90%); --line-2: hsl(var(--h) 16% 80%); --accent: hsl(var(--h) 80% 28%); --on-accent: #fff; --good: #1a7f46; --bad: #b8321f; --warn: #8a5a00; --hot: #b8321f; --high: #b45309; --mid: #5b6b8a; }
 [data-theme='dark'] { color-scheme: dark; --bg: hsl(var(--h) 24% 6%); --surface: hsl(var(--h) 20% 9%); --surface-2: hsl(var(--h) 18% 13%); --text: hsl(var(--h) 30% 95%);
   --muted: hsl(var(--h) 10% 64%); --line: hsl(var(--h) 16% 16%); --line-2: hsl(var(--h) 14% 26%); --accent: hsl(var(--h) 90% 68%); --on-accent: hsl(var(--h) 40% 8%); --good: #4cd48a; --bad: #ff7b6b; --warn: #e3b341; --hot: #ff7b6b; --high: #f0a050; --mid: #8c9ab8; }
 
@@ -235,7 +235,7 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .groups > div, .today > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s5); box-shadow: var(--shadow); }
 .groups h2 { display: flex; align-items: center; gap: 8px; margin-bottom: var(--s3); }
 .groups h2::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
-.groups > div:nth-child(2) h2::before { background: var(--high); } .groups > div:nth-child(3) h2::before { background: var(--good); }
+.groups > div:nth-child(2) h2::before { background: var(--high); } .groups > div:nth-child(3) h2::before { background: var(--mid); }
 .today { gap: var(--s4); padding-top: 0; }
 .todo:last-of-type { border-bottom: 0; }
 
@@ -262,3 +262,4 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .col { border-top: 3px solid var(--accent); }
 .col.rail { border-top-width: 1px; }
 .hero .spark .b { max-width: 64px; }
+.main td.num:last-child, .main th.num:last-child { padding-right: 14px; }

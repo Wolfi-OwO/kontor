@@ -9,8 +9,8 @@ const font = (pkg: string, file: string) => require.resolve(`@fontsource/${pkg}/
 export const INK = '#17181c';
 export const MUTED = '#6b6f78';
 export const LINE = '#d9dbe0';
-export const ACCENT = '#1f3fd1';
-export const TINT = '#eef1fd'; // light accent wash for table heads and cards
+export const ACCENT = '#0d7769';
+export const TINT = '#ecf9f7'; // light accent wash for table heads and cards
 export const BAND = 96; // height of the coloured header band, pt
 export const M = 56; // page margin, pt
 
@@ -83,7 +83,7 @@ export function header(doc: PDFKit.PDFDocument, seller: Record<string, string | 
         .lineWidth(1.8).lineCap('round').strokeColor(ACCENT).stroke();
     doc.font('text-bold').fontSize(15).fillColor('#ffffff').text(seller.trade_name ?? seller.legal_name ?? '', M + 38, 36, { lineBreak: false });
     doc.font('text-bold').fontSize(24).fillColor('#ffffff').text(title, M, 28, { width: W, align: 'right', lineBreak: false });
-    doc.font('mono').fontSize(9).fillColor('#c9d3ff').text(sub, M, 60, { width: W, align: 'right', lineBreak: false });
+    doc.font('mono').fontSize(9).fillColor('#bfe9e2').text(sub, M, 60, { width: W, align: 'right', lineBreak: false });
     doc.fillColor(INK).font('text').fontSize(9.5);
 }
 
