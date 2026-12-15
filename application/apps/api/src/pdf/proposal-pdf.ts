@@ -1,5 +1,5 @@
 import { computeTotals } from '@bos/shared';
-import { INK, MUTED, M, dateAT, euro, footer, label, newDocument, rule, toBuffer, width } from './kit.ts';
+import { INK, MUTED, BAND, M, dateAT, euro, footer, header, label, newDocument, rule, toBuffer, width } from './kit.ts';
 
 export interface ProposalData {
     title: string; status: string; language: string; valid_until: string | null; created_at: string; company_name: string;
@@ -16,15 +16,12 @@ export async function renderProposal(d: ProposalData): Promise<Buffer> {
     const t = d.language === 'en' ? L.en : L.de;
     const doc = newDocument(d.title);
     const W = width(doc);
-    doc.font('text-bold').fontSize(15).text(d.seller.trade_name ?? d.seller.legal_name ?? '', M, M);
-    doc.font('text-bold').fontSize(22).text(t.offer, M, M - 2, { width: W, align: 'right' });
-    if (d.status === 'draft') doc.font('mono').fontSize(9).fillColor(MUTED).text(t.draft, M, M + 28, { width: W, align: 'right' });
-    doc.fillColor(INK);
-    label(doc, t.for, M, 130);
-    doc.font('text-medium').fontSize(12).text(d.company_name, M, 143, { width: 300 });
-    label(doc, t.date, M + 340, 130); doc.font('mono').fontSize(9).text(dateAT(d.created_at), M + 340, 142);
-    if (d.valid_until) { label(doc, t.valid, M + 340, 160); doc.font('mono').fontSize(9).text(dateAT(d.valid_until), M + 340, 172); }
-    doc.font('text-bold').fontSize(16).text(d.title, M, 200, { width: W });
+    header(doc, d.seller, t.offer, d.status === 'draft' ? t.draft : '');
+    label(doc, t.for, M, BAND + 30);
+    doc.font('text-medium').fontSize(12).text(d.company_name, M, BAND + 43, { width: 300 });
+    label(doc, t.date, M + 340, BAND + 30); doc.font('mono').fontSize(9).text(dateAT(d.created_at), M + 340, BAND + 42);
+    if (d.valid_until) { label(doc, t.valid, M + 340, BAND + 60); doc.font('mono').fontSize(9).text(dateAT(d.valid_until), M + 340, BAND + 72); }
+    doc.font('text-bold').fontSize(16).text(d.title, M, BAND + 104, { width: W });
     doc.moveDown(0.8);
     for (const s of d.body.sections) {
         if (!s.text.trim()) continue;

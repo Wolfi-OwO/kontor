@@ -210,3 +210,55 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
   .kv { grid-template-columns: 110px 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* identity layer: the same solid accent and card surfaces as the PDFs, so app and documents read as one product */
+:root { --shadow: 0 1px 2px hsl(var(--h) 40% 12% / .06), 0 4px 16px hsl(var(--h) 40% 12% / .04); --r: 14px; }
+[data-theme='dark'] { --shadow: 0 1px 0 hsl(var(--h) 30% 100% / .03) inset; }
+[data-theme='light'] { --bg: hsl(var(--h) 30% 96.5%); }
+.side { background: var(--surface); }
+.nav a { position: relative; }
+.nav a.active { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--text); }
+.nav a.active::before { content: ''; position: absolute; left: -12px; top: 6px; bottom: 6px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.nav-group > .small { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; font-weight: 600; }
+.btn.primary { box-shadow: 0 1px 0 rgb(255 255 255 / .18) inset, 0 1px 2px hsl(var(--h) 60% 20% / .25); }
+
+/* dashboard hero: one solid accent card carrying the single most important number */
+.hero { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 20px; padding: var(--s6) var(--s6) var(--s5); margin-bottom: var(--s5); align-items: stretch; box-shadow: var(--shadow); }
+.hero .cap, .hero .delta { color: color-mix(in srgb, var(--on-accent) 78%, transparent); }
+.hero .big { font-weight: 500; }
+.hero > div:first-child { display: flex; flex-direction: column; justify-content: space-between; }
+.hero .spark .b { color: color-mix(in srgb, var(--on-accent) 75%, transparent); }
+.hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--on-accent) 38%, transparent); opacity: 1; }
+.hero .spark .b.now i { background: var(--on-accent); }
+.hero p.muted { color: color-mix(in srgb, var(--on-accent) 78%, transparent); }
+.groups { gap: var(--s4); padding: 0; border: 0; margin-bottom: var(--s5); }
+.groups > div, .today > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s5); box-shadow: var(--shadow); }
+.groups h2 { display: flex; align-items: center; gap: 8px; margin-bottom: var(--s3); }
+.groups h2::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+.groups > div:nth-child(2) h2::before { background: var(--high); } .groups > div:nth-child(3) h2::before { background: var(--good); }
+.today { gap: var(--s4); padding-top: 0; }
+.todo:last-of-type { border-bottom: 0; }
+
+/* tables and tags */
+.main table { border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }
+.main th { background: color-mix(in srgb, var(--accent) 6%, var(--surface-2)); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.main td { padding: 12px 14px; }
+.main tbody tr:last-child td { border-bottom: 0; }
+.today table, .panel table { box-shadow: none; border: 0; }
+.tag { padding: 2px 9px; font-weight: 600; border-color: transparent; }
+.tag.good { background: color-mix(in srgb, var(--good) 14%, var(--surface)); } .tag.bad { background: color-mix(in srgb, var(--bad) 14%, var(--surface)); } .tag.warn { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); }
+.panel, .col, .card { box-shadow: var(--shadow); }
+.panel { border-radius: var(--r); }
+.col { border: 1px solid var(--line); background: color-mix(in srgb, var(--accent) 4%, var(--surface-2)); }
+.card { border-radius: 10px; } .card:hover { border-color: var(--accent); }
+.summary { gap: var(--s3); }
+@media (max-width: 760px) { .hero { padding: var(--s5); border-radius: 16px; } .groups > div, .today > div { padding: var(--s4); } .main table.stack { border: 0; box-shadow: none; background: none; } }
+.summary { border: 0; padding-bottom: 0; }
+.summary > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s4) var(--s5); box-shadow: var(--shadow); }
+.hero .spark .b.now i { background: #fff; }
+.main th, .main td { padding-left: 12px; padding-right: 12px; }
+.main th { letter-spacing: .03em; }
+.board { min-height: 420px; }
+.col { border-top: 3px solid var(--accent); }
+.col.rail { border-top-width: 1px; }
+.hero .spark .b { max-width: 64px; }
