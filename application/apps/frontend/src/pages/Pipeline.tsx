@@ -74,7 +74,7 @@ export function LeadDetail() {
     const [err, setErr] = useState('');
     const load = useCallback(() => api(`/leads/${id}`).then(setL), [id]);
     useEffect(() => { load(); }, [load]);
-    if (!l) return null;
+    if (!l) return <Skeleton rows={6} />;
     const analyse = async () => { setBusy(true); setErr(''); try { await api(`/leads/${id}/analyse`, { method: 'POST' }); await load(); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } };
     return (
         <>
@@ -88,7 +88,7 @@ export function LeadDetail() {
                     <button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? 'Analysing' : 'Analyse website'}</button></div></div>
             {err && <p className="err" role="alert">{err}</p>}
             {!l.outreachAllowed && !['won', 'lost'].includes(l.stage) && <div className="notice">Outreach basis: <b>{l.lawful_basis === 'none' ? 'none recorded' : l.lawful_basis}</b>. A first email to this business is blocked until a legal basis is set. Phone, letter or the site's contact form remain open.</div>}
-            <div className="cols" style={{ marginTop: 0 }}>
+            <div className="detail">
                 <div>
                     <h2>Website findings</h2>
                     {l.findings.length === 0 ? <p className="empty">{l.company.website ? 'Not analysed yet.' : 'This business has no website on record, which is itself the opportunity.'}</p> :

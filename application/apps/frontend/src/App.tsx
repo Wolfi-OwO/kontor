@@ -92,17 +92,17 @@ function Login({ onDone }: { onDone: (u: { email: string }) => void }) {
     const [err, setErr] = useState('');
     return (
         <div className="login">
-            <form className="form" onSubmit={async (e) => {
+            <form className="login-card form" style={{ maxWidth: 'none' }} onSubmit={async (e) => {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
                 try { const u = await api('/auth/login', { method: 'POST', body: { email: f.get('email'), password: f.get('password') } }); setCsrf(u.csrf); onDone(u); }
                 catch (x) { setErr((x as Error).message); }
             }}>
-                <div><h1>Woofi Business</h1><p className="sub">Private workspace. Sign in.</p></div>
+                <div><div className="brand"><Mark />Woofi <span>Business</span></div><h1>Sign in</h1><p className="sub">Private workspace.</p></div>
                 <label className="f"><span>Email</span><input name="email" type="email" autoComplete="username" required autoFocus /></label>
                 <label className="f"><span>Password</span><input name="password" type="password" autoComplete="current-password" required /></label>
                 {err && <p className="err" role="alert">{err}</p>}
-                <button className="btn primary" type="submit">Sign in</button>
+                <button className="btn primary" type="submit" style={{ justifyContent: 'center' }}>Sign in</button>
             </form>
         </div>
     );

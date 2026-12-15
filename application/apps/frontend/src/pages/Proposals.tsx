@@ -1,20 +1,30 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, eur } from '../api.ts';
+import { Chips, Skeleton, Steps } from '../ui.tsx';
+
+const STEPS: [string, string][] = [['draft', 'Draft'], ['approved', 'Approved'], ['sent', 'Sent'], ['accepted', 'Accepted']];
 
 const tone = (s: string) => (s === 'accepted' ? 'good' : s === 'declined' || s === 'expired' ? 'bad' : s === 'draft' ? '' : 'warn');
 
 export function Proposals() {
     const [rows, setRows] = useState<any[] | null>(null);
+    const [f, setF] = useState('all');
     useEffect(() => { api('/proposals').then(setRows); }, []);
+    const n = (...s: string[]) => (rows ?? []).filter((r) => s.includes(r.status)).length;
+    const open = (rows ?? []).filter((r) => ['approved', 'sent'].includes(r.status)).reduce((s, r) => s + Number(r.total_net_cents), 0);
+    const shown = (rows ?? []).filter((r) => f === 'all' || (f === 'open' ? ['approved', 'sent'].includes(r.status) : r.status === f));
     return (
         <>
             <div className="top"><div><h1>Proposals</h1><p className="sub">Created from a lead's analysis. Nothing leaves the system until you approve it.</p></div></div>
-            {rows && (rows.length === 0 ? <p className="empty">No proposals yet. Open an analysed lead in the <Link to="/pipeline">pipeline</Link> and create one.</p> : (
-                <table><thead><tr><th>Proposal</th><th>Customer</th><th>Status</th><th>Valid until</th><th className="num">Net</th></tr></thead><tbody>
-                    {rows.map((r) => <tr key={r.id}><td><Link to={`/proposals/${r.id}`}>{r.title}</Link></td><td>{r.company_name}</td>
-                        <td><span className={`tag ${tone(r.status)}`}>{r.status}</span></td><td className="mono small">{dateAT(r.valid_until)}</td><td className="num">{eur(Number(r.total_net_cents))}</td></tr>)}
-                </tbody></table>))}
+            {!rows ? <Skeleton rows={4} /> : rows.length === 0 ? <p className="empty">No proposals yet. Open an analysed lead in the <Link to="/pipeline">pipeline</Link> and create one.</p> : (<>
+                <div className="summary"><div><div className="l">Waiting for an answer</div><div className="v">{eur(open)}</div></div><div><div className="l">Accepted</div><div className="v">{n('accepted')}</div></div><div><div className="l">Drafts</div><div className="v">{n('draft')}</div></div></div>
+                <Chips value={f} onChange={setF} options={[['all', 'All', rows.length], ['draft', 'Draft', n('draft')], ['open', 'Open', n('approved', 'sent')], ['accepted', 'Accepted', n('accepted')], ['declined', 'Declined', n('declined')]]} />
+                {shown.length === 0 ? <p className="empty">Nothing in this filter.</p> : (
+                    <table className="stack"><thead><tr><th>Proposal</th><th>Customer</th><th>Status</th><th>Valid until</th><th className="num">Net</th></tr></thead><tbody>
+                        {shown.map((r) => <tr key={r.id}><td className="primary"><Link to={`/proposals/${r.id}`}>{r.title}</Link></td><td data-label="Customer">{r.company_name}</td>
+                            <td data-label="Status"><span className={`tag ${tone(r.status)}`}>{r.status}</span></td><td className="mono small" data-label="Valid until">{dateAT(r.valid_until)}</td><td className="num" data-label="Net">{Number(r.total_net_cents) ? eur(Number(r.total_net_cents)) : <span className="muted">no price yet</span>}</td></tr>)}
+                    </tbody></table>)}</>)}
         </>
     );
 }
@@ -35,7 +45,7 @@ export function ProposalDetail() {
     const apply = (r: any) => { setP(r); setTitle(r.title); setValid(r.valid_until ? String(r.valid_until).slice(0, 10) : ''); setSections(r.body.sections ?? []); setItems(r.body.items ?? []); setTerms(r.body.terms ?? ''); };
     const load = useCallback(() => api(`/proposals/${id}`).then(apply), [id]);
     useEffect(() => { load(); }, [load]);
-    if (!p) return null;
+    if (!p) return <Skeleton rows={6} />;
     const draft = p.status === 'draft';
     const run = async (fn: () => Promise<unknown>, done = '') => { setErr(''); setOk(''); try { await fn(); await load(); setOk(done); } catch (x) { setErr((x as Error).message); } };
     const save = () => run(() => api(`/proposals/${id}`, { method: 'PATCH', body: { title, valid_until: valid || null, sections, items, terms } }), 'Saved.');
@@ -51,10 +61,11 @@ export function ProposalDetail() {
                         <button className="btn primary" onClick={() => run(async () => { const r = await api(`/proposals/${id}/accept`, { method: 'POST' }); nav(`/projects/${r.projectId}`); })}>Mark accepted</button>
                         <button className="btn danger" onClick={() => run(() => api(`/proposals/${id}/decline`, { method: 'POST' }))}>Mark declined</button></>}
                 </div></div>
+            {!['declined', 'expired'].includes(p.status) && <Steps label="Proposal progress" steps={STEPS} current={p.status} />}
             {err && <p className="err" role="alert">{err}</p>}{ok && <p className="ok">{ok}</p>}
             {draft ? <div className="notice">Draft. Every sentence here is built from the lead's measured findings. Read it, change it, add your prices, then approve. Prices are never suggested.</div>
                 : <div className="notice">Approved proposals are frozen. {p.status === 'approved' && 'Sending by email needs Gmail, which is not connected yet; download the PDF to send it yourself.'}</div>}
-            <div className="cols" style={{ marginTop: 0 }}>
+            <div className="detail">
                 <div>
                     <label className="f"><span>Title</span><input value={title} disabled={!draft} onChange={(e) => setTitle(e.target.value)} /></label>
                     {sections.map((s, i) => (
@@ -63,7 +74,7 @@ export function ProposalDetail() {
                                 onChange={(e) => setSections(sections.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} /></label>))}
                     <label className="f" style={{ marginTop: 16 }}><span>Terms (payment, validity, anything else)</span><textarea rows={3} value={terms} disabled={!draft} onChange={(e) => setTerms(e.target.value)} /></label>
                 </div>
-                <div>
+                <aside className="rail panel">
                     <h2>Prices</h2>
                     <p className="muted small" style={{ marginBottom: 8 }}>Net, in EUR. Optional lines are shown but not added to the total.</p>
                     {items.map((it, i) => (
@@ -79,7 +90,7 @@ export function ProposalDetail() {
                     {draft && <button className="btn" onClick={() => setItems([...items, { description: '', quantityMilli: 1000, unitNetCents: 0, optional: false }])}>Add price line</button>}
                     <dl className="kv" style={{ marginTop: 20 }}><dt>Total net</dt><dd className="mono"><b>{eur(net)}</b></dd><dt>Valid until</dt>
                         <dd><input type="date" value={valid} disabled={!draft} onChange={(e) => setValid(e.target.value)} style={{ maxWidth: 170 }} /></dd></dl>
-                </div>
+                </aside>
             </div>
         </>
     );

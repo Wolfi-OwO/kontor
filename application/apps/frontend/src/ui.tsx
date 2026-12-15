@@ -81,3 +81,22 @@ export function Palette({ commands }: { commands: Command[] }) {
         </div>
     );
 }
+
+/** Where a document is on its way: the current step is filled, earlier steps are done, later ones wait. */
+export function Steps({ steps, current, label }: { steps: [string, string][]; current: string; label: string }) {
+    const at = Math.max(0, steps.findIndex(([k]) => k === current));
+    return (
+        <ol className="steps" aria-label={label}>
+            {steps.map(([k, name], i) => <li key={k} className={i < at ? 'done' : i === at ? 'now' : ''} aria-current={i === at ? 'step' : undefined}><i />{name}</li>)}
+        </ol>
+    );
+}
+
+/** Filter chips with live counts; the active chip is a real pressed button. */
+export function Chips({ options, value, onChange }: { options: [string, string, number][]; value: string; onChange: (v: string) => void }) {
+    return (
+        <div className="chips" role="group" aria-label="Filter">
+            {options.map(([k, label, n]) => <button key={k} aria-pressed={value === k} className={value === k ? 'on' : ''} onClick={() => onChange(k)}>{label}<span className="mono">{n}</span></button>)}
+        </div>
+    );
+}

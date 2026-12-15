@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.ts';
+import { Skeleton } from '../ui.tsx';
 
 export function Discover() {
     const [inds, setInds] = useState<{ key: string; label: string }[]>([]);
@@ -28,15 +29,16 @@ export function Discover() {
                 <label className="f" style={{ flex: '0 0 auto' }}><span>Only without website</span><input type="checkbox" checked={q.onlyWithoutWebsite} onChange={(e) => setQ({ ...q, onlyWithoutWebsite: e.target.checked })} style={{ width: 18, height: 18 }} /></label>
                 <button className="btn primary" disabled={busy} style={{ flex: '0 0 auto' }}>{busy ? 'Searching' : 'Search'}</button>
             </form>
+            {busy && <Skeleton rows={5} />}
             {err && <p className="err" role="alert">{err}</p>}{msg && <p className="ok">{msg}</p>}
-            {res && (res.length === 0 ? <p className="empty">Nothing found. OpenStreetMap only knows what volunteers entered; try another industry or city.</p> : (<>
+            {!busy && res && (res.length === 0 ? <p className="empty">Nothing found. OpenStreetMap only knows what volunteers entered; try another industry or city.</p> : (<>
                 <div className="top"><p className="muted small">{res.length} results · {sel.size} selected</p><button className="btn primary" disabled={!sel.size} onClick={imp}>Import selected</button></div>
-                <table><thead><tr><th /><th>Name</th><th>Address</th><th>Website</th><th>Phone</th><th>Source</th></tr></thead><tbody>
+                <table className="stack"><thead><tr><th /><th>Name</th><th>Address</th><th>Website</th><th>Phone</th><th>Source</th></tr></thead><tbody>
                     {res.map((c) => <tr key={c.sourceRef}>
                         <td><input type="checkbox" disabled={c.alreadyKnown} checked={sel.has(c.sourceRef)} style={{ width: 16, height: 16 }} onChange={() => { const n = new Set(sel); n.has(c.sourceRef) ? n.delete(c.sourceRef) : n.add(c.sourceRef); setSel(n); }} aria-label={`Select ${c.name}`} /></td>
-                        <td>{c.name} {c.alreadyKnown && <span className="tag">known</span>}</td><td className="muted">{c.street ?? ''} {c.city}</td>
-                        <td>{c.website ? <a href={c.website} target="_blank" rel="noreferrer noopener">{c.website.replace(/^https?:\/\//, '')}</a> : <span className="tag warn">none listed</span>}</td>
-                        <td className="mono small">{c.phone ?? ''}</td><td className="mono small muted">{c.sourceRef}</td></tr>)}
+                        <td className="primary">{c.name} {c.alreadyKnown && <span className="tag">known</span>}</td><td className="muted" data-label="Address">{c.street ?? ''} {c.city}</td>
+                        <td data-label="Website">{c.website ? <a href={c.website} target="_blank" rel="noreferrer noopener">{c.website.replace(/^https?:\/\//, '')}</a> : <span className="tag warn">none listed</span>}</td>
+                        <td className="mono small" data-label="Phone">{c.phone ?? ''}</td><td className="mono small muted" data-label="Source">{c.sourceRef}</td></tr>)}
                 </tbody></table></>))}
         </>
     );

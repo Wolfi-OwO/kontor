@@ -5,6 +5,9 @@
 - Dashboard: one revenue figure with a six-month chart, figures grouped as ledger rows with dotted leaders, a "needs you today" list from follow-ups.
 - Pipeline: empty stages collapse to rails and open while dragging, cards show score band and age.
 - Loading skeletons, wrapped evidence text, per-theme scrollbars.
+- Invoices, proposals and projects: summary strip, filter chips, status steps, a rail for payments and dates; tables become cards on phones.
+- Settings in sections, honest placeholders that say what a page will do, new sign-in card.
+- Scales from 360 px phones to 4K TVs: checked at 360, 390, 768, 1024, 1440, 1920, 2560, 3440 and 3840 px for overflow, 12 px text floor and a visible sidebar footer.
 
 ## 0.2.0 - 2026-12-13
 - Proposals: written from the lead's measured findings, editable, prices only from me, approve to freeze, PDF. A model failure is shown as an error and never replaced by invented text.
