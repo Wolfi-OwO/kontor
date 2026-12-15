@@ -97,11 +97,11 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .hero .cap { color: var(--muted); font-size: 13px; }
 .hero .delta { margin-top: var(--s3); font-size: 13px; color: var(--muted); }
 .spark { display: flex; align-items: flex-end; gap: 6px; height: 120px; }
-.spark .b { flex: 1; max-width: 56px; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; gap: 6px; font: 400 12px var(--mono); color: var(--muted); text-align: center; }
+.spark .b { flex: 1; max-width: 84px; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; gap: 6px; font: 400 12px var(--mono); color: var(--muted); text-align: center; }
 .spark .b i { display: block; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 3px; opacity: .9; transition: opacity var(--dur); } .spark .b:hover i { opacity: 1; }
 .spark .b.now i { opacity: 1; } .spark .b:not(.now) i { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); }
 .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7); padding: var(--s6) 0; border-bottom: 1px solid var(--line); }
-.groups h2 { font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-bottom: var(--s2); }
+.groups h2 { margin-bottom: var(--s2); }
 .today { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s7); padding-top: var(--s6); }
 .today h2 { margin-bottom: var(--s3); }
 .todo { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; } .todo:hover b { text-decoration: underline; }
