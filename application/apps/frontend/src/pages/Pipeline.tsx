@@ -42,6 +42,11 @@ export function Pipeline() {
                                             {l.effective_score !== null ? <span className={`score ${l.effective_score >= 80 ? 'hot' : l.effective_score >= 60 ? 'high' : l.effective_score < 30 ? 'low' : ''}`} title="Lead score, open the lead for the reasons">{l.effective_score}</span> : <span>not scored</span>}
                                             <span>{age(l.updated_at)}</span>
                                         </div>
+                                        <select className="mover" aria-label={`Move ${l.name} to another stage`} value={l.stage}
+                                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                                            onChange={async (e) => { e.preventDefault(); await api(`/leads/${l.id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }); load(); }}>
+                                            {STAGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                                        </select>
                                     </Link>))}
                             </div>);
                     })}

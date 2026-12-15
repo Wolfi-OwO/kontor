@@ -3,7 +3,7 @@
 ## Unreleased
 - UI overhaul: app shell with a phone drawer and top bar, command palette (Ctrl/Cmd-K), outline icons, picker moved into the sidebar footer.
 - Dashboard: one revenue figure with a six-month chart, figures grouped as ledger rows with dotted leaders, a "needs you today" list from follow-ups.
-- Pipeline: empty stages collapse to rails and open while dragging, cards show score band and age.
+- Pipeline: empty stages collapse to rails and open while dragging, cards show score band and age, touch devices get a move-to select on every card.
 - Loading skeletons, wrapped evidence text, per-theme scrollbars.
 - Invoices, proposals and projects: summary strip, filter chips, status steps, a rail for payments and dates; tables become cards on phones.
 - Settings in sections, honest placeholders that say what a page will do, new sign-in card.
