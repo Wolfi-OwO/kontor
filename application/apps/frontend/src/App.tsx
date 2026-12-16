@@ -34,7 +34,7 @@ const COMMANDS: Command[] = [
 ];
 
 export function App() {
-    const [user, setUser] = useState<{ email: string } | null | undefined>(undefined);
+    const [user, setUser] = useState<{ email: string; role?: string } | null | undefined>(undefined);
     const [open, setOpen] = useState(false);
     const loc = useLocation();
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
@@ -70,6 +70,7 @@ export function App() {
                 </div>
             </aside>
             <main className="main" key={loc.pathname}>
+                {user.role === 'viewer' && <p className="demo-note" role="note"><b>Demo.</b> Fictional data, read-only. Nothing you click is saved or sent.</p>}
                 <Routes>
                     <Route path="/" element={<Dashboard />} />
                     <Route path="/discover" element={<Discover />} />
@@ -100,29 +101,52 @@ export function App() {
 
 const PROVIDER_LABEL: Record<string, string> = { google: 'Google', microsoft: 'Microsoft', github: 'GitHub' };
 
-function Login({ onDone }: { onDone: (u: { email: string }) => void }) {
-    const [err, setErr] = useState(() => new URLSearchParams(location.search).has('login_error') ? 'That account is not allowed to sign in.' : '');
+function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => void }) {
+    const [err, setErr] = useState('');
     const [providers, setProviders] = useState<string[]>([]);
-    useEffect(() => { api('/auth/providers').then((r) => setProviders(r.providers ?? [])).catch(() => setProviders([])); }, []);
+    const [demo, setDemo] = useState(false);
+    const [busy, setBusy] = useState(false);
+    useEffect(() => { api('/auth/providers').then((r) => { setProviders(r.providers ?? []); setDemo(Boolean(r.demo)); }).catch(() => setProviders([])); }, []);
+    const params = new URLSearchParams(location.search);
+    useEffect(() => { if (params.get('login_error')) setErr('That account is not allowed to sign in here.'); }, []);
     return (
         <div className="login">
-            <form className="login-card form" style={{ maxWidth: 'none' }} onSubmit={async (e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                try { const u = await api('/auth/login', { method: 'POST', body: { email: f.get('email'), password: f.get('password') } }); setCsrf(u.csrf); onDone(u); }
-                catch (x) { setErr((x as Error).message); }
-            }}>
-                <div><div className="brand"><Mark />Kontor</div><h1>Sign in</h1><p className="sub">Private workspace.</p></div>
-                <label className="f"><span>Email</span><input name="email" type="email" autoComplete="username" required autoFocus /></label>
-                <label className="f"><span>Password</span><input name="password" type="password" autoComplete="current-password" required /></label>
-                {err && <p className="err" role="alert">{err}</p>}
-                <button className="btn primary" type="submit" style={{ justifyContent: 'center' }}>Sign in</button>
-                {providers.length > 0 && (
-                    <div className="oauth-row" role="group" aria-label="Sign in with another account">
-                        {providers.map((p) => <a key={p} className="btn" href={`/api/auth/oauth/${p}`}><ProviderIcon id={p} />{PROVIDER_LABEL[p] ?? p}</a>)}
+            <div className="login-split">
+                <aside className="login-pitch" aria-hidden="false">
+                    <div className="brand"><Mark />Kontor</div>
+                    <div>
+                        <h2>From first lead to paid invoice, in one quiet place.</h2>
+                        <ul>
+                            <li><b>Find</b> local businesses and see what their website is missing.</li>
+                            <li><b>Offer</b> with a proposal that follows the findings.</li>
+                            <li><b>Bill</b> with Austrian invoices that cannot be edited after issue.</li>
+                        </ul>
                     </div>
-                )}
-            </form>
+                    <p className="small">Private workspace. Nothing is sent to anyone without you.</p>
+                </aside>
+                <form className="login-card form" onSubmit={async (e) => {
+                    e.preventDefault();
+                    const f = new FormData(e.currentTarget);
+                    try { const u = await api('/auth/login', { method: 'POST', body: { email: f.get('email'), password: f.get('password') } }); setCsrf(u.csrf); onDone(u); }
+                    catch (x) { setErr((x as Error).message); }
+                }}>
+                    <div><h1>Sign in</h1><p className="sub">{demo ? 'This is a demo with fictional data.' : 'Welcome back.'}</p></div>
+                    {demo ? (
+                        <button className="btn primary big" type="button" disabled={busy} onClick={async () => { setBusy(true); try { const u = await api('/auth/demo', { method: 'POST' }); setCsrf(u.csrf); onDone(u); } catch (x) { setErr((x as Error).message); setBusy(false); } }}>{busy ? 'Opening' : 'Open the demo'}</button>
+                    ) : (<>
+                        <label className="f"><span>Email</span><input name="email" type="email" autoComplete="username" required autoFocus /></label>
+                        <label className="f"><span>Password</span><input name="password" type="password" autoComplete="current-password" required /></label>
+                        <button className="btn primary big" type="submit">Sign in</button>
+                    </>)}
+                    {err && <p className="err" role="alert">{err}</p>}
+                    {providers.length > 0 && (
+                        <div className="oauth-row" role="group" aria-label="Sign in with another account">
+                            <p className="or"><span>or continue with</span></p>
+                            {providers.map((p) => <a key={p} className="btn" href={`/api/auth/oauth/${p}`}><ProviderIcon id={p} />{PROVIDER_LABEL[p] ?? p}</a>)}
+                        </div>
+                    )}
+                </form>
+            </div>
             <Footer />
         </div>
     );
