@@ -7,9 +7,6 @@ export const automations = async (_req: Request, res: Response) => void res.json
 export const automationPatch = async (req: Request, res: Response) => void res.json(await auto.patch(String(req.params.key), req.body, req.user!.id));
 export const automationRun = async (req: Request, res: Response) => void res.json(await auto.run(req.user!.id));
 
-import * as seo from '../services/seo.service.ts';
-export const seoRun = async (req: Request, res: Response) => void res.status(201).json(await seo.runAudit(req.body, req.user!.id));
-export const seoHistory = async (_req: Request, res: Response) => void res.json(await seo.history());
 
 import * as assistant from '../services/assistant.service.ts';
 export const assistantAsk = async (req: Request, res: Response) => void res.json(await assistant.ask(req.body, req.user!.id));

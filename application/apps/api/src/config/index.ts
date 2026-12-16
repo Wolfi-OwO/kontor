@@ -13,12 +13,6 @@ export const config = {
     /** 32 bytes, hex. Optional until an integration that stores tokens is connected. */
     encryptionKey: process.env.APP_ENCRYPTION_KEY ?? '',
     googlePlacesKey: process.env.GOOGLE_PLACES_API_KEY ?? '',
-    googleClientId: process.env.GOOGLE_OAUTH_CLIENT_ID ?? '',
-    googleClientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET ?? '',
-    /** Public origin the browser uses, so the OAuth redirect URI is PUBLIC_URL + /api/google/callback. */
-    publicUrl: (process.env.PUBLIC_URL ?? 'http://localhost:5180').replace(/\/$/, ''),
-    googleAdsDeveloperToken: process.env.GOOGLE_ADS_DEVELOPER_TOKEN ?? '',
-    googleAdsApiVersion: process.env.GOOGLE_ADS_API_VERSION ?? 'v21',
     aiProvider: process.env.AI_PROVIDER ?? 'template', // template | ollama | anthropic
     ollamaUrl: process.env.OLLAMA_URL ?? 'http://localhost:11434',
     ollamaModel: process.env.OLLAMA_MODEL ?? '',

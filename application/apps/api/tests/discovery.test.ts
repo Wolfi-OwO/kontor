@@ -36,3 +36,24 @@ describe('discovery', () => {
         await expect(search({ city: 'Villach', industry: 'restaurant', source: 'google_places' })).rejects.toThrow(/not configured/);
     });
 });
+
+describe('discovery when OpenStreetMap is unwell', () => {
+    const xml = '<?xml version="1.0"?><html><body>Error: runtime error</body></html>';
+    it('skips a mirror that answers 200 with an XML error page and uses the next one', async () => {
+        let n = 0;
+        const f = (async () => (++n < 3 ? new Response(xml, { status: 200 }) : new Response(JSON.stringify({ elements: els })))) as unknown as typeof fetch;
+        const r = await search({ city: 'Villach', industry: 'restaurant' }, f);
+        expect(r).toHaveLength(2);
+    });
+    it('falls back to Nominatim when every Overpass server fails', async () => {
+        const f = (async (url: string | URL) => String(url).includes('nominatim')
+            ? new Response(JSON.stringify([{ osm_type: 'node', osm_id: 9, name: 'Brauhof', address: { road: 'Bahnhofstraße', house_number: '8', city: 'Villach' }, extratags: { website: 'https://brauhof.example' } }]))
+            : new Response('busy', { status: 502 })) as unknown as typeof fetch;
+        const r = await search({ city: 'Villach', industry: 'restaurant' }, f);
+        expect(r[0]).toMatchObject({ name: 'Brauhof', website: 'https://brauhof.example', street: 'Bahnhofstraße 8', sourceRef: 'node/9' });
+    }, 20_000);
+    it('says so plainly when nothing answers', async () => {
+        const f = (async () => new Response('busy', { status: 502 })) as unknown as typeof fetch;
+        await expect(search({ city: 'Villach', industry: 'restaurant' }, f)).rejects.toThrow('overloaded');
+    }, 20_000);
+});

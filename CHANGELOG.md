@@ -1,12 +1,13 @@
 # Changelog
 
-## 0.3.0 - 2026-12-16
+## 0.3.1 - 2026-12-16
 - New palette: warm paper grounds with a pine accent, one solid accent card for the key number; invoice and receipt PDFs share it, with a coloured header band, a payment card and a scannable "Zahlen mit Code" QR.
 - Audit log (filter, search, paging, detail) and Activity feed read from the append-only audit table.
 - Automations: four rules that only create internal tasks, all off by default, idempotent, run hourly or on demand.
 - AI assistant answers from your records only; a local or hosted model can be connected, a failure is an error and never invented text.
 - SEO assistant: fifteen measurable checks on any public page with evidence, a fix per failure, score history.
-- Google connection (OAuth, tokens encrypted): Marketing dashboard (GA4, Search Console, lead sources, SEO trend), read-only Google Ads, Inbox with drafts, approve and confirmed send behind the outreach gate, and a do-not-contact list. Setup: `documentation/google-setup.md`.
+- Lead discovery no longer fails when the public Overpass server is busy: it tries the mirrors, ignores an XML error page sent with HTTP 200, and falls back to Nominatim.
+- Marketing dashboard, SEO assistant, Google Ads, Inbox and the Google connection were built and then removed again at the owner's request. Their two empty tables (`email_drafts`, `seo_audits`) and the `integrations.config` column from migrations 002 and 003 are left in place and unused.
 - UI overhaul: app shell with a phone drawer and top bar, command palette (Ctrl/Cmd-K), outline icons, picker moved into the sidebar footer.
 - Dashboard: one revenue figure with a six-month chart, figures grouped as ledger rows with dotted leaders, a "needs you today" list from follow-ups.
 - Pipeline: empty stages collapse to rails and open while dragging, cards show score band and age, touch devices get a move-to select on every card.

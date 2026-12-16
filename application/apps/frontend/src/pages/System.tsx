@@ -13,7 +13,7 @@ const href = (e: string, id: string | null) => !id ? null : ({ invoice: `/invoic
 const SENTENCE: Record<string, string> = {
     'invoice.create': 'Created an invoice draft', 'invoice.issue': 'Issued an invoice', 'invoice.payment': 'Recorded a payment', 'invoice.mark_sent': 'Marked an invoice as sent', 'invoice.credit_note': 'Issued a credit note',
     'lead.create': 'Added a lead', 'lead.move': 'Moved a lead', 'lead.analyse': 'Analysed a website', 'proposal.create': 'Wrote a proposal', 'proposal.approve': 'Approved a proposal', 'proposal.accept': 'Proposal accepted',
-    'automation.run': 'Automation created tasks', 'automation.update': 'Changed an automation rule', 'settings.update': 'Updated company settings', 'seo.audit': 'Ran an SEO audit', 'mail.draft': 'Saved an email draft', 'mail.send': 'Sent an approved email', 'google.connect': 'Connected Google',
+    'automation.run': 'Automation created tasks', 'automation.update': 'Changed an automation rule', 'settings.update': 'Updated company settings',
 };
 const sentence = (a: string) => SENTENCE[a] ?? a.replace(/[._]/g, ' ').replace(/^./, (c) => c.toUpperCase());
 

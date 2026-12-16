@@ -31,26 +31,62 @@ export interface Candidate {
 }
 
 type Fetcher = typeof fetch;
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
+/** The main server often answers 502/504 under load; the mirrors serve the same data, so a busy one is skipped, not reported. */
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 
 /** Overpass QL is built only from validated letters and the fixed tag table, never from raw input. */
 export function overpassQuery(city: string, tag: string, limit: number): string {
     return `[out:json][timeout:25];area["name"="${city}"]["boundary"="administrative"]->.a;nwr(area.a)[${tag}]["name"];out center tags ${limit};`;
 }
 
+type Element = { type: string; id: number; tags?: Record<string, string> };
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const NOMINATIM_TERM: Record<string, string> = { restaurant: 'restaurant', hotel: 'hotel', hairdresser: 'hairdresser', craft: 'craft', construction: 'construction company', dentist: 'dentist', doctor: 'doctor', fitness: 'fitness centre' };
+
+/**
+ * Overpass first, each server in turn; an answer only counts when it is JSON with an elements list, because a broken
+ * mirror answers HTTP 200 with an XML error page. The busy main server gets one retry after a short wait.
+ */
+async function overpassElements(q: string, doFetch: Fetcher): Promise<{ elements: Element[]; last: string } | { elements: null; last: string }> {
+    let last = 'no server answered';
+    for (const [i, url] of OVERPASS.entries()) {
+        for (let attempt = 0; attempt < (i === 0 ? 2 : 1); attempt++) {
+            if (attempt) await wait(2500);
+            try {
+                const r = await doFetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), headers: { 'user-agent': 'WoofiBusinessOS/0.3 (lead research)', accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
+                if (!r.ok) { last = `answered ${r.status}`; continue; }
+                const j = JSON.parse(await r.text()) as { elements?: Element[] };
+                if (Array.isArray(j.elements)) return { elements: j.elements, last };
+                last = 'answered without data';
+            } catch { last = 'did not answer with data'; }
+        }
+    }
+    return { elements: null, last };
+}
+
+/** Same OpenStreetMap data through Nominatim, used only when every Overpass server is down. Slower and less exact, but it carries website and phone. */
+async function nominatimElements(city: string, industry: string, limit: number, doFetch: Fetcher): Promise<Element[] | null> {
+    try {
+        const u = new URL('https://nominatim.openstreetmap.org/search');
+        u.search = new URLSearchParams({ q: `${NOMINATIM_TERM[industry]} in ${city}`, format: 'jsonv2', extratags: '1', addressdetails: '1', limit: String(Math.min(limit, 40)) }).toString();
+        const r = await doFetch(u, { headers: { 'user-agent': 'WoofiBusinessOS/0.3 (lead research)', accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
+        if (!r.ok) return null;
+        const rows = JSON.parse(await r.text()) as { osm_type: string; osm_id: number; name?: string; address?: Record<string, string>; extratags?: Record<string, string> }[];
+        return rows.filter((x) => x.name).map((x) => ({ type: x.osm_type, id: x.osm_id, tags: { name: x.name!, 'addr:street': x.address?.road ?? '', 'addr:housenumber': x.address?.house_number ?? '', 'addr:city': x.address?.city ?? x.address?.town ?? x.address?.village ?? '', ...x.extratags } }));
+    } catch { return null; }
+}
+
 export async function searchOsm(input: z.infer<typeof searchInput>, doFetch: Fetcher = fetch): Promise<Candidate[]> {
     const q = overpassQuery(input.city, INDUSTRIES[input.industry]!.tag, input.limit);
-    const res = await doFetch(OVERPASS, {
-        method: 'POST', body: new URLSearchParams({ data: q }),
-        headers: { 'user-agent': 'WoofiBusinessOS/0.1 (lead research)' }, signal: AbortSignal.timeout(30_000),
-    });
-    if (!res.ok) throw new ApiError(502, `OpenStreetMap service answered ${res.status}`);
-    const json = (await res.json()) as { elements?: { type: string; id: number; tags?: Record<string, string> }[] };
+    const op = await overpassElements(q, doFetch);
+    const elements = op.elements ?? await nominatimElements(input.city, input.industry, input.limit, doFetch);
+    if (!elements) throw new ApiError(502, `OpenStreetMap is overloaded right now (the main server ${op.last}, the mirrors are down). Try again in a minute.`);
+    const json = { elements };
     const out = (json.elements ?? []).map((e): Candidate => {
         const t = e.tags ?? {};
         const site = t.website ?? t['contact:website'] ?? null;
         return {
-            source: 'osm', sourceRef: `${e.type}/${e.id}`, name: t.name!, industry: INDUSTRIES[input.industry]!.label, city: t['addr:city'] ?? input.city,
+            source: 'osm', sourceRef: `${e.type}/${e.id}`, name: t.name!, industry: INDUSTRIES[input.industry]!.label, city: t['addr:city'] || input.city,
             website: site && /^https?:\/\//i.test(site) ? site : site ? `https://${site}` : null,
             email: t.email ?? t['contact:email'] ?? null, phone: t.phone ?? t['contact:phone'] ?? null,
             street: [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' ') || null, alreadyKnown: false,
