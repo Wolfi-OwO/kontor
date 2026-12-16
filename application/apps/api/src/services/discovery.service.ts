@@ -49,11 +49,14 @@ const NOMINATIM_TERM: Record<string, string> = { restaurant: 'restaurant', hotel
  */
 async function overpassElements(q: string, doFetch: Fetcher): Promise<{ elements: Element[]; last: string } | { elements: null; last: string }> {
     let last = 'no server answered';
+    // One shared budget: with three servers and retries the worst case was about 140 s, and the Nominatim fallback could never answer inside the UI's give-up time.
+    const t0 = Date.now(); const left = () => 45_000 - (Date.now() - t0);
     for (const [i, url] of OVERPASS.entries()) {
         for (let attempt = 0; attempt < (i === 0 ? 2 : 1); attempt++) {
             if (attempt) await wait(2500);
+            if (left() < 3000) return { elements: null, last: 'the map servers were too slow' };
             try {
-                const r = await doFetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), headers: { 'user-agent': 'WoofiBusinessOS/0.3 (lead research)', accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
+                const r = await doFetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), headers: { 'user-agent': 'WoofiBusinessOS/0.3 (lead research)', accept: 'application/json' }, signal: AbortSignal.timeout(Math.min(30_000, left())) });
                 if (!r.ok) { last = `answered ${r.status}`; continue; }
                 const j = JSON.parse(await r.text()) as { elements?: Element[] };
                 if (Array.isArray(j.elements)) return { elements: j.elements, last };
