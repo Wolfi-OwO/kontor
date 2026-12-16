@@ -26,7 +26,7 @@ export const searchInput = z.object({
 }).strict();
 
 export interface Candidate {
-    source: 'osm' | 'google_places'; sourceRef: string; name: string; industry: string; city: string;
+    source: 'osm' | 'google_places' | 'web_search'; sourceRef: string; name: string; industry: string; city: string;
     website: string | null; email: string | null; phone: string | null; street: string | null; alreadyKnown: boolean;
 }
 
@@ -125,7 +125,7 @@ export async function importCandidates(candidates: Candidate[], actor: string) {
 }
 
 export const importInput = z.object({ candidates: z.array(z.object({
-    source: z.enum(['osm', 'google_places']), sourceRef: z.string().max(100), name: z.string().min(1).max(200), industry: z.string().max(100),
+    source: z.enum(['osm', 'google_places', 'web_search']), sourceRef: z.string().max(100), name: z.string().min(1).max(200), industry: z.string().max(100),
     city: z.string().max(100), website: z.url().nullable(), email: z.email().nullable(), phone: z.string().max(60).nullable(),
     street: z.string().max(200).nullable(), alreadyKnown: z.boolean(),
 })).min(1).max(100) }).strict();

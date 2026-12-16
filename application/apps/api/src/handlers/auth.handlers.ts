@@ -7,6 +7,7 @@ import * as repo from '../repository/auth.repository.ts';
 import { audit } from '../repository/audit.repository.ts';
 import { pool } from '../database/connection.ts';
 import { ApiError } from '../lib/types.ts';
+import * as oauth from '../services/oauth.service.ts';
 
 const login = z.object({ email: z.email(), password: z.string().min(1).max(200) });
 // Hash of a throwaway string so an unknown email costs the same time as a wrong password.
@@ -37,4 +38,51 @@ export async function signOut(req: Request, res: Response) {
 
 export function me(req: Request, res: Response) {
     res.json({ email: req.user!.email, role: req.user!.role, csrf: req.user!.csrf });
+}
+
+// ---- Sign in with Google, Microsoft or GitHub -------------------------------------------------------------------
+const OAUTH_COOKIE = 'bos_oauth';
+const providerOf = (req: Request): oauth.ProviderId => {
+    const id = req.params.provider as oauth.ProviderId;
+    if (!oauth.PROVIDER_IDS.includes(id) || !oauth.enabledProviders(config.oauth).includes(id)) throw new ApiError(404, 'Unknown sign-in provider');
+    return id;
+};
+
+export function providers(_req: Request, res: Response) {
+    res.json({ providers: oauth.enabledProviders(config.oauth) });
+}
+
+export function oauthStart(req: Request, res: Response) {
+    const id = providerOf(req);
+    const { url, cookie } = oauth.startAuthorization(id, config.oauth[id], config.publicUrl);
+    // Lax so the cookie comes back with the redirect from the provider; short-lived and unreadable by scripts.
+    res.cookie(OAUTH_COOKIE, cookie, { httpOnly: true, secure: config.isProduction, sameSite: 'lax', maxAge: 10 * 60_000, path: '/api/auth/oauth' });
+    res.redirect(url);
+}
+
+export async function oauthCallback(req: Request, res: Response) {
+    const id = providerOf(req);
+    const cookie = req.cookies?.[OAUTH_COOKIE] as string | undefined;
+    res.clearCookie(OAUTH_COOKIE, { path: '/api/auth/oauth' });
+    const deny = async (reason: string, who?: oauth.Identity) => {
+        await audit(pool, 'anonymous', 'oauth_denied', 'user', undefined, { provider: id, reason, email: who?.email ?? null });
+        res.redirect('/?login_error=oauth');
+    };
+    let who: oauth.Identity;
+    try {
+        who = await oauth.completeAuthorization(id, config.oauth[id], config.publicUrl, { code: req.query.code, state: req.query.state }, cookie);
+    } catch (e) { return deny((e as Error).message); }
+
+    const knownUser = await repo.findOAuthUser(id, who.subject);
+    const decision = oauth.decide(!!knownUser, who, config.oauthAllowedEmails);
+    if (!decision.ok) return deny(decision.reason, who);
+    const userId = knownUser ?? (await repo.ownerUserId());
+    if (!userId) return deny('no owner account', who);
+    if (decision.bind) await repo.bindOAuth(id, who.subject, who.email, userId);
+    else await repo.touchOAuth(id, who.subject);
+
+    const { token } = await repo.createSession(userId);
+    res.cookie(COOKIE, token, { httpOnly: true, secure: config.isProduction, sameSite: 'lax', maxAge: config.sessionDays * 86_400_000, path: '/' });
+    await audit(pool, userId, decision.bind ? 'oauth_bound' : 'login', 'user', userId, { provider: id });
+    res.redirect('/');
 }
