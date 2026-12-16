@@ -319,3 +319,6 @@ label.f.inline { display: flex; align-items: center; gap: 8px; } label.f.inline 
 @media (max-width: 760px) { .threads button { grid-template-columns: 1fr; gap: 2px; } .summary.three { grid-template-columns: 1fr 1fr 1fr; } }
 .mini i { max-width: 28px; } .mini { justify-content: flex-start; }
 form.panel:not(.cfg) { display: grid; gap: var(--s3); }
+
+.oauth-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--line); }
+.oauth-row .btn { justify-content: center; text-decoration: none; }

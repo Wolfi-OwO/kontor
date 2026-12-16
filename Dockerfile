@@ -1,5 +1,7 @@
 # One image: the API plus the built frontend. Postgres is a separate container (see docker-compose.prod.yml).
-FROM node:22-alpine AS build
+# Docker Hub's token endpoint failed for the CI runners on 2026-12-16, so CI builds from a private Azure mirror of the same image.
+ARG NODE_IMAGE=node:22-alpine
+FROM ${NODE_IMAGE} AS build
 WORKDIR /app
 COPY application/package*.json application/tsconfig.base.json ./
 COPY application/packages/shared/package.json packages/shared/
@@ -9,7 +11,7 @@ RUN npm ci
 COPY application/ .
 RUN npm run build -w @bos/frontend
 
-FROM node:22-alpine
+FROM ${NODE_IMAGE}
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app /app
