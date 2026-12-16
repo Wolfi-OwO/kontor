@@ -14,6 +14,8 @@ import { addTime } from '../src/services/project.service.ts';
 
 if (!/demo/i.test(new URL(config.databaseUrl).pathname)) throw new Error('Refusing to seed: DATABASE_URL is not a demo database');
 await migrate();
+// Re-running used to stack a second copy of every row on top of the first; start from empty so the demo is always the same.
+await pool.query('TRUNCATE audit_log, automation_runs, invoice_lines, payments, receipts, invoices, time_entries, tasks, website_findings, email_drafts, proposals, projects, leads, contacts, companies, document_counters, sessions, oauth_identities, users RESTART IDENTITY CASCADE');
 const password = process.env.DEMO_PASSWORD ?? 'demo-password-123';
 await pool.query("DELETE FROM users WHERE email = 'demo@woofi.test'");
 await createUser('demo@woofi.test', await hashPassword(password));
