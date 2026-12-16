@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, eur } from '../api.ts';
-import { Chips, Skeleton, Steps } from '../ui.tsx';
+import { Chips, Skeleton, Steps, Select } from '../ui.tsx';
 
 const tone = (s: string, overdue?: boolean) => (overdue ? 'bad' : s === 'paid' ? 'good' : s === 'draft' || s === 'cancelled' ? '' : 'warn');
 const STEPS: [string, string][] = [['draft', 'Draft'], ['issued', 'Issued'], ['sent', 'Sent'], ['paid', 'Paid']];
@@ -65,7 +65,7 @@ export function NewInvoice() {
                 } catch (x) { setErr((x as Error).message); }
             }}>
                 <div className="form" style={{ maxWidth: 'none' }}>
-                    <label className="f"><span>Customer (from your leads)</span><select name="company" required>{companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+                    <label className="f"><span>Customer (from your leads)</span><Select name="company" required>{companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></label>
                     <div className="row"><label className="f"><span>Service from</span><input name="from" type="date" required /></label><label className="f"><span>Service to</span><input name="to" type="date" /></label></div>
                     <h2 style={{ marginTop: 12 }}>Lines</h2>
                     {lines.map((l, i) => (

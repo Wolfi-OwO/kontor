@@ -12,6 +12,7 @@
     "@bos/shared": "*",
     "@fontsource/jetbrains-mono": "^5.2.0",
     "@fontsource/schibsted-grotesk": "^5.2.0",
+    "@radix-ui/react-select": "^2.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0"
