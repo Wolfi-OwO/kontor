@@ -1,3 +1,4 @@
+import { config } from '../config/index.ts';
 import { Router } from 'express';
 import { requireAuth } from '../middlewares/auth.ts';
 import * as auth from '../handlers/auth.handlers.ts';
@@ -15,6 +16,8 @@ router.get('/settings', requireAuth, app.getSettings);
 router.put('/settings', requireAuth, app.putSettings);
 
 import * as crm from '../handlers/crm.handlers.ts';
+/** Public on purpose: the footer shows it on the sign-in page too. */
+router.get('/version', (_req, res) => void res.json(config.buildInfo));
 router.get('/leads', requireAuth, crm.listLeads);
 router.post('/leads', requireAuth, crm.createLead);
 router.get('/leads/:id', requireAuth, crm.getLead);
