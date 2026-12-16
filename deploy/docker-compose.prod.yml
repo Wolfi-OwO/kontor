@@ -1,0 +1,22 @@
+# Lives at /opt/business-os/docker-compose.prod.yml. The app joins the network Caddy reads; Postgres stays private.
+services:
+  app:
+    image: ghcr.io/wolfi-owo/woofi-business-os:${BOS_TAG:?set by deploy.sh}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://bos:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/bos
+    depends_on: { postgres: { condition: service_healthy } }
+    networks:
+      default: {}
+      edge-net: { aliases: [business-os] }
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: bos, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: bos }
+    volumes: ["bos-pg:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U bos"], interval: 5s, retries: 10 }
+volumes: { bos-pg: {} }
+networks:
+  edge-net: { external: true }

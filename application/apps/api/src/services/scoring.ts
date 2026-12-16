@@ -8,7 +8,7 @@ export interface ScorePart { label: string; points: number }
 export type Band = 'hot' | 'high' | 'medium' | 'low' | 'not_suitable';
 
 /** Industries where a booking/appointment website is directly worth money. */
-const FIT = /(restaurant|gasthof|café|cafe|hotel|pension|handwerk|bau|friseur|arzt|zahn|physio|kosmetik|fitness|tischler|elektro|installat)/i;
+const FIT = /(restaurant|gasthof|café|cafe|hotel|pension|handwerk|bau|friseur|arzt|zahn|physio|kosmetik|fitness|tischler|maler|elektr|installat)/i;
 
 /** Every point is listed with its reason, so the score is never a black box. */
 export function scoreLead(i: ScoreInput): { score: number; band: Band; parts: ScorePart[] } {

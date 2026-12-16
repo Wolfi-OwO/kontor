@@ -40,3 +40,22 @@ export async function findSession(token: string) {
 export async function deleteSession(token: string) {
     await pool.query('DELETE FROM sessions WHERE id = $1', [hash(token)]);
 }
+
+export async function findOAuthUser(provider: string, subject: string): Promise<string | undefined> {
+    const r = await pool.query<{ user_id: string }>('SELECT user_id FROM oauth_identities WHERE provider = $1 AND subject = $2', [provider, subject]);
+    return r.rows[0]?.user_id;
+}
+
+/** There is exactly one owner; an identity can only ever be bound to that account. */
+export async function ownerUserId(): Promise<string | undefined> {
+    const r = await pool.query<{ id: string }>("SELECT id FROM users WHERE role = 'owner' ORDER BY created_at LIMIT 1");
+    return r.rows[0]?.id;
+}
+
+export async function bindOAuth(provider: string, subject: string, email: string | null, userId: string) {
+    await pool.query('INSERT INTO oauth_identities (provider, subject, user_id, email, last_login_at) VALUES ($1,$2,$3,$4, now()) ON CONFLICT DO NOTHING', [provider, subject, userId, email]);
+}
+
+export async function touchOAuth(provider: string, subject: string) {
+    await pool.query('UPDATE oauth_identities SET last_login_at = now() WHERE provider = $1 AND subject = $2', [provider, subject]);
+}

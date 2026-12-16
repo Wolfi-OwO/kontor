@@ -93,8 +93,12 @@ export function App() {
     );
 }
 
+const PROVIDER_LABEL: Record<string, string> = { google: 'Google', microsoft: 'Microsoft', github: 'GitHub' };
+
 function Login({ onDone }: { onDone: (u: { email: string }) => void }) {
-    const [err, setErr] = useState('');
+    const [err, setErr] = useState(() => new URLSearchParams(location.search).has('login_error') ? 'That account is not allowed to sign in.' : '');
+    const [providers, setProviders] = useState<string[]>([]);
+    useEffect(() => { api('/auth/providers').then((r) => setProviders(r.providers ?? [])).catch(() => setProviders([])); }, []);
     return (
         <div className="login">
             <form className="login-card form" style={{ maxWidth: 'none' }} onSubmit={async (e) => {
@@ -108,6 +112,11 @@ function Login({ onDone }: { onDone: (u: { email: string }) => void }) {
                 <label className="f"><span>Password</span><input name="password" type="password" autoComplete="current-password" required /></label>
                 {err && <p className="err" role="alert">{err}</p>}
                 <button className="btn primary" type="submit" style={{ justifyContent: 'center' }}>Sign in</button>
+                {providers.length > 0 && (
+                    <div className="oauth-row" role="group" aria-label="Sign in with another account">
+                        {providers.map((p) => <a key={p} className="btn" href={`/api/auth/oauth/${p}`}>{PROVIDER_LABEL[p] ?? p}</a>)}
+                    </div>
+                )}
             </form>
         </div>
     );

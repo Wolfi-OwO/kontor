@@ -7,7 +7,7 @@ import { analyseWebsite } from './website-analyser.ts';
 import { scoreLead } from './scoring.ts';
 
 /** Target region for the "inside the target region" score part; configurable later in settings. */
-const REGION = /(villach|klagenfurt|spittal|feldkirchen|k[aä]rnten|carinthia)/i;
+const REGION = /(villach|landskron|klagenfurt|spittal|feldkirchen|k[aä]rnten|carinthia)/i;
 
 /**
  * Analyses the lead's website, replaces its findings with the fresh measurements,

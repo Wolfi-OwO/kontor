@@ -1,0 +1,11 @@
+# Appended to /opt/portfolio/Caddyfile (Caddy is the one proxy on the VPS). The app sits on the shared Docker network.
+os.woofi-developments.at {
+    encode zstd gzip
+    header {
+        -Server
+        >Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        # A private back office: never indexed.
+        >X-Robots-Tag "noindex, nofollow"
+    }
+    reverse_proxy business-os:8080
+}

@@ -17,5 +17,14 @@ export const config = {
     ollamaUrl: process.env.OLLAMA_URL ?? 'http://localhost:11434',
     ollamaModel: process.env.OLLAMA_MODEL ?? '',
     anthropicKey: process.env.ANTHROPIC_API_KEY ?? '',
+    /** Public origin of this app, used to build the OAuth redirect address (no trailing slash). */
+    publicUrl: (process.env.PUBLIC_URL ?? 'http://localhost:5180').replace(/\/$/, ''),
+    /** Verified e-mail addresses that may bind a provider account to the owner on first sign-in. */
+    oauthAllowedEmails: (process.env.OAUTH_ALLOWED_EMAILS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+    oauth: {
+        google: { id: process.env.OAUTH_GOOGLE_CLIENT_ID ?? '', secret: process.env.OAUTH_GOOGLE_CLIENT_SECRET ?? '' },
+        microsoft: { id: process.env.OAUTH_MICROSOFT_CLIENT_ID ?? '', secret: process.env.OAUTH_MICROSOFT_CLIENT_SECRET ?? '' },
+        github: { id: process.env.OAUTH_GITHUB_CLIENT_ID ?? '', secret: process.env.OAUTH_GITHUB_CLIENT_SECRET ?? '' },
+    },
     anthropicModel: process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5',
 } as const;
