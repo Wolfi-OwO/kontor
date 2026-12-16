@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, eur } from '../api.ts';
-import { Skeleton } from '../ui.tsx';
+import { Skeleton, Select } from '../ui.tsx';
 
 const STATUS: [string, string][] = [['planned', 'Planned'], ['in_progress', 'In progress'], ['waiting_for_customer', 'Waiting for customer'], ['review', 'Review'], ['completed', 'Completed'], ['cancelled', 'Cancelled']];
 const hours = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')} h`;
@@ -43,7 +43,7 @@ export function ProjectDetail() {
         <>
             <div className="top"><div><h1>{p.name}</h1><p className="sub">{p.company_name} · <Link to="/projects">All projects</Link></p></div>
                 <div className="actions"><label className="f" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span>Status</span>
-                    <select value={p.status} onChange={(e) => run(() => api(`/projects/${id}`, { method: 'PATCH', body: { status: e.target.value } }))}>{STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label></div></div>
+                    <Select value={p.status} onChange={(e) => run(() => api(`/projects/${id}`, { method: 'PATCH', body: { status: e.target.value } }))}>{STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></label></div></div>
             {err && <p className="err" role="alert">{err}</p>}
             <div className="kpis">
                 {[['Agreed net', eur(Number(p.agreed_net_cents))], ['Hours tracked', hours(p.minutes)], ['Effective rate', p.effectiveRateCents === null ? 'no hours yet' : `${eur(p.effectiveRateCents)}/h`],
