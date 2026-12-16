@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-12-16
+- Sign in with Google, Microsoft or GitHub next to the password. A provider account signs in only after it was bound to the owner: first sign-in needs a verified e-mail from `OAUTH_ALLOWED_EMAILS`, after that the provider's stable id is what counts, so a changed address cannot take the account over. Only personal Microsoft accounts are accepted. PKCE and a checked state value on every flow; the buttons appear only for providers that have credentials.
+- Release workflow: a published release tests, builds the image, pushes it to GHCR and deploys over the forced-command key after the owner approves `production`; rolling back means running it again from an older release.
+- Sales documents: the e-mail drafts are gone, the first touch stays a postal letter.
+- Behind the production proxy the login rate limit now counts the real client address (`trust proxy`).
+
 ## 0.3.1 - 2026-12-16
 - New palette: warm paper grounds with a pine accent, one solid accent card for the key number; invoice and receipt PDFs share it, with a coloured header band, a payment card and a scannable "Zahlen mit Code" QR.
 - Audit log (filter, search, paging, detail) and Activity feed read from the append-only audit table.
