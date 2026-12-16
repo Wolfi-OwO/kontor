@@ -3,6 +3,8 @@ import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { api, setCsrf } from './api.ts';
 import { Icon, Mark, Palette, ProviderIcon, type Command } from './ui.tsx';
 import { useLocation } from 'react-router-dom';
+import { Footer } from './Footer.tsx';
+import { Impressum, Privacy } from './pages/Legal.tsx';
 import { Dashboard } from './pages/Dashboard.tsx';
 import { Discover } from './pages/Discover.tsx';
 import { Pipeline, LeadDetail } from './pages/Pipeline.tsx';
@@ -36,6 +38,8 @@ export function App() {
     const [open, setOpen] = useState(false);
     const loc = useLocation();
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
+    if (loc.pathname === '/impressum') return <Impressum />;
+    if (loc.pathname === '/privacy') return <Privacy />;
     if (user === undefined) return null;
     if (!user) return <Login onDone={(u) => setUser(u)} />;
     return (
@@ -88,6 +92,7 @@ export function App() {
                     <Route path="*" element={<Soon />} />
                 </Routes>
             </main>
+            <Footer />
             <Palette commands={COMMANDS} />
         </div>
     );
@@ -118,6 +123,7 @@ function Login({ onDone }: { onDone: (u: { email: string }) => void }) {
                     </div>
                 )}
             </form>
+            <Footer />
         </div>
     );
 }
