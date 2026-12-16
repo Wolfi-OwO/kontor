@@ -14,6 +14,7 @@ const login = z.object({ email: z.email(), password: z.string().min(1).max(200) 
 const DUMMY = await hashPassword('not-a-real-password');
 
 export async function signIn(req: Request, res: Response) {
+    if (config.demoMode) throw new ApiError(404, 'Sign-in with a password is off on the demo');
     const { email, password } = login.parse(req.body);
     const user = await repo.findUserByEmail(email);
     const ok = await verifyPassword(password, user?.password_hash ?? DUMMY);
@@ -49,7 +50,17 @@ const providerOf = (req: Request): oauth.ProviderId => {
 };
 
 export function providers(_req: Request, res: Response) {
-    res.json({ providers: oauth.enabledProviders(config.oauth) });
+    res.json({ providers: config.demoMode ? [] : oauth.enabledProviders(config.oauth), demo: config.demoMode });
+}
+
+/** Demo instance only: signs the visitor in as the fictional read-only viewer. The viewer role is refused by requireAuth on every write, which also keeps the demo from fetching websites or querying map servers. */
+export async function demoStart(_req: Request, res: Response) {
+    if (!config.demoMode) throw new ApiError(404, 'Not found');
+    const user = await repo.findUserByEmail('demo@woofi.test');
+    if (!user || user.role !== 'viewer') throw new ApiError(503, 'The demo is not set up');
+    const { token, csrf } = await repo.createSession(user.id);
+    res.cookie(COOKIE, token, { httpOnly: true, secure: config.isProduction, sameSite: 'lax', maxAge: 2 * 3_600_000, path: '/' });
+    res.json({ email: user.email, role: user.role, csrf });
 }
 
 export function oauthStart(req: Request, res: Response) {

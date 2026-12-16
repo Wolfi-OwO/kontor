@@ -17,6 +17,7 @@ await migrate();
 const password = process.env.DEMO_PASSWORD ?? 'demo-password-123';
 await pool.query("DELETE FROM users WHERE email = 'demo@woofi.test'");
 await createUser('demo@woofi.test', await hashPassword(password));
+await pool.query("UPDATE users SET role = 'viewer' WHERE email = 'demo@woofi.test'"); // read-only: requireAuth refuses every write for a viewer
 await pool.query(`UPDATE company_settings SET legal_name='Demo Developments e.U.', trade_name='Demo Developments', street='Musterweg 1', postal_code='9500', city='Villach',
   email='office@demo.test', website='demo.test', vat_id='ATU00000000', tax_number='00 000/0000', iban='AT611904300234573201', bic='BKAUATWW',
   vat_regime='standard', invoice_footer='DEMO DATA, not a real company.'`);

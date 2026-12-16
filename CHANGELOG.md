@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2026-12-16
+- New sign-in page: pitch panel beside the form, provider buttons with their marks.
+- Demo mode (`DEMO_MODE=1`, own database): one-click read-only sign-in as a fictional viewer, password and provider sign-in off, a note on every page. Off by default.
+
 ## 0.5.1 - 2026-12-16
 - Impressum: removed two lines that could not be verified (named trade authority, membership placeholder).
 - Lead discovery gives the map servers one shared 45 second budget, so the Nominatim fallback can still answer before the page gives up.
