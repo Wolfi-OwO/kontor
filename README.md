@@ -1,30 +1,71 @@
-# Woofi Business OS
+<div align="center">
 
-My private workspace for finding clients, writing proposals, running projects and issuing invoices. Everything that leaves the system (email, proposal, invoice) is a draft until I approve it.
+# Kontor
 
-Status: v0.3.1. Working end to end: sign-in, company settings, lead discovery from OpenStreetMap (with mirror and Nominatim fallback), a drag-and-drop pipeline, website analysis with evidence and an explained score, proposals written from the measured findings (editable draft, my own prices, approval, PDF), accepting a proposal creates a project with starter tasks, time tracking with the effective hourly rate and a draft invoice from hours, invoices with gapless Austrian numbering, payments, receipts, credit notes and PDFs (with a "Zahlen mit Code" QR), follow-ups with the measured reason for every flag, a dashboard computed from real rows, an audit log and activity feed, automations that only create tasks, and an AI assistant that answers from your records.
+**A private back office for one person: find local businesses, write the offer, run the project, send the invoice.**
 
-There is no email, Google Ads or marketing analytics in this app. Proposals in Italian and Slovenian need a language model (`AI_PROVIDER`); the template writer covers German and English. Google Places search is only wired to its key check. See `documentation/roadmap.md`.
+**[os.woofi-developments.at](https://os.woofi-developments.at)**, a private instance, sign-in required
+
+[![CI](https://github.com/Wolfi-OwO/woofi-business-os/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/woofi-business-os/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Wolfi-OwO/woofi-business-os?label=release&color=blue)](https://github.com/Wolfi-OwO/woofi-business-os/releases/latest)
+![License](https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey.svg)
+![Visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Wolfi-OwO/Wolfi-OwO/main/traffic/badges/woofi-business-os.json)
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)
+![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933?logo=node.js&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1?logo=postgresql&logoColor=white)
+
+![Dashboard with revenue, money, sales and delivery figures](docs/screenshots/dashboard.png)
+
+</div>
+
+Kontor was called Woofi Business OS until v0.4. It is built for a single owner, so there are no teams, roles or public registration. Nothing leaves the system (e-mail, proposal, invoice) without the owner approving it. Screenshots below show the fictional demo data, not real customers.
+
+## Features
+
+### Pipeline
+![Kanban pipeline with leads in stages from discovered to contacted](docs/screenshots/pipeline.png)
+- Leads move between stages by drag and drop; every move is written to the audit log.
+- Discovery searches OpenStreetMap for businesses in a town, with a mirror and a Nominatim fallback, and shows what it found, what is new and what has no website.
+- First contact is a letter, not a call or an e-mail: unsolicited calls and mails need prior consent in Austria (§174 TKG).
+
+### Proposals
+![Proposal list with status, validity and net amount](docs/screenshots/proposals.png)
+- A proposal is created from the website findings of a lead and stays a draft until approved.
+- Proposals in Italian and Slovenian need a language model (`AI_PROVIDER`); the template writer covers German and English.
+
+### Invoices
+![Invoice list with open and paid amounts](docs/screenshots/invoices.png)
+- Integer-cent money and Austrian VAT; an issued invoice and the audit log are immutable by database trigger.
+- Payments and receipts are recorded against the invoice, never by editing it.
+
+### Sign-in
+![Sign-in page with a pitch panel and a demo button](docs/screenshots/login.png)
+- Password, Google, Microsoft or GitHub (PKCE, restricted to an allowlist of e-mails).
+- Six curated colour schemes in light and dark, applied before first paint so nothing flashes.
+
+## Why it is built this way
+- **One owner.** Every table design choice gets simpler without tenants; the viewer role exists only for the read-only demo.
+- **Money as integers.** Amounts are whole cents, and `application/packages/shared` holds the only money and VAT code.
+- **Immutable invoices.** Triggers, not application code, refuse updates after issue, so a bug cannot rewrite the books.
+- **Deletes keep the books.** A lead with invoices or projects cannot be deleted, only marked Lost.
+- **Demo on its own database.** The demo never shares data with production and writes are refused by role, not by hiding buttons.
 
 ## Tech stack
-TypeScript, Express 5, PostgreSQL 16 (plain SQL migrations), zod, pdfkit, React 19 + Vite, vitest. Run with tsx.
+TypeScript, Express 5, PostgreSQL 16 (plain SQL migrations), zod, pdfkit, React 19 + Vite, Radix (select, dialog), vitest. Run with tsx. Deployed as a container image to a VPS behind Caddy.
 
 ## Project structure
-- `application/packages/shared`: integer money, VAT and number formatting.
-- `application/apps/api`: layer-first (`routes`, `handlers`, `services`, `repository`, `middlewares`), one startup file `server.ts`.
-- `documentation/`: architecture, integrations, security and compliance, roadmap.
-- `wireframes/`, `mockups/`, `prototypes/`: frontend stages, in that order.
-
-## Design rules
-The interface follows these rules. They are checked against the rendered pages, not the source.
-- One accent colour, one neutral family, the accent is the same everywhere. Light and dark themes, plus an accent picker.
-- No gradients, glass, blobs or decorative shadows. Hierarchy comes from type size, weight and spacing, not from boxes around everything.
-- Different information gets a different form: tables for records, a board for the pipeline, a bar chart for revenue. No repeated card grid.
-- Schibsted Grotesk for text and JetBrains Mono for figures, the same pair as the portfolio. Numbers are tabular and right aligned.
-- Real data only. An empty database shows empty states with the next action, never invented numbers, names or reviews.
-- Pages for later phases say plainly that they are not built yet instead of showing fake content.
-- Every control has hover, focus-visible, pressed, disabled and error states, and motion has a reduced-motion path.
-- Layout is checked at 1440, 1024, 768, 390 and 360 px.
+```
+application/
+  apps/api/          layer-first: routes, handlers, services, repository, middlewares
+  apps/frontend/     React app, one stylesheet of design tokens
+  packages/shared/   integer money, VAT and number formatting
+documentation/       architecture, integrations, security and compliance, roadmap
+docs/screenshots/    the images above
+wireframes/ mockups/ prototypes/   earlier frontend stages
+```
 
 ## Getting started
 ```
@@ -41,5 +82,26 @@ A throwaway demo with clearly fake data: create a database whose name contains `
 
 Production: `docker-compose.prod.yml` runs the app and its own Postgres. Set `POSTGRES_PASSWORD`, put TLS in front. Fill in Settings before issuing the first invoice, and have an accountant check the template.
 
+To run the public-demo variant, set `DEMO_MODE=1` on an API that points at the seeded demo database: password and provider sign-in are off and a visitor gets one button that signs in as a read-only viewer.
+
+## Testing and quality
+`npm test` runs the API suite against a separate `bos_test` database. CI runs it with typecheck on every pull request and builds the image on a release.
+
+## Known limitations
+- Lead discovery depends on the free OpenStreetMap servers and can be slow or empty when they are busy.
+- The Impressum and Privacy pages are compliance drafts, not reviewed by a lawyer.
+
+## Documentation
+| File | Content |
+|---|---|
+| `documentation/architecture.md` | layers and data flow |
+| `documentation/integrations.md` | OpenStreetMap, sign-in providers |
+| `documentation/security-and-compliance.md` | sessions, CSRF, GDPR and TKG notes |
+| `documentation/roadmap.md` | what is built and what is next |
+| `CHANGELOG.md` | what changed per release |
+
 ## Security
-Sessions are random tokens hashed in the database, CSRF header on every write, scrypt passwords, issued invoices and the audit log are immutable by database trigger. See `documentation/security-and-compliance.md`.
+Sessions are random tokens hashed in the database, every write needs a CSRF header, passwords use scrypt, and issued invoices and the audit log are immutable by database trigger. Details in `documentation/security-and-compliance.md`.
+
+## License
+All rights reserved. The repository is private.
