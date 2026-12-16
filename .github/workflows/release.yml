@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:16-alpine
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env: { POSTGRES_USER: bos, POSTGRES_PASSWORD: ci_only, POSTGRES_DB: bos_test }
         ports: ["5432:5432"]
         options: >-
