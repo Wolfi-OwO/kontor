@@ -19,7 +19,7 @@ Das ist schade, weil viele Kundinnen und Kunden Betriebe zuerst am Handy suchen.
 
 Falls Sie das ändern wollen: Eine neue, schnelle Website mit Kontaktmöglichkeiten, Impressum und Datenschutz gibt es bei mir ab 600 Euro, meist in 1 bis 3 Wochen. Vorher bekommen Sie ein schriftliches Angebot mit festem Preis. Beispiele meiner Arbeit finden Sie auf www.woofi-developments.at.
 
-Sie müssen nicht antworten. Wenn Sie wollen, rufen Sie mich an oder schreiben Sie an {E-Mail laut Impressum}.
+Sie müssen nicht antworten. Wenn Sie wollen, melden Sie sich bei mir; die Kontaktdaten stehen im Absenderblock.
 
 Freundliche Grüße
 {Name}
@@ -36,7 +36,7 @@ I'm a freelance fullstack developer based in Austria. I looked at {site} and not
 
 I build and run web applications (React, Node.js, PostgreSQL); the case studies on www.woofi-developments.at show the decisions behind three live products. Small jobs by the hour at 30 EUR, larger projects from April 2027, quoted in writing first.
 
-No reply needed. If useful, write to {e-mail from the Impressum}.
+No reply needed. My contact details are in the sender block.
 
 Kind regards
 {Name}

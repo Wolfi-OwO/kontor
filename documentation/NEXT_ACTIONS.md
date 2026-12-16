@@ -14,5 +14,5 @@ Re-request indexing once the daily quota is back: burrow /impressum (quota excee
 ## Open from the 2026-12-16 evening run
 - Portfolio: matrix passed on /for/* and /services (no overflow); fix PR for the German menu labels and kicker size is open. Still site-wide and untouched: other mono labels at 11.5 px, body under 18 px on TV widths. Deploy v7.19.0 only after the owner approves; confirm the quote and ownership wording first (BLOCKERS).
 - Leads: postal addresses from each lead's own Impressum, scoring that weighs a confirmed phone check, Klagenfurt and more trades (Google web search worked without a CAPTCHA; Maps detail panels did not render; Herold blocks plain requests; Overpass was at capacity).
-- Letters: write DE and EN first-touch letter, then quotation, follow-up and onboarding templates.
+- Letters: write DE and EN first-touch letter, (no e-mail texts: the owner removed them on 2026-12-16).
 - SEO: SEO_STRATEGY.md, Bing Webmaster Tools and Clarity (free), Google Business Profile eligibility check (service area, no public address).
