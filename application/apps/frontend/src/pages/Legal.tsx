@@ -27,9 +27,8 @@ export function Impressum() {
             <h2>Unternehmensangaben</h2>
             <ul>
                 <li>Rechtsform: Einzelperson, keine eingetragene Gesellschaft. Keine Firmenbuchnummer.</li>
-                <li>UID-Nummer: not set. This depends on the VAT regime chosen in Settings and is added here once one exists.</li>
-                <li>Gewerbe: Software development, Austria. Aufsichtsbehörde (Gewerbe): Bezirkshauptmannschaft Villach-Land.</li>
-                <li>WKO-Mitgliedschaft: to be confirmed by the operator.</li>
+                <li>UID-Nummer: none.</li>
+                <li>Tätigkeit: software development.</li>
             </ul>
             <h2>Zweck des Angebots</h2>
             <p>Kontor is a private back office for the operator: leads, proposals, projects and invoices. It is not offered to the public and has no public registration; sign-in is limited to the operator&rsquo;s own accounts.</p>
