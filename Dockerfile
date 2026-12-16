@@ -13,7 +13,9 @@ RUN npm run build -w @bos/frontend
 
 FROM ${NODE_IMAGE}
 WORKDIR /app
-ENV NODE_ENV=production
+ARG BUILD_REVISION=dev
+ARG BUILD_DATE=
+ENV NODE_ENV=production BUILD_REVISION=${BUILD_REVISION} BUILD_DATE=${BUILD_DATE}
 COPY --from=build /app /app
 USER node
 EXPOSE 8080

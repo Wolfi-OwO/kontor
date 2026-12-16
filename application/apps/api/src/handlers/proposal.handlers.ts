@@ -2,6 +2,8 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import * as svc from '../services/proposal.service.ts';
 import { pool } from '../database/connection.ts';
+import { ApiError } from '../lib/types.ts';
+import { audit } from '../repository/audit.repository.ts';
 import { renderProposal } from '../pdf/proposal-pdf.ts';
 
 const id = (req: Request) => z.uuid().parse(req.params.id);
@@ -18,4 +20,17 @@ export const pdf = async (req: Request, res: Response) => {
     const s = (await pool.query('SELECT * FROM company_settings')).rows[0];
     const buf = await renderProposal({ ...p, seller: s, vat_regime: s.vat_regime, vat_rate_bp: s.default_vat_rate_bp });
     res.type('application/pdf').set('Content-Disposition', 'inline; filename="angebot.pdf"').send(buf);
+};
+
+/** Accepted proposals feed projects and invoices, so only the others can be removed. */
+export const remove = async (req: Request, res: Response) => {
+    try {
+        const r = await pool.query("DELETE FROM proposals WHERE id = $1 AND status <> 'accepted'", [id(req)]);
+        if (!r.rowCount) throw new ApiError(409, 'Accepted proposals are kept. Delete only drafts, sent, declined or expired ones.');
+    } catch (e: any) {
+        if (e.code === '23503') throw new ApiError(409, 'An invoice refers to this proposal, so it is kept for your books.');
+        throw e;
+    }
+    await audit(pool, req.user!.id, 'delete', 'proposal', id(req), {});
+    res.status(204).end();
 };
