@@ -7,5 +7,11 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23296042%27/%3E%3Cpath d=%27M7 11l4 11 5-8 5 8 4-11%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" />
     <title>Kontor</title>
   </head>
+  <script>
+    /* Runs before first paint so the saved theme and scheme never flash the defaults. */
+    (function () { try { var r = document.documentElement, t = localStorage.getItem('bos-theme'), s = localStorage.getItem('bos-scheme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      r.dataset.theme = t; r.dataset.scheme = ['pine','ink','claret','bronze','graphite','aubergine'].indexOf(s) > -1 ? s : 'pine'; } catch (e) { document.documentElement.dataset.scheme = 'pine'; } })();
+  </script>
   <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>

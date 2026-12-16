@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, eur, dateAT, STAGES } from '../api.ts';
-import { Skeleton } from '../ui.tsx';
+import { Skeleton, Empty } from '../ui.tsx';
 
 const monthName = (key: string) => new Date(`${key}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'short' });
 
@@ -63,21 +63,21 @@ export function Dashboard() {
             <div className="today">
                 <div>
                     <h2>Needs you today</h2>
-                    {follow.length === 0 ? <p className="empty">Nothing needs a nudge. <Link to="/followups">Follow-ups</Link> lists what it checks.</p> : (<>
+                    {follow.length === 0 ? <Empty>Nothing needs a nudge. <Link to="/followups">Follow-ups</Link> lists what it checks.</Empty> : (<>
                         {follow.slice(0, 6).map((f, i) => <Link className="todo" to={f.href} key={i}><i className={`dot ${f.priority}`} /><b>{f.title}</b><span>{f.reason}</span></Link>)}
                         {follow.length > 6 && <p className="small" style={{ marginTop: 12 }}><Link to="/followups">All {follow.length} follow-ups</Link></p>}</>)}
                     <h2 style={{ margin: '32px 0 12px' }}>Tasks</h2>
-                    {d.tasks.length === 0 ? <p className="empty">Nothing due.</p> : <table><tbody>{d.tasks.map((t: any) => <tr key={t.id}><td>{t.title}</td><td className="num">{dateAT(t.due_at)}</td></tr>)}</tbody></table>}
+                    {d.tasks.length === 0 ? <Empty>Nothing due.</Empty> : <table><tbody>{d.tasks.map((t: any) => <tr key={t.id}><td>{t.title}</td><td className="num">{dateAT(t.due_at)}</td></tr>)}</tbody></table>}
                 </div>
                 <div>
                     <h2>Pipeline</h2>
-                    {stages.length === 0 ? <p className="empty">No leads yet. <Link to="/discover">Search for some.</Link></p> : (
+                    {stages.length === 0 ? <Empty>No leads yet. <Link to="/discover">Search for some.</Link></Empty> : (
                         <div className="funnel">{stages.map(([key, label]) => {
                             const n = d.pipeline.find((p: any) => p.stage === key).count;
                             return <div className="stage-row" key={key}><span>{label}</span><i style={{ width: `${(n / widest) * 100}%` }} /><span className="mono">{n}</span></div>;
                         })}</div>)}
                     <h2 style={{ margin: '32px 0 8px' }}>Lead sources</h2>
-                    {d.sources.length === 0 ? <p className="empty">No leads yet.</p> : <ul className="ledger">{d.sources.map((s: any) => <li key={s.source}><span>{s.source}</span><span>{s.count}</span></li>)}</ul>}
+                    {d.sources.length === 0 ? <Empty>No leads yet.</Empty> : <ul className="ledger">{d.sources.map((s: any) => <li key={s.source}><span>{s.source}</span><span>{s.count}</span></li>)}</ul>}
                 </div>
             </div>
         </>
