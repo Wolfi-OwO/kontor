@@ -35,7 +35,7 @@ export function Icon({ name }: { name: string }) {
 
 /** The mark is a ledger line: a baseline with a tick, the same shape the dotted leaders use in the app. */
 export function Mark() {
-    return <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="var(--accent)" /><path d="M5 8h12M5 12h12M5 16h6" stroke="var(--on-accent)" strokeWidth="1.6" strokeLinecap="round" /></svg>;
+    return <svg className="logo-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect className="logo-bg" width="22" height="22" rx="5" fill="var(--accent)" /><path d="M5 8h12M5 12h12M5 16h6" stroke="var(--on-accent)" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 }
 
 /** Placeholder with the shape of the content, shown instead of a blank page while data loads. */
