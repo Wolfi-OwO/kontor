@@ -1,6 +1,27 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api.ts';
-import { Skeleton } from '../ui.tsx';
+import { Select, Empty } from '../ui.tsx';
+
+const STEPS = ['Asking the map service', 'Reading the listings', 'Matching against your pipeline'];
+
+/** Shown while the search runs. The steps advance on a timer, so they show activity rather than a measured percentage; the outcome card afterwards carries the real numbers. */
+function Searching({ city, industry }: { city: string; industry: string }) {
+    const [step, setStep] = useState(0);
+    const [slow, setSlow] = useState(false);
+    useEffect(() => { const t = setTimeout(() => setSlow(true), 10000); return () => clearTimeout(t); }, []);
+    useEffect(() => { const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1100); return () => clearInterval(t); }, []);
+    return (
+        <div className="searching" role="status" aria-live="polite">
+            <div className="radar" aria-hidden="true"><i /><i /><i /><b /></div>
+            <div>
+                <h2>Looking for {industry} in {city}</h2>
+                <ol>{STEPS.map((s, i) => <li key={s} className={i < step ? 'done' : i === step ? 'now' : ''}><span className="dot" />{s}</li>)}</ol>
+                {slow && <p className="muted small slow">Taking longer than usual. The free map servers are sometimes busy; the search stops by itself after about a minute.</p>}
+            </div>
+        </div>
+    );
+}
 
 export function Discover() {
     const [inds, setInds] = useState<{ key: string; label: string }[]>([]);
@@ -11,7 +32,8 @@ export function Discover() {
     useEffect(() => { api('/discovery/industries').then(setInds); }, []);
     const search = async (e: React.FormEvent) => {
         e.preventDefault(); setBusy(true); setErr(''); setMsg(''); setRes(null);
-        try { const r = await api('/discovery/search', { method: 'POST', body: q }); setRes(r); setSel(new Set(r.filter((c: any) => !c.alreadyKnown).map((c: any) => c.sourceRef))); }
+        try { const give = new Promise<never>((_, no) => setTimeout(() => no(new Error('The map service did not answer in time. Nothing was imported. Try again in a minute, or pick another industry.')), 75000));
+            const [r] = await Promise.all([Promise.race([api('/discovery/search', { method: 'POST', body: q }), give]), new Promise((ok) => setTimeout(ok, 2200))]);  setRes(r); setSel(new Set(r.filter((c: any) => !c.alreadyKnown).map((c: any) => c.sourceRef))); }
         catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
     };
     const imp = async () => {
@@ -24,15 +46,15 @@ export function Discover() {
             <div className="top"><div><h1>Discover leads</h1><p className="sub">OpenStreetMap is free. Results carry their source and retrieval date. Nothing is contacted from here.</p></div></div>
             <form className="row" style={{ alignItems: 'end', marginBottom: 24 }} onSubmit={search}>
                 <label className="f"><span>City</span><input value={q.city} onChange={(e) => setQ({ ...q, city: e.target.value })} required /></label>
-                <label className="f"><span>Industry</span><select value={q.industry} onChange={(e) => setQ({ ...q, industry: e.target.value })}>{inds.map((i) => <option key={i.key} value={i.key}>{i.label}</option>)}</select></label>
-                <label className="f"><span>Source</span><select value={q.source} onChange={(e) => setQ({ ...q, source: e.target.value })}><option value="osm">OpenStreetMap (free)</option><option value="google_places">Google Places (paid, needs key)</option></select></label>
+                <label className="f"><span>Industry</span><Select value={q.industry} onChange={(e) => setQ({ ...q, industry: e.target.value })}>{inds.map((i) => <option key={i.key} value={i.key}>{i.label}</option>)}</Select></label>
+                <label className="f"><span>Source</span><Select value={q.source} onChange={(e) => setQ({ ...q, source: e.target.value })}><option value="osm">OpenStreetMap (free)</option><option value="google_places">Google Places (paid, needs key)</option></Select></label>
                 <label className="f" style={{ flex: '0 0 auto' }}><span>Only without website</span><input type="checkbox" checked={q.onlyWithoutWebsite} onChange={(e) => setQ({ ...q, onlyWithoutWebsite: e.target.checked })} style={{ width: 18, height: 18 }} /></label>
                 <button className="btn primary" disabled={busy} style={{ flex: '0 0 auto' }}>{busy ? 'Searching' : 'Search'}</button>
             </form>
-            {busy && <Skeleton rows={5} />}
+            {busy && <Searching city={q.city} industry={inds.find((i) => i.key === q.industry)?.label ?? q.industry} />}
             {err && <p className="err" role="alert">{err}</p>}{msg && <p className="ok">{msg}</p>}
-            {!busy && res && (res.length === 0 ? <p className="empty">Nothing found. OpenStreetMap only knows what volunteers entered; try another industry or city.</p> : (<>
-                <div className="top"><p className="muted small">{res.length} results · {sel.size} selected</p><button className="btn primary" disabled={!sel.size} onClick={imp}>Import selected</button></div>
+            {!busy && res && (res.length === 0 ? <Empty>Nothing found. OpenStreetMap only knows what volunteers entered; try another industry or city.</Empty> : (<>
+                <Outcome res={res} sel={sel.size} onImport={imp} />
                 <table className="stack"><thead><tr><th /><th>Name</th><th>Address</th><th>Website</th><th>Phone</th><th>Source</th></tr></thead><tbody>
                     {res.map((c) => <tr key={c.sourceRef}>
                         <td><input type="checkbox" disabled={c.alreadyKnown} checked={sel.has(c.sourceRef)} style={{ width: 16, height: 16 }} onChange={() => { const n = new Set(sel); n.has(c.sourceRef) ? n.delete(c.sourceRef) : n.add(c.sourceRef); setSel(n); }} aria-label={`Select ${c.name}`} /></td>
@@ -41,5 +63,21 @@ export function Discover() {
                         <td className="mono small" data-label="Phone">{c.phone ?? ''}</td><td className="mono small muted" data-label="Source">{c.sourceRef}</td></tr>)}
                 </tbody></table></>))}
         </>
+    );
+}
+
+/** The resolution: what the search found, what is new, what already sits in the pipeline, and the one next step. */
+function Outcome({ res, sel, onImport }: { res: any[]; sel: number; onImport: () => void }) {
+    const fresh = res.filter((c) => !c.alreadyKnown);
+    const noSite = fresh.filter((c) => !c.website).length;
+    const stats: [number, string][] = [[res.length, 'found'], [fresh.length, 'new to you'], [noSite, 'without a website'], [res.length - fresh.length, 'already in your pipeline']];
+    return (
+        <section className="outcome" aria-label="Search result">
+            <div className="stats">{stats.map(([n, l], i) => <div key={l} style={{ animationDelay: `${i * 70}ms` }}><b>{n}</b><span>{l}</span></div>)}</div>
+            <div className="outcome-act">
+                <p className="muted small">{sel ? `${sel} selected. They enter the pipeline as Discovered, nothing is contacted.` : fresh.length ? 'Select the businesses worth a closer look.' : <>Everything here is already in your <Link to="/pipeline">pipeline</Link>.</>}</p>
+                <button className="btn primary" disabled={!sel} onClick={onImport}>Import {sel || ''} selected</button>
+            </div>
+        </section>
     );
 }

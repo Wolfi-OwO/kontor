@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, eur } from '../api.ts';
-import { Chips, Skeleton, Steps } from '../ui.tsx';
+import { Chips, Skeleton, Steps, Select, Empty } from '../ui.tsx';
 
 const tone = (s: string, overdue?: boolean) => (overdue ? 'bad' : s === 'paid' ? 'good' : s === 'draft' || s === 'cancelled' ? '' : 'warn');
 const STEPS: [string, string][] = [['draft', 'Draft'], ['issued', 'Issued'], ['sent', 'Sent'], ['paid', 'Paid']];
@@ -32,7 +32,7 @@ export function Invoices() {
                     <div><div className="l">Overdue</div><div className={`v${sums.late ? ' bad' : ''}`}>{eur(sums.late)}</div></div><div><div className="l">Paid so far</div><div className="v">{eur(sums.paid)}</div></div></div>
                 <Chips value={f} onChange={setF} options={[['all', 'All', rows.length], ['draft', 'Draft', count((r) => r.status === 'draft')],
                     ['open', 'Open', count((r) => ['issued', 'sent', 'partially_paid'].includes(r.status) && !r.overdue)], ['overdue', 'Overdue', count((r) => r.overdue)], ['paid', 'Paid', count((r) => r.status === 'paid')]]} />
-                {shown.length === 0 ? <p className="empty">{rows.length === 0 ? <>No invoices yet. <Link to="/invoices/new">Write the first one.</Link></> : 'Nothing in this filter.'}</p> : (
+                {shown.length === 0 ? <Empty>{rows.length === 0 ? <>No invoices yet. <Link to="/invoices/new">Write the first one.</Link></> : 'Nothing in this filter.'}</Empty> : (
                     <table className="stack"><thead><tr><th>Number</th><th>Customer</th><th>Status</th><th>Due</th><th className="num">Gross</th><th className="num">Paid</th></tr></thead><tbody>
                         {shown.map((r) => <tr key={r.id} className="link" onClick={() => nav(`/invoices/${r.id}`)}>
                             <td className="mono primary"><Link to={`/invoices/${r.id}`} onClick={(e) => e.stopPropagation()}>{r.number ?? 'Draft'}</Link>{r.kind === 'credit_note' && <span className="tag"> credit</span>}</td><td data-label="Customer">{r.company_name}</td>
@@ -65,7 +65,7 @@ export function NewInvoice() {
                 } catch (x) { setErr((x as Error).message); }
             }}>
                 <div className="form" style={{ maxWidth: 'none' }}>
-                    <label className="f"><span>Customer (from your leads)</span><select name="company" required>{companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+                    <label className="f"><span>Customer (from your leads)</span><Select name="company" required>{companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></label>
                     <div className="row"><label className="f"><span>Service from</span><input name="from" type="date" required /></label><label className="f"><span>Service to</span><input name="to" type="date" /></label></div>
                     <h2 style={{ marginTop: 12 }}>Lines</h2>
                     {lines.map((l, i) => (
@@ -143,7 +143,7 @@ export function Payments() {
     return (
         <>
             <div className="top"><div><h1>Payments & receipts</h1><p className="sub">One receipt per payment received.</p></div></div>
-            {!rows ? <Skeleton rows={4} /> : rows.length === 0 ? <p className="empty">No payments recorded yet. Open an issued invoice and record the money when it arrives.</p> : (<>
+            {!rows ? <Skeleton rows={4} /> : rows.length === 0 ? <Empty>No payments recorded yet. Open an issued invoice and record the money when it arrives.</Empty> : (<>
                 <div className="summary"><div><div className="l">Received</div><div className="v">{eur(total)}</div></div><div><div className="l">Payments</div><div className="v">{rows.length}</div></div><div><div className="l">Without receipt</div><div className="v">{rows.filter((p) => !p.receipt_number).length}</div></div></div>
                 <table className="stack"><thead><tr><th>Date</th><th>Customer</th><th>Invoice</th><th className="num">Amount</th><th className="num">Receipt</th></tr></thead><tbody>
                     {rows.map((p) => <tr key={p.id}><td className="mono small primary">{dateAT(p.paid_on)}</td><td data-label="Customer">{p.company_name}</td><td className="mono small" data-label="Invoice">{p.invoice_number}</td><td className="num" data-label="Amount">{eur(Number(p.amount_cents))}</td>

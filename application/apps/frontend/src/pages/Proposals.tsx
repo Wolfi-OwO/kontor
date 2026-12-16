@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, eur } from '../api.ts';
-import { Chips, Skeleton, Steps } from '../ui.tsx';
+import { Chips, Skeleton, Steps, Empty, ConfirmButton } from '../ui.tsx';
 
 const STEPS: [string, string][] = [['draft', 'Draft'], ['approved', 'Approved'], ['sent', 'Sent'], ['accepted', 'Accepted']];
 
@@ -17,10 +17,10 @@ export function Proposals() {
     return (
         <>
             <div className="top"><div><h1>Proposals</h1><p className="sub">Created from a lead's analysis. Nothing leaves the system until you approve it.</p></div></div>
-            {!rows ? <Skeleton rows={4} /> : rows.length === 0 ? <p className="empty">No proposals yet. Open an analysed lead in the <Link to="/pipeline">pipeline</Link> and create one.</p> : (<>
+            {!rows ? <Skeleton rows={4} /> : rows.length === 0 ? <Empty>No proposals yet. Open an analysed lead in the <Link to="/pipeline">pipeline</Link> and create one.</Empty> : (<>
                 <div className="summary"><div><div className="l">Waiting for an answer</div><div className="v">{eur(open)}</div></div><div><div className="l">Accepted</div><div className="v">{n('accepted')}</div></div><div><div className="l">Drafts</div><div className="v">{n('draft')}</div></div></div>
                 <Chips value={f} onChange={setF} options={[['all', 'All', rows.length], ['draft', 'Draft', n('draft')], ['open', 'Open', n('approved', 'sent')], ['accepted', 'Accepted', n('accepted')], ['declined', 'Declined', n('declined')]]} />
-                {shown.length === 0 ? <p className="empty">Nothing in this filter.</p> : (
+                {shown.length === 0 ? <Empty>Nothing in this filter.</Empty> : (
                     <table className="stack"><thead><tr><th>Proposal</th><th>Customer</th><th>Status</th><th>Valid until</th><th className="num">Net</th></tr></thead><tbody>
                         {shown.map((r) => <tr key={r.id}><td className="primary"><Link to={`/proposals/${r.id}`}>{r.title}</Link></td><td data-label="Customer">{r.company_name}</td>
                             <td data-label="Status"><span className={`tag ${tone(r.status)}`}>{r.status}</span></td><td className="mono small" data-label="Valid until">{dateAT(r.valid_until)}</td><td className="num" data-label="Net">{Number(r.total_net_cents) ? eur(Number(r.total_net_cents)) : <span className="muted">no price yet</span>}</td></tr>)}
@@ -55,6 +55,7 @@ export function ProposalDetail() {
             <div className="top"><div><h1>{p.title}</h1><p className="sub">{p.company_name} · <span className={`tag ${tone(p.status)}`}>{p.status}</span> · written by {p.body.provider} · <Link to="/proposals">All proposals</Link></p></div>
                 <div className="actions">
                     <a className="btn" href={`/api/proposals/${id}/pdf`} target="_blank" rel="noreferrer">Open PDF</a>
+                    <ConfirmButton label="Delete" title="Delete this proposal?" body="It is removed for good. Accepted proposals, and ones an invoice refers to, are kept." onConfirm={async () => { await api(`/proposals/${id}`, { method: 'DELETE' }); nav('/proposals'); }} />
                     {draft && <button className="btn" onClick={save}>Save</button>}
                     {draft && <button className="btn primary" onClick={() => run(async () => { await save(); await api(`/proposals/${id}/approve`, { method: 'POST' }); }, 'Approved. It is now frozen.')}>Approve</button>}
                     {(p.status === 'approved' || p.status === 'sent') && <>

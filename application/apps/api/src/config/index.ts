@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 /** The only file that reads process.env. A missing required variable fails at boot. */
 function required(name: string, fallback?: string): string {
     const v = process.env[name] ?? fallback;
@@ -5,7 +7,10 @@ function required(name: string, fallback?: string): string {
     return v;
 }
 
+const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
+
 export const config = {
+    buildInfo: { name: 'kontor', version: `v${pkg.version}`, revision: process.env.BUILD_REVISION || 'dev', buildDate: process.env.BUILD_DATE || undefined, repositoryUrl: 'https://github.com/Wolfi-OwO/woofi-business-os' },
     port: Number(process.env.PORT) || 8080,
     databaseUrl: required('DATABASE_URL', 'postgres://bos:bos_local_only@localhost:55440/bos'),
     isProduction: process.env.NODE_ENV === 'production',

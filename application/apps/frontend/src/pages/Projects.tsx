@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, eur } from '../api.ts';
-import { Skeleton } from '../ui.tsx';
+import { Skeleton, Select, Empty } from '../ui.tsx';
 
 const STATUS: [string, string][] = [['planned', 'Planned'], ['in_progress', 'In progress'], ['waiting_for_customer', 'Waiting for customer'], ['review', 'Review'], ['completed', 'Completed'], ['cancelled', 'Cancelled']];
 const hours = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')} h`;
@@ -13,7 +13,7 @@ export function Projects() {
     return (
         <>
             <div className="top"><div><h1>Projects & time</h1><p className="sub">A project appears when you mark a proposal as accepted.</p></div></div>
-            {!rows ? <Skeleton rows={4} /> : rows.length === 0 ? <p className="empty">No projects yet. Accept a <Link to="/proposals">proposal</Link> to start one.</p> : (<>
+            {!rows ? <Skeleton rows={4} /> : rows.length === 0 ? <Empty>No projects yet. Accept a <Link to="/proposals">proposal</Link> to start one.</Empty> : (<>
                 <div className="summary"><div><div className="l">Active</div><div className="v">{live.length}</div></div><div><div className="l">Agreed net, active</div><div className="v">{eur(live.reduce((s, r) => s + Number(r.agreed_net_cents), 0))}</div></div>
                     <div><div className="l">Hours tracked</div><div className="v">{hours(rows.reduce((s, r) => s + r.minutes, 0))}</div></div></div>
                 <table className="stack wide"><thead><tr><th>Project</th><th>Customer</th><th>Status</th><th>Deadline</th><th>Tasks</th><th className="num">Hours</th><th className="num">Agreed net</th></tr></thead><tbody>
@@ -43,7 +43,7 @@ export function ProjectDetail() {
         <>
             <div className="top"><div><h1>{p.name}</h1><p className="sub">{p.company_name} · <Link to="/projects">All projects</Link></p></div>
                 <div className="actions"><label className="f" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span>Status</span>
-                    <select value={p.status} onChange={(e) => run(() => api(`/projects/${id}`, { method: 'PATCH', body: { status: e.target.value } }))}>{STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label></div></div>
+                    <Select value={p.status} onChange={(e) => run(() => api(`/projects/${id}`, { method: 'PATCH', body: { status: e.target.value } }))}>{STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></label></div></div>
             {err && <p className="err" role="alert">{err}</p>}
             <div className="kpis">
                 {[['Agreed net', eur(Number(p.agreed_net_cents))], ['Hours tracked', hours(p.minutes)], ['Effective rate', p.effectiveRateCents === null ? 'no hours yet' : `${eur(p.effectiveRateCents)}/h`],
@@ -67,7 +67,7 @@ export function ProjectDetail() {
                         <label className="f" style={{ flex: '0 0 90px' }}><span>Minutes</span><input value={min} onChange={(e) => setMin(e.target.value)} inputMode="numeric" required /></label>
                         <label className="f"><span>Note</span><input value={note} onChange={(e) => setNote(e.target.value)} /></label>
                         <button className="btn primary" style={{ flex: '0 0 auto' }}>Add</button></form>
-                    {p.time.length === 0 ? <p className="empty">No time tracked.</p> : <table><tbody>{p.time.map((t: any) => <tr key={t.id}><td className="mono small">{dateAT(t.started_at)}</td><td>{t.note || <span className="muted">–</span>}</td><td className="num">{hours(t.minutes)}</td></tr>)}</tbody></table>}
+                    {p.time.length === 0 ? <Empty>No time tracked.</Empty> : <table><tbody>{p.time.map((t: any) => <tr key={t.id}><td className="mono small">{dateAT(t.started_at)}</td><td>{t.note || <span className="muted">–</span>}</td><td className="num">{hours(t.minutes)}</td></tr>)}</tbody></table>}
                 </aside>
             </div>
         </>

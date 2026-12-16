@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 - 2026-12-16
+- The app is now called Kontor.
+- Footer like the other apps (copyright, build chip, Status, Impressum, Privacy Policy, Contact) on every screen, including sign-in; public /impressum and /privacy pages; `GET /api/version`.
+- Six curated colour schemes (Pine, Ink, Claret, Bronze, Graphite, Aubergine) in light and dark replace the hue slider; the saved choice is applied before first paint.
+- Select menus use Radix; brand icons on the sign-in buttons; isometric empty states; staggered page entrance and calmer hover effects.
+- Lead discovery shows a searching state, a patience note after 10 seconds, a time-out message and an outcome summary.
+- Leads and proposals can be deleted from their pages behind a confirm dialog. Leads with invoices or projects, and accepted proposals, are kept for the books.
+
 ## 0.4.0 - 2026-12-16
 - Sign in with Google, Microsoft or GitHub next to the password. A provider account signs in only after it was bound to the owner: first sign-in needs a verified e-mail from `OAUTH_ALLOWED_EMAILS`, after that the provider's stable id is what counts, so a changed address cannot take the account over. Only personal Microsoft accounts are accepted. PKCE and a checked state value on every flow; the buttons appear only for providers that have credentials.
 - Release workflow: a published release tests, builds the image, pushes it to GHCR and deploys over the forced-command key after the owner approves `production`; rolling back means running it again from an older release.

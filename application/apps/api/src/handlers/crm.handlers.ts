@@ -4,6 +4,7 @@ import * as svc from '../services/crm.service.ts';
 import * as repo from '../repository/crm.repository.ts';
 import { audit } from '../repository/audit.repository.ts';
 import { pool } from '../database/connection.ts';
+import { ApiError } from '../lib/types.ts';
 
 const id = (req: Request) => z.uuid().parse(req.params.id);
 
@@ -42,3 +43,26 @@ export const industries = (_req: Request, res: Response) => void res.json(Object
 export const discover = async (req: Request, res: Response) => void res.json(await discovery.search(req.body));
 export const importLeads = async (req: Request, res: Response) =>
     void res.status(201).json(await discovery.importCandidates(discovery.importInput.parse(req.body).candidates, req.user!.id));
+
+/** Deletes a lead with its notes, proposals and findings. The company goes too when nothing else uses it.
+ *  Invoices and projects are bookkeeping records and block the delete: the owner marks such a lead Lost instead. */
+export const deleteLead = async (req: Request, res: Response) => {
+    const leadId = id(req);
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const { rows } = await client.query('SELECT company_id FROM leads WHERE id = $1 FOR UPDATE', [leadId]);
+        if (!rows[0]) throw new ApiError(404, 'Lead not found.');
+        await client.query('DELETE FROM leads WHERE id = $1', [leadId]);
+        await client.query(
+            `DELETE FROM companies c WHERE c.id = $1 AND NOT EXISTS (SELECT 1 FROM leads l WHERE l.company_id = c.id)
+               AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.company_id = c.id) AND NOT EXISTS (SELECT 1 FROM projects p WHERE p.company_id = c.id)`, [rows[0].company_id]);
+        await audit(client, req.user!.id, 'delete', 'lead', leadId, {});
+        await client.query('COMMIT');
+        res.status(204).end();
+    } catch (e: any) {
+        await client.query('ROLLBACK');
+        if (e.code === '23503') throw new ApiError(409, 'This lead has invoices or projects, which must be kept for your books. Mark it Lost instead.');
+        throw e;
+    } finally { client.release(); }
+};
