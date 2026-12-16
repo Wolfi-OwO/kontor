@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { api, setCsrf } from './api.ts';
 import { Icon, Mark, Palette, ProviderIcon, type Command } from './ui.tsx';
@@ -124,17 +124,18 @@ function Login({ onDone }: { onDone: (u: { email: string }) => void }) {
 
 /** Light or dark, plus one of a few curated schemes. No free colour slider: every combination here was chosen to keep contrast and feel. */
 const SCHEMES = [
-    { id: 'pine', label: 'Pine', swatch: '#3d6b52' },
-    { id: 'ink', label: 'Ink', swatch: '#34507a' },
-    { id: 'oxblood', label: 'Oxblood', swatch: '#7c2d3b' },
-    { id: 'brass', label: 'Brass', swatch: '#8d6a2c' },
-    { id: 'graphite', label: 'Graphite', swatch: '#3f4a52' },
-    { id: 'plum', label: 'Plum', swatch: '#5d3f6e' },
+    { id: 'pine', label: 'Pine', swatch: '#1f4d3a' },
+    { id: 'ink', label: 'Ink', swatch: '#243a6b' },
+    { id: 'claret', label: 'Claret', swatch: '#6e1f31' },
+    { id: 'bronze', label: 'Bronze', swatch: '#7a5a1c' },
+    { id: 'graphite', label: 'Graphite', swatch: '#2c3138' },
+    { id: 'aubergine', label: 'Aubergine', swatch: '#4a2d63' },
 ];
 function Picker() {
     const [theme, setTheme] = useState(() => localStorage.getItem('bos-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
     const [scheme, setScheme] = useState(() => { const s = localStorage.getItem('bos-scheme'); return SCHEMES.some((x) => x.id === s) ? s! : 'pine'; });
-    useEffect(() => { document.documentElement.dataset.theme = theme; document.documentElement.dataset.scheme = scheme; localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-scheme', scheme); }, [theme, scheme]);
+    const first = useRef(true);
+    useEffect(() => { const r = document.documentElement; const animate = !first.current; first.current = false; if (animate) r.classList.add('theming'); const t = setTimeout(() => r.classList.remove('theming'), 360); r.dataset.theme = theme; document.documentElement.dataset.scheme = scheme; localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-scheme', scheme); return () => clearTimeout(t); }, [theme, scheme]);
     return (
         <div className="picker" role="group" aria-label="Appearance">
             <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Theme"><Icon name="sun" /></button>
