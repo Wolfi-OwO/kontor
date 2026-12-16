@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { api, setCsrf } from './api.ts';
-import { Icon, Mark, Palette, type Command } from './ui.tsx';
+import { Icon, Mark, Palette, ProviderIcon, type Command } from './ui.tsx';
 import { useLocation } from 'react-router-dom';
+import { Footer } from './Footer.tsx';
+import { Impressum, Privacy } from './pages/Legal.tsx';
 import { Dashboard } from './pages/Dashboard.tsx';
 import { Discover } from './pages/Discover.tsx';
 import { Pipeline, LeadDetail } from './pages/Pipeline.tsx';
@@ -36,18 +38,20 @@ export function App() {
     const [open, setOpen] = useState(false);
     const loc = useLocation();
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
+    if (loc.pathname === '/impressum') return <Impressum />;
+    if (loc.pathname === '/privacy') return <Privacy />;
     if (user === undefined) return null;
     if (!user) return <Login onDone={(u) => setUser(u)} />;
     return (
         <div className={`shell${open ? ' drawer' : ''}`}>
             <header className="topbar">
                 <button className="icon-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /></button>
-                <span className="brand"><Mark />Woofi <span>Business</span></span>
+                <span className="brand"><Mark />Kontor</span>
                 <button className="icon-btn" aria-label="Search and commands" onClick={() => dispatchEvent(new Event('open-palette'))}><Icon name="search" /></button>
             </header>
             <div className="backdrop" onClick={() => setOpen(false)} />
             <aside className="side" id="nav">
-                <div className="brand"><Mark />Woofi <span>Business</span></div>
+                <div className="brand"><Mark />Kontor</div>
                 <button className="searchbtn" onClick={() => dispatchEvent(new Event('open-palette'))}><Icon name="search" /><span>Search</span><kbd>Ctrl K</kbd></button>
                 <nav className="nav" aria-label="Main" onClick={() => setOpen(false)}>
                     {NAV.map((g) => (
@@ -88,6 +92,7 @@ export function App() {
                     <Route path="*" element={<Soon />} />
                 </Routes>
             </main>
+            <Footer />
             <Palette commands={COMMANDS} />
         </div>
     );
@@ -107,30 +112,44 @@ function Login({ onDone }: { onDone: (u: { email: string }) => void }) {
                 try { const u = await api('/auth/login', { method: 'POST', body: { email: f.get('email'), password: f.get('password') } }); setCsrf(u.csrf); onDone(u); }
                 catch (x) { setErr((x as Error).message); }
             }}>
-                <div><div className="brand"><Mark />Woofi <span>Business</span></div><h1>Sign in</h1><p className="sub">Private workspace.</p></div>
+                <div><div className="brand"><Mark />Kontor</div><h1>Sign in</h1><p className="sub">Private workspace.</p></div>
                 <label className="f"><span>Email</span><input name="email" type="email" autoComplete="username" required autoFocus /></label>
                 <label className="f"><span>Password</span><input name="password" type="password" autoComplete="current-password" required /></label>
                 {err && <p className="err" role="alert">{err}</p>}
                 <button className="btn primary" type="submit" style={{ justifyContent: 'center' }}>Sign in</button>
                 {providers.length > 0 && (
                     <div className="oauth-row" role="group" aria-label="Sign in with another account">
-                        {providers.map((p) => <a key={p} className="btn" href={`/api/auth/oauth/${p}`}>{PROVIDER_LABEL[p] ?? p}</a>)}
+                        {providers.map((p) => <a key={p} className="btn" href={`/api/auth/oauth/${p}`}><ProviderIcon id={p} />{PROVIDER_LABEL[p] ?? p}</a>)}
                     </div>
                 )}
             </form>
+            <Footer />
         </div>
     );
 }
 
-/** Theme and accent hue; stored locally, same idea as the portfolio's colour picker. */
+/** Light or dark, plus one of a few curated schemes. No free colour slider: every combination here was chosen to keep contrast and feel. */
+const SCHEMES = [
+    { id: 'pine', label: 'Pine', swatch: '#1f4d3a' },
+    { id: 'ink', label: 'Ink', swatch: '#243a6b' },
+    { id: 'claret', label: 'Claret', swatch: '#6e1f31' },
+    { id: 'bronze', label: 'Bronze', swatch: '#7a5a1c' },
+    { id: 'graphite', label: 'Graphite', swatch: '#2c3138' },
+    { id: 'aubergine', label: 'Aubergine', swatch: '#4a2d63' },
+];
 function Picker() {
     const [theme, setTheme] = useState(() => localStorage.getItem('bos-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-    const [hue, setHue] = useState(() => Number(localStorage.getItem('bos-hue-v3') ?? 147));
-    useEffect(() => { document.documentElement.dataset.theme = theme; document.documentElement.style.setProperty('--h', String(hue)); localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-hue-v3', String(hue)); }, [theme, hue]);
+    const [scheme, setScheme] = useState(() => { const s = localStorage.getItem('bos-scheme'); return SCHEMES.some((x) => x.id === s) ? s! : 'pine'; });
+    const first = useRef(true);
+    useEffect(() => { const r = document.documentElement; const animate = !first.current; first.current = false; if (animate) r.classList.add('theming'); const t = setTimeout(() => r.classList.remove('theming'), 360); r.dataset.theme = theme; document.documentElement.dataset.scheme = scheme; localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-scheme', scheme); return () => clearTimeout(t); }, [theme, scheme]);
     return (
         <div className="picker" role="group" aria-label="Appearance">
             <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Theme"><Icon name="sun" /></button>
-            <input type="range" min="0" max="360" value={hue} onChange={(e) => setHue(Number(e.target.value))} aria-label="Accent hue" style={{ ['--hue-thumb' as string]: `hsl(${hue} 80% 55%)` }} />
+            <div className="swatches" role="radiogroup" aria-label="Colour scheme">
+                {SCHEMES.map((s) => (
+                    <button key={s.id} type="button" role="radio" aria-checked={scheme === s.id} aria-label={s.label} title={s.label} className="swatch" style={{ ['--sw' as string]: s.swatch }} onClick={() => setScheme(s.id)} />
+                ))}
+            </div>
         </div>
     );
 }

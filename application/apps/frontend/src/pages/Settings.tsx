@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.ts';
-import { Skeleton } from '../ui.tsx';
+import { Skeleton, Select } from '../ui.tsx';
 
 type Field = [string, string, boolean?];
 const SECTIONS: { title: string; note: string; fields: Field[] }[] = [
@@ -36,7 +36,7 @@ export function SettingsPage() {
                 <fieldset className="fieldset">
                     <legend><div className="cap"><h2>Tax and terms</h2><p>Decides whether VAT is charged and which legal note is printed.</p></div></legend>
                     <div className="fields">
-                        <label className="f wide"><span>VAT regime</span><select name="vat_regime" defaultValue={c.vat_regime}><option value="unset">Not decided</option><option value="standard">Standard (charges VAT)</option><option value="small_business">Small business exemption</option></select></label>
+                        <label className="f wide"><span>VAT regime</span><Select name="vat_regime" defaultValue={c.vat_regime}><option value="unset">Not decided</option><option value="standard">Standard (charges VAT)</option><option value="small_business">Small business exemption</option></Select></label>
                         <label className="f"><span>Default VAT, basis points (2000 = 20 %)</span><input name="default_vat_rate_bp" type="number" defaultValue={c.default_vat_rate_bp} /></label>
                         <label className="f"><span>Payment terms, days</span><input name="payment_terms_days" type="number" defaultValue={c.payment_terms_days} /></label>
                     </div>

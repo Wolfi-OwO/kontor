@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.ts';
-import { Skeleton } from '../ui.tsx';
+import { Skeleton, Empty } from '../ui.tsx';
 
 const when = (v: string) => new Date(v).toLocaleString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const day = (v: string) => new Date(v).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -45,7 +45,7 @@ export function AuditLog() {
                     {entities.map((e) => <button key={e.entity} className={`chip${entity === e.entity ? ' on' : ''}`} onClick={() => setEntity(e.entity)}>{e.entity} <span>{e.n}</span></button>)}
                 </div>
             </div>
-            {!rows ? <Skeleton rows={6} /> : rows.length === 0 ? <p className="empty">Nothing matches.</p> : (<>
+            {!rows ? <Skeleton rows={6} /> : rows.length === 0 ? <Empty>Nothing matches.</Empty> : (<>
                 <table className="stack"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Entity</th><th /></tr></thead><tbody>
                     {rows.map((r) => <>
                         <tr key={r.id}>
@@ -70,7 +70,7 @@ export function Activity() {
     return (
         <>
             <div className="top"><div><h1>Activity</h1><p className="sub">What happened in your workspace, newest first. The full technical record is in the <Link to="/audit">audit log</Link>.</p></div></div>
-            {!rows ? <Skeleton rows={6} /> : rows.length === 0 ? <p className="empty">Nothing has happened yet.</p> : (<>
+            {!rows ? <Skeleton rows={6} /> : rows.length === 0 ? <Empty>Nothing has happened yet.</Empty> : (<>
                 {groups.map(([d, items]) => (
                     <section className="feed" key={d}><h2>{d}</h2>
                         <ul>{items.map((r) => { const h = href(r.entity, r.entity_id); return (
@@ -106,7 +106,7 @@ export function Automations() {
                     <button className={`switch${r.enabled ? ' on' : ''}`} role="switch" aria-checked={r.enabled} aria-label={`${r.name} on or off`} onClick={() => void toggle(r.key, !r.enabled)}><i /></button>
                 </li>))}</ul>
             <h2 style={{ margin: '32px 0 12px' }}>Recent runs</h2>
-            {d.runs.length === 0 ? <p className="empty">No run yet.</p> : (
+            {d.runs.length === 0 ? <Empty>No run yet.</Empty> : (
                 <table className="stack"><thead><tr><th>When</th><th>Rule</th><th className="num">Tasks created</th></tr></thead><tbody>
                     {d.runs.map((r: any) => <tr key={r.id}><td className="mono" data-label="When">{when(r.at)}</td><td className="primary">{d.rules.find((x: any) => x.key === r.rule_key)?.name ?? r.rule_key}</td><td className="num" data-label="Created">{r.created}</td></tr>)}
                 </tbody></table>)}
