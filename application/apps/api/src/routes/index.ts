@@ -7,6 +7,7 @@ import * as app from '../handlers/app.handlers.ts';
 export const router = Router();
 router.post('/auth/login', auth.signIn);
 router.post('/auth/logout', auth.signOut);
+router.post('/auth/demo', auth.demoStart);
 router.get('/auth/providers', auth.providers);
 router.get('/auth/oauth/:provider', auth.oauthStart);
 router.get('/auth/oauth/:provider/callback', auth.oauthCallback);
