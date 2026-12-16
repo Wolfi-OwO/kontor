@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Skeleton, Select } from '../ui.tsx';
+import { Skeleton, Select, Empty, ConfirmButton } from '../ui.tsx';
 import { api, dateAT, STAGES } from '../api.ts';
 
 const age = (iso?: string) => { if (!iso) return ''; const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000); return d <= 0 ? 'today' : `${d} d`; };
@@ -27,7 +27,7 @@ export function Pipeline() {
             <div className="top"><div><h1>Pipeline</h1><p className="sub">Drag a lead to another stage. Every move is written to the audit log.</p></div>
                 <div className="actions"><button className="btn primary" onClick={() => setAdding(!adding)}>Add lead</button></div></div>
             {adding && <AddLead onDone={() => { setAdding(false); load(); }} />}
-            {!leads ? <Skeleton rows={5} /> : leads.length === 0 && !adding ? <p className="empty">No leads yet. Use <Link to="/discover">Discover leads</Link> or add one by hand.</p> : (
+            {!leads ? <Skeleton rows={5} /> : leads.length === 0 && !adding ? <Empty>No leads yet. Use <Link to="/discover">Discover leads</Link> or add one by hand.</Empty> : (
                 <div className={`board${dragging ? ' dragging' : ''}`}>
                     {STAGES.map(([key, label]) => {
                         const items = leads.filter((l) => l.stage === key);
@@ -89,13 +89,14 @@ export function LeadDetail() {
                             {STAGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</Select></label>
                     <button className="btn" disabled={busy || l.findings.length === 0 && Boolean(l.company.website)} title={l.findings.length === 0 && l.company.website ? 'Analyse the website first' : ''}
                         onClick={async () => { setErr(''); try { const r = await api(`/leads/${id}/proposals`, { method: 'POST', body: {} }); nav(`/proposals/${r.id}`); } catch (x) { setErr((x as Error).message); } }}>Create proposal</button>
-                    <button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? 'Analysing' : 'Analyse website'}</button></div></div>
+                    <button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? 'Analysing' : 'Analyse website'}</button>
+                    <ConfirmButton label="Delete" title={`Delete ${l.name}?`} body="The lead, its notes, findings and proposals are removed for good. Leads with invoices or projects are kept for your books." onConfirm={async () => { await api(`/leads/${id}`, { method: 'DELETE' }); nav('/pipeline'); }} /></div></div>
             {err && <p className="err" role="alert">{err}</p>}
             {!l.outreachAllowed && !['won', 'lost'].includes(l.stage) && <div className="notice">Outreach basis: <b>{l.lawful_basis === 'none' ? 'none recorded' : l.lawful_basis}</b>. A first email to this business is blocked until a legal basis is set. Phone, letter or the site's contact form remain open.</div>}
             <div className="detail">
                 <div>
                     <h2>Website findings</h2>
-                    {l.findings.length === 0 ? <p className="empty">{l.company.website ? 'Not analysed yet.' : 'This business has no website on record, which is itself the opportunity.'}</p> :
+                    {l.findings.length === 0 ? <Empty>{l.company.website ? 'Not analysed yet.' : 'This business has no website on record, which is itself the opportunity.'}</Empty> :
                         <table><tbody>{[...l.findings].sort((a: any, b: any) => ['major', 'minor', 'info'].indexOf(a.severity) - ['major', 'minor', 'info'].indexOf(b.severity)).map((f: any) => (
                             <tr key={f.id}><td style={{ width: 70 }}><span className={`tag ${f.severity === 'major' ? 'bad' : f.severity === 'minor' ? 'warn' : ''}`}>{f.severity}</span></td>
                                 <td>{f.message}<div className="small muted mono">{JSON.stringify(f.evidence)} · measured {dateAT(f.measured_at)}</div></td></tr>))}</tbody></table>}

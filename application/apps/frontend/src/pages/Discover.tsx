@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.ts';
-import { Skeleton, Select } from '../ui.tsx';
+import { Skeleton, Select, Empty } from '../ui.tsx';
 
 export function Discover() {
     const [inds, setInds] = useState<{ key: string; label: string }[]>([]);
@@ -31,7 +31,7 @@ export function Discover() {
             </form>
             {busy && <Skeleton rows={5} />}
             {err && <p className="err" role="alert">{err}</p>}{msg && <p className="ok">{msg}</p>}
-            {!busy && res && (res.length === 0 ? <p className="empty">Nothing found. OpenStreetMap only knows what volunteers entered; try another industry or city.</p> : (<>
+            {!busy && res && (res.length === 0 ? <Empty>Nothing found. OpenStreetMap only knows what volunteers entered; try another industry or city.</Empty> : (<>
                 <div className="top"><p className="muted small">{res.length} results · {sel.size} selected</p><button className="btn primary" disabled={!sel.size} onClick={imp}>Import selected</button></div>
                 <table className="stack"><thead><tr><th /><th>Name</th><th>Address</th><th>Website</th><th>Phone</th><th>Source</th></tr></thead><tbody>
                     {res.map((c) => <tr key={c.sourceRef}>
