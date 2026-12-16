@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.ts';
-import { Skeleton } from '../ui.tsx';
+import { Skeleton, Select } from '../ui.tsx';
 
 export function Discover() {
     const [inds, setInds] = useState<{ key: string; label: string }[]>([]);
@@ -24,8 +24,8 @@ export function Discover() {
             <div className="top"><div><h1>Discover leads</h1><p className="sub">OpenStreetMap is free. Results carry their source and retrieval date. Nothing is contacted from here.</p></div></div>
             <form className="row" style={{ alignItems: 'end', marginBottom: 24 }} onSubmit={search}>
                 <label className="f"><span>City</span><input value={q.city} onChange={(e) => setQ({ ...q, city: e.target.value })} required /></label>
-                <label className="f"><span>Industry</span><select value={q.industry} onChange={(e) => setQ({ ...q, industry: e.target.value })}>{inds.map((i) => <option key={i.key} value={i.key}>{i.label}</option>)}</select></label>
-                <label className="f"><span>Source</span><select value={q.source} onChange={(e) => setQ({ ...q, source: e.target.value })}><option value="osm">OpenStreetMap (free)</option><option value="google_places">Google Places (paid, needs key)</option></select></label>
+                <label className="f"><span>Industry</span><Select value={q.industry} onChange={(e) => setQ({ ...q, industry: e.target.value })}>{inds.map((i) => <option key={i.key} value={i.key}>{i.label}</option>)}</Select></label>
+                <label className="f"><span>Source</span><Select value={q.source} onChange={(e) => setQ({ ...q, source: e.target.value })}><option value="osm">OpenStreetMap (free)</option><option value="google_places">Google Places (paid, needs key)</option></Select></label>
                 <label className="f" style={{ flex: '0 0 auto' }}><span>Only without website</span><input type="checkbox" checked={q.onlyWithoutWebsite} onChange={(e) => setQ({ ...q, onlyWithoutWebsite: e.target.checked })} style={{ width: 18, height: 18 }} /></label>
                 <button className="btn primary" disabled={busy} style={{ flex: '0 0 auto' }}>{busy ? 'Searching' : 'Search'}</button>
             </form>

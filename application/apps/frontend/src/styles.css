@@ -2,7 +2,7 @@
 @import '@fontsource/schibsted-grotesk/600.css';
 @import '@fontsource/jetbrains-mono/400.css';
 
-/* Same token names as the portfolio so the two read as one brand. --h is the accent hue the picker moves.
+/* Same token names as the portfolio so the two read as one brand. --h is the accent hue, set by the curated scheme below.
    Hierarchy comes from ink versus muted colour and from weight, as on Stripe and Linear, not from size jumps. */
 :root { --h: 147; --nh: 38; --font: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --ease: cubic-bezier(.2,.7,.2,1); --dur: 140ms; --side: 244px; --bar: 52px; }
@@ -322,3 +322,46 @@ form.panel:not(.cfg) { display: grid; gap: var(--s3); }
 
 .oauth-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--line); }
 .oauth-row .btn { justify-content: center; text-decoration: none; }
+
+/* ---- Curated colour schemes (hue of the accent, tint of the neutrals) ---- */
+[data-scheme='pine'] { --h: 147; --nh: 38; }
+[data-scheme='ink'] { --h: 219; --nh: 214; }
+[data-scheme='oxblood'] { --h: 351; --nh: 22; }
+[data-scheme='brass'] { --h: 40; --nh: 44; }
+[data-scheme='graphite'] { --h: 203; --nh: 206; }
+[data-scheme='plum'] { --h: 288; --nh: 300; }
+.swatches { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 16px; height: 16px; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); background: var(--sw); cursor: pointer; transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.swatch:hover { transform: scale(1.15); }
+.swatch[aria-checked=true] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--sw); }
+.swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.picker input[type=range] { display: none; }
+
+/* ---- Select (Radix) ---- */
+.select-trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 34px; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.select-trigger:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2)); }
+.select-trigger:focus-visible, .select-trigger[data-state=open] { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.select-chevron { display: inline-flex; color: var(--muted); transition: transform var(--dur) var(--ease); }
+.select-trigger[data-state=open] .select-chevron { transform: rotate(180deg); }
+.select-trigger.mover { width: auto; min-height: 28px; padding: 4px 8px; font-size: 13px; }
+.select-content { z-index: 60; min-width: var(--radix-select-trigger-width); max-height: min(320px, var(--radix-select-content-available-height)); overflow: hidden; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); box-shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 12px 32px -8px rgb(0 0 0 / .28), 0 2px 6px rgb(0 0 0 / .12); transform-origin: var(--radix-select-content-transform-origin); animation: select-in 120ms var(--ease); }
+.select-content[data-state=closed] { animation: select-out 90ms ease-in forwards; }
+.select-viewport { padding: 4px; }
+.select-item { position: relative; display: flex; align-items: center; gap: 8px; padding: 7px 28px 7px 10px; border-radius: 6px; font-size: 14px; color: var(--text); cursor: pointer; user-select: none; outline: none; }
+.select-item[data-highlighted] { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.select-item[data-state=checked] { font-weight: 600; }
+.select-item[data-disabled] { color: var(--muted); cursor: default; }
+.select-check { position: absolute; right: 10px; display: inline-flex; color: var(--accent); }
+@keyframes select-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@keyframes select-out { to { opacity: 0; transform: translateY(-2px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .select-content, .select-content[data-state=closed] { animation: none; } .swatch, .select-trigger, .select-chevron { transition: none; } }
+
+/* ---- Sign-in providers ---- */
+.oauth-row { grid-auto-flow: row; grid-auto-columns: auto; }
+.oauth-row .btn { gap: 10px; padding-block: 9px; }
+
+/* Checkbox in the same language as the select */
+input[type=checkbox] { appearance: none; width: 18px; height: 18px; min-height: 0; padding: 0; border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface); display: inline-grid; place-content: center; cursor: pointer; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+input[type=checkbox]:checked::after { content: ''; width: 9px; height: 5px; border-left: 2px solid var(--on-accent); border-bottom: 2px solid var(--on-accent); transform: translateY(-1px) rotate(-45deg); }
+input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
