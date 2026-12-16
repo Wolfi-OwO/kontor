@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 - 2026-12-16
+- Impressum: removed two lines that could not be verified (named trade authority, membership placeholder).
+- Lead discovery gives the map servers one shared 45 second budget, so the Nominatim fallback can still answer before the page gives up.
+
 ## 0.5.0 - 2026-12-16
 - The app is now called Kontor.
 - Footer like the other apps (copyright, build chip, Status, Impressum, Privacy Policy, Contact) on every screen, including sign-in; public /impressum and /privacy pages; `GET /api/version`.
