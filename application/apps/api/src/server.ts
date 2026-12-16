@@ -14,6 +14,9 @@ import path from 'node:path';
 
 export const app = express();
 app.disable('x-powered-by');
+// In production the app sits behind Caddy: without this every visitor has the proxy's address, so the login
+// limit (10 per 15 minutes) would be one shared bucket that anyone could use up to lock the owner out.
+if (config.isProduction) app.set('trust proxy', 1);
 app.use(helmet());
 app.use(express.json({ limit: '256kb' }));
 app.use(cookieParser());
