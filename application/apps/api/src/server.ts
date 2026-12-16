@@ -48,9 +48,14 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     res.status(500).json({ error: 'Internal error' });
 });
 
+import { run as automationRun } from './services/automation.service.ts';
+
 const isMainModule = process.argv[1] === fileURLToPath(import.meta.url);
 if (isMainModule) {
     const server = http.createServer(app).listen(config.port, () => console.log(`api listening on ${config.port}`));
+    // Hourly pass of the owner's enabled automation rules; they only create internal tasks.
+    const timer = setInterval(() => void automationRun('system').catch((e) => console.error('automation run failed', e)), 60 * 60 * 1000);
+    timer.unref();
     const stop = () => server.close(() => void disconnectDatabase());
     process.on('SIGTERM', stop);
     process.on('SIGINT', stop);

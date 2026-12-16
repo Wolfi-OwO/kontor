@@ -59,3 +59,12 @@ router.post('/projects/:id/invoice-draft', requireAuth, proj.invoice);
 
 import * as follow from '../handlers/followup.handlers.ts';
 router.get('/followups', requireAuth, follow.list);
+
+import * as sys from '../handlers/system.handlers.ts';
+router.get('/audit', requireAuth, sys.auditList);
+router.get('/automations', requireAuth, sys.automations);
+router.patch('/automations/:key', requireAuth, sys.automationPatch);
+router.post('/automations/run', requireAuth, sys.automationRun);
+router.get('/seo/audits', requireAuth, sys.seoHistory);
+router.post('/seo/audits', requireAuth, sys.seoRun);
+router.post('/assistant/ask', requireAuth, sys.assistantAsk);

@@ -9,18 +9,21 @@ import { Pipeline, LeadDetail } from './pages/Pipeline.tsx';
 import { Invoices, InvoiceDetail, NewInvoice, Payments } from './pages/Finance.tsx';
 import { SettingsPage } from './pages/Settings.tsx';
 import { Soon } from './pages/Soon.tsx';
+import { Assistant } from './pages/Assistant.tsx';
+import { Seo } from './pages/Seo.tsx';
+import { Activity, AuditLog, Automations } from './pages/System.tsx';
 import { ProposalDetail, Proposals } from './pages/Proposals.tsx';
 import { Followups } from './pages/Followups.tsx';
 import { ProjectDetail, Projects } from './pages/Projects.tsx';
 
 const NAV: { group: string; items: [string, string, string, string?][] }[] = [
-    { group: 'Overview', items: [['/', 'Dashboard', 'home'], ['/assistant', 'AI Assistant', 'spark', 'P7'], ['/activity', 'Activity', 'pulse', 'P7']] },
+    { group: 'Overview', items: [['/', 'Dashboard', 'home'], ['/assistant', 'AI Assistant', 'spark'], ['/activity', 'Activity', 'pulse']] },
     { group: 'Sales', items: [['/discover', 'Discover leads', 'search'], ['/pipeline', 'Pipeline & CRM', 'board'], ['/proposals', 'Proposals', 'doc']] },
     { group: 'Projects', items: [['/projects', 'Projects & time', 'folder']] },
     { group: 'Finance', items: [['/invoices', 'Invoices', 'invoice'], ['/payments', 'Payments & receipts', 'coin']] },
-    { group: 'Marketing', items: [['/marketing', 'Marketing dashboard', 'chart', 'P6'], ['/seo', 'SEO assistant', 'target', 'P6'], ['/ads', 'Google Ads', 'target', 'P6']] },
+    { group: 'Marketing', items: [['/marketing', 'Marketing dashboard', 'chart', 'P6'], ['/seo', 'SEO assistant', 'target'], ['/ads', 'Google Ads', 'target', 'P6']] },
     { group: 'Communication', items: [['/inbox', 'Inbox', 'mail', 'P4'], ['/followups', 'Follow-ups', 'bell']] },
-    { group: 'System', items: [['/automations', 'Automations', 'bolt', 'P7'], ['/settings', 'Settings', 'gear'], ['/audit', 'Audit log', 'shield', 'P8']] },
+    { group: 'System', items: [['/automations', 'Automations', 'bolt'], ['/settings', 'Settings', 'gear'], ['/audit', 'Audit log', 'shield']] },
 ];
 
 const COMMANDS: Command[] = [
@@ -79,6 +82,11 @@ export function App() {
                     <Route path="/proposals/:id" element={<ProposalDetail />} />
                     <Route path="/projects" element={<Projects />} />
                     <Route path="/projects/:id" element={<ProjectDetail />} />
+                    <Route path="/assistant" element={<Assistant />} />
+                    <Route path="/seo" element={<Seo />} />
+                    <Route path="/audit" element={<AuditLog />} />
+                    <Route path="/activity" element={<Activity />} />
+                    <Route path="/automations" element={<Automations />} />
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="*" element={<Soon />} />
                 </Routes>
