@@ -17,7 +17,7 @@ jobs:
       TEST_DATABASE_URL: postgres://bos:ci_only@localhost:5432/bos_test
     defaults: { run: { working-directory: application } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: application/package-lock.json }
       - run: npm ci
@@ -29,5 +29,5 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build --build-arg NODE_IMAGE=public.ecr.aws/docker/library/node:22-alpine -t kontor:ci .
