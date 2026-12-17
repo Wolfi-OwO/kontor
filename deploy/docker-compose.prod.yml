@@ -1,7 +1,7 @@
 # Lives at /opt/business-os/docker-compose.prod.yml. The app joins the network Caddy reads; Postgres stays private.
 services:
   app:
-    image: ghcr.io/wolfi-owo/woofi-business-os:${BOS_TAG:?set by deploy.sh}
+    image: ghcr.io/wolfi-owo/kontor:${BOS_TAG:?set by deploy.sh}
     restart: unless-stopped
     env_file: .env
     environment:

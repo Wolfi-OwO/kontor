@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { computeTotals } from '@bos/shared';
+import { computeTotals } from '@kontor/shared';
 import { pool, withTransaction } from '../database/connection.ts';
 import { ApiError } from '../lib/types.ts';
 import { audit } from '../repository/audit.repository.ts';

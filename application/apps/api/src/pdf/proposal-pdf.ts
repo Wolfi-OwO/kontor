@@ -1,4 +1,4 @@
-import { computeTotals } from '@bos/shared';
+import { computeTotals } from '@kontor/shared';
 import { INK, MUTED, BAND, M, dateAT, euro, footer, header, label, newDocument, rule, toBuffer, width } from './kit.ts';
 
 export interface ProposalData {
