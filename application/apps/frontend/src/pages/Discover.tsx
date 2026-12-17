@@ -48,9 +48,15 @@ export function Discover() {
                 <label className="f"><span>City</span><input value={q.city} onChange={(e) => setQ({ ...q, city: e.target.value })} required /></label>
                 <label className="f"><span>Industry</span><Select value={q.industry} onChange={(e) => setQ({ ...q, industry: e.target.value })}>{inds.map((i) => <option key={i.key} value={i.key}>{i.label}</option>)}</Select></label>
                 <label className="f"><span>Source</span><Select value={q.source} onChange={(e) => setQ({ ...q, source: e.target.value })}><option value="osm">OpenStreetMap (free)</option><option value="google_places">Google Places (paid, needs key)</option></Select></label>
-                <label className="f" style={{ flex: '0 0 auto' }}><span>Only without website</span><input type="checkbox" checked={q.onlyWithoutWebsite} onChange={(e) => setQ({ ...q, onlyWithoutWebsite: e.target.checked })} style={{ width: 18, height: 18 }} /></label>
+                <label className="check"><input type="checkbox" checked={q.onlyWithoutWebsite} onChange={(e) => setQ({ ...q, onlyWithoutWebsite: e.target.checked })} /><span>Only without website</span></label>
                 <button className="btn primary" disabled={busy} style={{ flex: '0 0 auto' }}>{busy ? 'Searching' : 'Search'}</button>
             </form>
+            {!busy && !res && !err && (
+                <ol className="how">
+                    <li><i>1</i><b>Search a town</b><span>Pick a place and a trade. Results come from public map data, each with its source and date.</span></li>
+                    <li><i>2</i><b>See what is missing</b><span>Businesses without a website are flagged first, because they are the ones you can help.</span></li>
+                    <li><i>3</i><b>Keep the good ones</b><span>Add a result to the pipeline. Nothing is contacted from here.</span></li>
+                </ol>)}
             {busy && <Searching city={q.city} industry={inds.find((i) => i.key === q.industry)?.label ?? q.industry} />}
             {err && <p className="err" role="alert">{err}</p>}{msg && <p className="ok">{msg}</p>}
             {!busy && res && (res.length === 0 ? <Empty>Nothing found. OpenStreetMap only knows what volunteers entered; try another industry or city.</Empty> : (<>

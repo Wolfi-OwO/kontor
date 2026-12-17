@@ -18,7 +18,7 @@ export function Projects() {
                     <div><div className="l">Hours tracked</div><div className="v">{hours(rows.reduce((s, r) => s + r.minutes, 0))}</div></div></div>
                 <table className="stack wide"><thead><tr><th>Project</th><th>Customer</th><th>Status</th><th>Deadline</th><th>Tasks</th><th className="num">Hours</th><th className="num">Agreed net</th></tr></thead><tbody>
                     {rows.map((r) => <tr key={r.id}><td className="primary"><Link to={`/projects/${r.id}`}>{r.name}</Link></td><td data-label="Customer">{r.company_name}</td>
-                        <td data-label="Status"><span className={`tag ${r.status === 'completed' ? 'good' : r.status === 'cancelled' ? 'bad' : ''}`}>{r.status.replace(/_/g, ' ')}</span></td>
+                        <td data-label="Status"><span className={`tag ${r.status === 'completed' ? 'good' : r.status === 'cancelled' ? 'bad' : r.status === 'in_progress' ? 'info' : ''}`}>{r.status.replace(/_/g, ' ')}</span></td>
                         <td className="mono small" data-label="Deadline">{dateAT(r.deadline)}</td>
                         <td data-label="Tasks"><div className="progress" role="img" aria-label={`${r.all_tasks - r.open_tasks} of ${r.all_tasks} tasks done`}><i style={{ width: `${r.all_tasks ? ((r.all_tasks - r.open_tasks) / r.all_tasks) * 100 : 0}%` }} /></div></td>
                         <td className="num" data-label="Hours">{hours(r.minutes)}</td><td className="num" data-label="Agreed net">{eur(Number(r.agreed_net_cents))}</td></tr>)}
