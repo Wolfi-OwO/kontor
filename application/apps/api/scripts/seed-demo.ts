@@ -70,6 +70,12 @@ const company = (await pool.query("SELECT company_id FROM leads WHERE id = $1", 
 const mk = async (desc: string, net: number) => createDraft({ companyId: company, serviceFrom: '2026-11-01', serviceTo: '2026-11-30', lines: [{ description: desc, quantityMilli: 1000, unitNetCents: net }] }, 'seed');
 const a = await mk('Webseite mit Online-Terminbuchung (Demo)', 180000); await issue(a, 'seed');
 const p = await recordPayment(a, { amountCents: 216000, paidOn: new Date().toISOString().slice(0, 10) }, 'seed'); await issueReceipt(p.paymentId, 'seed');
+// Earlier months of paid work so the revenue chart on the dashboard shows a year's shape, not one lonely bar.
+for (const [monthsAgo, desc, net] of [[1, 'Relaunch Webshop, Teil 2 (Demo)', 240000], [2, 'Wartung und Hosting, Quartal (Demo)', 45000], [3, 'Landingpage und Tracking (Demo)', 130000], [5, 'Webseite Handwerksbetrieb (Demo)', 210000], [6, 'Hosting und Support (Demo)', 38000], [8, 'Web-App Prototyp (Demo)', 320000], [10, 'Webseite Gastronomie (Demo)', 175000]] as const) {
+    const h = await mk(desc, net); await issue(h, 'seed');
+    const d = new Date(); d.setMonth(d.getMonth() - monthsAgo, 12);
+    const hp = await recordPayment(h, { amountCents: Math.round(net * 1.2), paidOn: d.toISOString().slice(0, 10) }, 'seed'); await issueReceipt(hp.paymentId, 'seed');
+}
 const b = await mk('Wartung und Hosting, Quartal (Demo)', 45000); await issue(b, 'seed');
 // An overdue example: issued invoices are immutable, so back-date the term before issuing instead of editing afterwards.
 const c = await mk('Logo und Visitenkarten (Demo)', 60000);

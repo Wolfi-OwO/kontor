@@ -53,7 +53,7 @@ const COMMANDS: Command[] = [
 ];
 
 export function App() {
-    const [user, setUser] = useState<{ email: string; role?: string } | null | undefined>(undefined);
+    const [user, setUser] = useState<{ email: string; role?: string; avatar?: number | null } | null | undefined>(undefined);
     const [open, setOpen] = useState(false);
     const loc = useLocation();
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
@@ -85,7 +85,7 @@ export function App() {
                     ))}
                 </nav>
             </aside>
-            <AccountMenu email={user.email} role={user.role} onSignOut={async () => { await api('/auth/logout', { method: 'POST' }); setUser(null); }} />
+            <AccountMenu email={user.email} role={user.role} picture={user.avatar} onSignOut={async () => { await api('/auth/logout', { method: 'POST' }); setUser(null); }} />
             <main className="main" key={loc.pathname}>
                 {user.role === 'viewer' && <p className="demo-note" role="note"><b>Demo.</b> Fictional data, read-only. Nothing you click is saved or sent.</p>}
                 <ErrorBoundary resetKey={loc.pathname}><Suspense fallback={<Skeleton />}><Routes>

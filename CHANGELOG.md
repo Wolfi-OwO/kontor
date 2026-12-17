@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.0 - 2026-12-17
+- The profile picture from Google, Microsoft or GitHub is saved at sign-in (per provider, in the database, never hot-linked) and shown in the account menu; initials stay as the fallback. Only provider hosts are fetched, images only, 1 MB at most, and a missing picture never blocks the sign-in. Microsoft only hands over a picture when the account has one.
+- Google sign-in now also asks for the `profile` scope, which is what carries the picture.
+- The demo shows a year of paid invoices, so the dashboard revenue chart has a real shape.
+- Dependabot pull requests build on public copies of the official images and no longer need the Azure registry login.
+
 ## 0.22.1 - 2026-12-17
 
 - Account menu: the e-mail and the theme button left the bottom of the sidebar. A floating pill top right (initials avatar, name) opens a menu with your e-mail, role, a Light / Dark / Device switch (Device follows the operating system, also when it changes at sunset) and Sign out. On phones the pill sits in the top bar.

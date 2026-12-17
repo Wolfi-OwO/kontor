@@ -37,8 +37,18 @@ export async function signOut(req: Request, res: Response) {
     res.status(204).end();
 }
 
-export function me(req: Request, res: Response) {
-    res.json({ email: req.user!.email, role: req.user!.role, csrf: req.user!.csrf });
+export async function me(req: Request, res: Response) {
+    const a = await repo.latestAvatar(req.user!.id);
+    // avatar is a cache-busting version number, null when no provider has sent a picture yet.
+    res.json({ email: req.user!.email, role: req.user!.role, csrf: req.user!.csrf, avatar: a ? a.savedAt.getTime() : null, avatarProvider: a?.provider ?? null });
+}
+
+export async function avatar(req: Request, res: Response) {
+    const a = await repo.latestAvatar(req.user!.id);
+    if (!a) throw new ApiError(404, 'No picture');
+    // nosniff and a locked-down CSP keep a stored image from ever being treated as a page.
+    res.set({ 'content-type': a.type, 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" });
+    res.send(a.data);
 }
 
 // ---- Sign in with Google, Microsoft or GitHub -------------------------------------------------------------------
@@ -91,6 +101,7 @@ export async function oauthCallback(req: Request, res: Response) {
     if (!userId) return deny('no owner account', who);
     if (decision.bind) await repo.bindOAuth(id, who.subject, who.email, userId);
     else await repo.touchOAuth(id, who.subject);
+    if (who.avatar) await repo.saveAvatar(id, who.subject, who.avatar);
 
     const { token } = await repo.createSession(userId);
     res.cookie(COOKIE, token, { httpOnly: true, secure: config.isProduction, sameSite: 'lax', maxAge: config.sessionDays * 86_400_000, path: '/' });
