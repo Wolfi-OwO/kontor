@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { computeTotals, divRound, formatDocumentNumber } from '@bos/shared';
+import { computeTotals, divRound, formatDocumentNumber } from '@kontor/shared';
 import { withTransaction } from '../database/connection.ts';
 import { ApiError, type Queryable } from '../lib/types.ts';
 import { audit } from '../repository/audit.repository.ts';

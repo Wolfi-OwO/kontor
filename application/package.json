@@ -1,13 +1,13 @@
 {
-  "name": "woofi-business-os",
+  "name": "kontor",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "workspaces": ["packages/*", "apps/*"],
   "engines": { "node": ">=22" },
   "scripts": {
-    "dev:api": "npm run dev -w @bos/api",
-    "migrate": "npm run migrate -w @bos/api",
+    "dev:api": "npm run dev -w @kontor/api",
+    "migrate": "npm run migrate -w @kontor/api",
     "test": "npm test -ws --if-present",
     "typecheck": "npm run typecheck -ws --if-present"
   }

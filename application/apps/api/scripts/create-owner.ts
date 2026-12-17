@@ -1,4 +1,4 @@
-/** Usage: OWNER_EMAIL=me@example.com OWNER_PASSWORD='...' npm run create-owner -w @bos/api */
+/** Usage: OWNER_EMAIL=me@example.com OWNER_PASSWORD='...' npm run create-owner -w @kontor/api */
 import { disconnectDatabase } from '../src/database/connection.ts';
 import { hashPassword } from '../src/lib/password.ts';
 import { createUser, findUserByEmail } from '../src/repository/auth.repository.ts';
