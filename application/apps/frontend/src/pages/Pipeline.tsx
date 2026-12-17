@@ -117,6 +117,8 @@ export function LeadDetail() {
                         <dt>Outreach basis</dt><dd>{l.lawful_basis}</dd>
                     </dl>
                     <AddressForm company={l.company} onSaved={load} />
+                    <h2 style={{ marginTop: 28 }}>Activity</h2>
+                    <Timeline id={id!} stamp={l.updated_at} />
                     <h2 style={{ marginTop: 28 }}>Tasks</h2>
                     {l.tasks.length === 0 ? <p className="muted small">None.</p> : <table><tbody>{l.tasks.map((t: any) => <tr key={t.id}><td>{t.title}</td><td className="num">{dateAT(t.due_at)}</td></tr>)}</tbody></table>}
                 </div>
@@ -142,5 +144,17 @@ function AddressForm({ company, onSaved }: { company: any; onSaved: () => void }
             <label className="f"><span>City</span><input name="city" defaultValue={company.city ?? ''} autoComplete="off" /></label>
             <div className="savebar"><button className="btn primary">Save address</button><button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>{err && <p className="err" role="alert">{err}</p>}</div>
         </form>
+    );
+}
+
+/** Everything that happened to this lead, newest first. */
+function Timeline({ id, stamp }: { id: string; stamp: string }) {
+    const [ev, setEv] = useState<{ at: string; kind: string; text: string }[] | null>(null);
+    useEffect(() => { api<{ at: string; kind: string; text: string }[]>(`/leads/${id}/timeline`).then(setEv).catch(() => setEv([])); }, [id, stamp]);
+    if (!ev) return <Skeleton rows={3} />;
+    return (
+        <ol className="timeline">
+            {ev.map((e, i) => <li key={i}><span className="t mono">{new Date(e.at).toLocaleString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span><span>{e.text}</span></li>)}
+        </ol>
     );
 }
