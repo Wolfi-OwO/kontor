@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.0 - 2026-12-17
+
+- Dashboard: the numbers in the Money, Sales and Delivery cards take their group colour; the overdue count stays red. The hero chart's current-month bar has rounded tops and a softer fill instead of a solid slab.
+- Pipeline: each card carries its stage colour on the left edge.
+- The address `os.woofi-developments.at` is gone everywhere; Kontor lives at `kontor.woofi-developments.at` and sign-in callbacks use it.
+- Dependabot runs monthly. Image: npm and the test tooling are removed from the runtime image.
+- Added `documentation/KONTOR_DESIGN_AUDIT.md`.
+
 ## 0.21.4 - 2026-12-17
 - Pipeline cards no longer repeat their column name in a stage dropdown: it opens on hover or keyboard focus, stays visible on touch screens, and the cards are about a quarter shorter at rest.
 

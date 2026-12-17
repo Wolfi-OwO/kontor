@@ -33,7 +33,7 @@ export function Impressum() {
             <h2>Zweck des Angebots</h2>
             <p>Kontor is a private back office for the operator: leads, proposals, projects and invoices. It is not offered to the public and has no public registration; sign-in is limited to the operator&rsquo;s own accounts.</p>
             <h2>Domain und Hosting</h2>
-            <p><code>os.woofi-developments.at</code>, registrar GoDaddy. Hosted on a Contabo VPS.</p>
+            <p><code>kontor.woofi-developments.at</code>, registrar GoDaddy. Hosted on a Contabo VPS.</p>
             <h2>Aufsichtsbehörde Datenschutz</h2>
             <p>Österreichische Datenschutzbehörde, Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at">www.dsb.gv.at</a></p>
             <h2>Streitbeilegung</h2>

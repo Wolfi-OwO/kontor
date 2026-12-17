@@ -694,3 +694,11 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
 /* Audit 2026-12-17: with one month of revenue the solid on-accent bar read as a hole in the hero. Rounded tops and a softer fill make it a bar again. */
 .hero .spark .b i { border-radius: 8px 8px 3px 3px; }
 .hero .spark .b.now i { background: color-mix(in srgb, var(--on-accent) 86%, var(--accent)); }
+
+/* Audit 2026-12-17: values took the text colour everywhere; each group card now carries its own hue (same hue as its heading dot and sidebar group). */
+.groups > div:nth-child(1) .ledger li > span:last-child { color: var(--c-finance); }
+.groups > div:nth-child(2) .ledger li > span:last-child { color: var(--c-sales); }
+.groups > div:nth-child(3) .ledger li > span:last-child { color: var(--c-projects); }
+.groups > div .ledger li.warn > span:last-child { color: var(--bad); }
+/* Pipeline cards read their stage at a glance; the column already sets --st0. */
+.col .card { box-shadow: inset 3px 0 0 var(--st0, transparent), var(--shadow); }
