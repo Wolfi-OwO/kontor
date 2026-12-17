@@ -28,10 +28,11 @@ export function Discover() {
     const [res, setRes] = useState<any[] | null>(null);
     const [sel, setSel] = useState<Set<string>>(new Set());
     const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
-    const [q, setQ] = useState({ city: 'Villach', industry: 'restaurant', onlyWithoutWebsite: false, source: 'osm' });
+    const [qq, setQ] = useState({ city: 'Villach', industry: 'restaurant', onlyWithoutWebsite: false, source: 'osm' });
+    const q = qq;
     useEffect(() => { api('/discovery/industries').then(setInds); }, []);
-    const search = async (e: React.FormEvent) => {
-        e.preventDefault(); setBusy(true); setErr(''); setMsg(''); setRes(null);
+    const search = async (e: React.FormEvent, over?: Partial<typeof q>) => {
+        e.preventDefault(); const q = { ...qq, ...over }; if (over) setQ(q); setBusy(true); setErr(''); setMsg(''); setRes(null);
         try { const give = new Promise<never>((_, no) => setTimeout(() => no(new Error('The map service did not answer in time. Nothing was imported. Try again in a minute, or pick another industry.')), 75000));
             const [r] = await Promise.all([Promise.race([api('/discovery/search', { method: 'POST', body: q }), give]), new Promise((ok) => setTimeout(ok, 2200))]);  setRes(r); setSel(new Set(r.filter((c: any) => !c.alreadyKnown).map((c: any) => c.sourceRef))); }
         catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
@@ -52,11 +53,19 @@ export function Discover() {
                 <button className="btn primary" disabled={busy} style={{ flex: '0 0 auto' }}>{busy ? 'Searching' : 'Search'}</button>
             </form>
             {!busy && !res && !err && (
-                <ol className="how">
-                    <li><i>1</i><b>Search a town</b><span>Pick a place and a trade. Results come from public map data, each with its source and date.</span></li>
-                    <li><i>2</i><b>See what is missing</b><span>Businesses without a website are flagged first, because they are the ones you can help.</span></li>
-                    <li><i>3</i><b>Keep the good ones</b><span>Add a result to the pipeline. Nothing is contacted from here.</span></li>
-                </ol>)}
+                <>
+                    <h2 className="pick-h">Start with a trade in {q.city || 'your town'}</h2>
+                    <div className="trades">{inds.map((i, n) => (
+                        <button type="button" key={i.key} className={`trade h${n % 6}`} onClick={(e) => void search(e as unknown as React.FormEvent, { industry: i.key })} disabled={!q.city.trim()}>
+                            <span className="trade-ico">{i.label.trim().charAt(0)}</span><b>{i.label}</b><small>Search {q.city}</small>
+                        </button>))}
+                    </div>
+                    <ol className="how">
+                        <li><i>1</i><b>Search a town</b><span>Public map data, each result with its source and date.</span></li>
+                        <li><i>2</i><b>See what is missing</b><span>Businesses without a website are flagged first.</span></li>
+                        <li><i>3</i><b>Keep the good ones</b><span>Add a result to the pipeline. Nothing is contacted from here.</span></li>
+                    </ol>
+                </>)}
             {busy && <Searching city={q.city} industry={inds.find((i) => i.key === q.industry)?.label ?? q.industry} />}
             {err && <p className="err" role="alert">{err}</p>}{msg && <p className="ok">{msg}</p>}
             {!busy && res && (res.length === 0 ? <Empty>Nothing found. OpenStreetMap only knows what volunteers entered; try another industry or city.</Empty> : (<>
