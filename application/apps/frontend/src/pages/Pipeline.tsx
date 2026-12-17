@@ -148,7 +148,7 @@ export function LeadDetail() {
                     <h2 style={{ marginTop: 28 }}>Activity</h2>
                     <Timeline id={id!} stamp={l.updated_at} />
                     <h2 style={{ marginTop: 28 }}>Tasks</h2>
-                    {l.tasks.length === 0 ? <p className="muted small">None.</p> : <table><tbody>{l.tasks.map((t: any) => <tr key={t.id}><td>{t.title}</td><td className="num">{dateAT(t.due_at)}</td></tr>)}</tbody></table>}
+                    {l.tasks.length === 0 ? <p className="muted small">None.</p> : <table><tbody>{l.tasks.map((t: any) => <tr key={t.id}><td>{t.title}</td><td className="num">{dateAT(t.due_at)}</td><td className="row-actions"><ConfirmButton label="Delete" title="Delete this task?" body={t.title} done="Task deleted" onConfirm={async () => { await api(`/tasks/${t.id}`, { method: 'DELETE' }); load(); }} /></td></tr>)}</tbody></table>}
                 </div>
             </div>
         </>

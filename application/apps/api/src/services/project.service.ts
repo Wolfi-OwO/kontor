@@ -54,6 +54,13 @@ export async function addTime(id: string, body: unknown, actor: string) {
     return row;
 }
 
+/** Time entries are not linked to invoices (a draft takes a snapshot of the hours), so removing a mistaken one never touches an invoice. */
+export async function removeTime(entryId: string, actor: string) {
+    const r = await pool.query('DELETE FROM time_entries WHERE id = $1 RETURNING project_id, minutes', [entryId]);
+    if (!r.rowCount) throw new ApiError(404, 'Time entry not found');
+    await audit(pool, actor, 'time_deleted', 'project', r.rows[0].project_id, { minutes: r.rows[0].minutes });
+}
+
 /** A draft invoice from tracked hours at a rate the owner supplies; the quantity is hours in thousandths, so 90 minutes is 1500. */
 export async function invoiceFromHours(id: string, rateCents: number, actor: string) {
     z.number().int().positive().parse(rateCents);

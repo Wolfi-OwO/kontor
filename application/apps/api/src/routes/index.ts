@@ -42,6 +42,8 @@ router.get('/tasks', requireAuth, crm.listTasks);
 router.post('/tasks', requireAuth, crm.createTask);
 router.patch('/tasks/:id', requireAuth, crm.setTaskDone);
 router.post('/tasks/:id/snooze', requireAuth, crm.snoozeTask);
+router.delete('/tasks/:id', requireAuth, crm.deleteTask);
+router.delete('/time-entries/:id', requireAuth, proj.removeTime);
 router.post('/leads/:id/analyse', requireAuth, crm.analyseLead);
 
 import * as fin from '../handlers/finance.handlers.ts';
@@ -49,6 +51,7 @@ router.get('/invoices', requireAuth, fin.list);
 router.post('/invoices', requireAuth, fin.createDraft);
 router.get('/invoices/:id', requireAuth, fin.get);
 router.post('/invoices/:id/issue', requireAuth, fin.issue);
+router.delete('/invoices/:id', requireAuth, fin.removeDraft);
 router.post('/invoices/:id/mark-sent', requireAuth, fin.markSent);
 router.post('/invoices/:id/payments', requireAuth, fin.payment);
 router.post('/invoices/:id/credit-note', requireAuth, fin.creditNote);

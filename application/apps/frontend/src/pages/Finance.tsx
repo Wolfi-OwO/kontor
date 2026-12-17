@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, eur } from '../api.ts';
-import { Chips, Skeleton, Steps, Select, Empty } from '../ui.tsx';
+import { Chips, Skeleton, Steps, Select, Empty, ConfirmButton } from '../ui.tsx';
 
 const tone = (s: string, overdue?: boolean) => (overdue ? 'bad' : s === 'paid' ? 'good' : s === 'draft' || s === 'cancelled' ? '' : 'warn');
 const STEPS: [string, string][] = [['draft', 'Draft'], ['issued', 'Issued'], ['sent', 'Sent'], ['paid', 'Paid']];
@@ -89,6 +89,7 @@ export function NewInvoice() {
 
 export function InvoiceDetail() {
     const { id } = useParams();
+    const nav = useNavigate();
     const [inv, setInv] = useState<any>(null);
     const [err, setErr] = useState('');
     const [pay, setPay] = useState('');
@@ -106,7 +107,10 @@ export function InvoiceDetail() {
                     {inv.status === 'draft' && <button className="btn primary" onClick={() => run(() => api(`/invoices/${id}/issue`, { method: 'POST' }))}>Issue invoice</button>}
                     {inv.status !== 'draft' && <a className="btn" href={`/api/invoices/${id}/pdf`} target="_blank" rel="noreferrer">Open PDF</a>}
                     {inv.status === 'issued' && <button className="btn" onClick={() => run(() => api(`/invoices/${id}/mark-sent`, { method: 'POST' }))}>Mark as sent</button>}
-                    {live && inv.payments.length === 0 && <button className="btn danger" onClick={() => confirm('Cancel with a credit note? The invoice stays on record.') && run(async () => { const r = await api(`/invoices/${id}/credit-note`, { method: 'POST' }); location.assign(`/invoices/${r.id}`); })}>Credit note</button>}
+                    {live && inv.payments.length === 0 && <ConfirmButton label="Credit note" confirmLabel="Create credit note" title="Cancel with a credit note?" body="The invoice stays on record and a credit note for the full amount is created."
+                        onConfirm={async () => { const r = await api(`/invoices/${id}/credit-note`, { method: 'POST' }); location.assign(`/invoices/${r.id}`); }} />}
+                    {inv.status === 'draft' && inv.kind === 'invoice' && <ConfirmButton label="Delete draft" title="Delete this draft?" body="Drafts have no number yet, so nothing is missing from your sequence." done="Draft deleted"
+                        onConfirm={async () => { await api(`/invoices/${id}`, { method: 'DELETE' }); nav('/invoices'); }} />}
                 </div></div>
             {inv.kind === 'invoice' && <Steps label="Invoice progress" steps={STEPS} current={stepOf(inv.status)} />}
             {err && <p className="err" role="alert">{err}</p>}
