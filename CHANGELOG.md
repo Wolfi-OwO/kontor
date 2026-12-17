@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.1 - 2026-12-17
+- A page that crashes while drawing now shows a message inside the layout instead of blanking the whole app; leaving the page resets it.
+
 ## 0.9.0 - 2026-12-17
 - Toasts confirm deletes and stage moves, and show errors. A failed drag in the pipeline used to fail silently.
 
