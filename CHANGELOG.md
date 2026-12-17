@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.21.4 - 2026-12-17
+- Pipeline cards no longer repeat their column name in a stage dropdown: it opens on hover or keyboard focus, stays visible on touch screens, and the cards are about a quarter shorter at rest.
+
 ## 0.21.3 - 2026-12-17
 - The dashboard revenue figure counts up once and the monthly bars grow from the baseline; both stay still when the system asks for reduced motion.
 
