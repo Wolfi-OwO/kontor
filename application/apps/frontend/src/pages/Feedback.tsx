@@ -6,13 +6,15 @@ interface Row { id: string; created_at: string; would_use: boolean; reason: stri
 
 export function FeedbackPage() {
     const [rows, setRows] = useState<Row[] | null>(null);
-    useEffect(() => { api<Row[]>('/feedback').then(setRows).catch(() => setRows([])); }, []);
+    const [denied, setDenied] = useState(false);
+    useEffect(() => { api<Row[]>('/feedback').then(setRows).catch(() => { setDenied(true); setRows([]); }); }, []);
     const yes = rows?.filter((r) => r.would_use).length ?? 0;
     return (
         <>
             <div className="top"><div><h1>Feedback</h1><p className="sub">Anonymous answers from testers. Nothing here identifies a sender.</p></div></div>
             {rows && rows.length > 0 && <p className="fb-tally"><b>{yes}</b> of {rows.length} would use it.</p>}
-            {rows && rows.length === 0 && <Empty>No feedback yet. Testers find the Feedback link in the footer of every page.</Empty>}
+            {denied && <Empty>Only the owner can read feedback.</Empty>}
+            {!denied && rows && rows.length === 0 && <Empty>No feedback yet. Testers find the Feedback link in the footer of every page.</Empty>}
             <ul className="fb-list">
                 {rows?.map((r) => (
                     <li key={r.id}>
