@@ -88,3 +88,8 @@ export const letterPosted = async (req: Request, res: Response) => {
     await audit(pool, req.user!.id, 'letter_posted', 'lead', lead.id, {});
     res.status(204).end();
 };
+
+export const timeline = async (req: Request, res: Response) => {
+    await svc.getLead(id(req)); // 404 for an unknown lead
+    res.json(await repo.leadTimeline(id(req)));
+};
