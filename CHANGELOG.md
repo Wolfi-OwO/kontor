@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.0 - 2026-12-17
+- Keyboard shortcuts: `?` lists them, `g` then `d`, `l`, `p`, `o`, `j`, `i`, `f` or `s` jumps to a page. Ignored while typing in a field. Also reachable from the command palette.
+
 ## 0.9.2 - 2026-12-17
 - Accessibility: an automated axe scan of the sign-in page and four app pages across all twelve scheme and theme combinations now finds no violations. Fixed table header, status tag, chart label and sign-in text contrast, added a main landmark to the sign-in page and a label for the empty audit-log column.
 
