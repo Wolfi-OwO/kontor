@@ -526,3 +526,13 @@ dialog.fb::backdrop { background: color-mix(in srgb, var(--text) 38%, transparen
 
 /* Touch target floor on the sign-in form (measured at 38 px before). */
 .login-card input { min-height: 44px; }
+
+/* ---- Toasts: bottom right, one calm slide, errors stay longer ---- */
+.toasts { position: fixed; right: var(--s5); bottom: 64px; z-index: 60; display: grid; gap: var(--s2); width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 10px 12px 10px 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-size: 13px; box-shadow: 0 6px 20px rgba(0, 0, 0, .12); animation: toast-in .22s cubic-bezier(.2, .8, .2, 1); }
+.toast.error { border-color: var(--bad); }
+.toast button { display: grid; place-items: center; width: 24px; height: 24px; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 6px; }
+.toast button:hover { background: var(--surface-2); color: var(--text); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+@media (max-width: 900px) { .toasts { right: 16px; bottom: 16px; } }
