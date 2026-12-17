@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FeedbackButton } from './FeedbackDialog.tsx';
 
 interface Build { version: string; revision?: string; buildDate?: string; repositoryUrl?: string }
 
@@ -22,6 +23,7 @@ export function Footer() {
                 <div className="footer-build">{b?.repositoryUrl ? <a className="build-chip-link" href={b.repositoryUrl} target="_blank" rel="noopener noreferrer">{chip}</a> : chip}</div>
                 <ul className="footer-links" aria-label="Legal and contact">
                     <li><a href="https://status.woofi-developments.at" className="footer-link"><span className="live-dot" />Status</a></li>
+                    <li><FeedbackButton /></li>
                     <li><Link to="/impressum" className="footer-link">Impressum</Link></li>
                     <li><Link to="/privacy" className="footer-link">Privacy Policy</Link></li>
                     <li><a href="https://www.woofi-developments.at/contact" className="footer-link">Contact</a></li>

@@ -503,3 +503,22 @@ html.theming, html.theming *, html.theming *::before, html.theming *::after { tr
   .login-pitch .small { font-size: 13px; color: color-mix(in srgb, var(--on-accent) 65%, transparent); }
   .login-card { align-self: center; justify-self: center; border: 0; background: transparent; padding: var(--s6); }
 }
+
+/* ---- Feedback ---- */
+.footer-btn { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+dialog.fb { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); padding: var(--s5); width: min(440px, calc(100vw - 32px)); }
+dialog.fb::backdrop { background: color-mix(in srgb, var(--text) 38%, transparent); }
+.fb form { display: grid; gap: var(--s4); }
+.fb h2 { font-size: 20px; letter-spacing: -.01em; margin: 0; }
+.fb-sub { margin: 0; color: var(--muted); font-size: 13px; }
+.fb-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.fb-choice button { min-height: 40px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; transition: background .15s, border-color .15s; }
+.fb-choice button:hover { background: var(--surface-2); }
+.fb-choice button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.fb textarea { width: 100%; resize: vertical; font: inherit; }
+.fb-actions { display: flex; justify-content: flex-end; gap: var(--s2); }
+.fb-done { padding: var(--s4) 0; text-align: center; } .fb-done p { color: var(--muted); margin: var(--s2) 0 0; }
+.fb-tally { margin: 0 0 var(--s4); color: var(--muted); }
+.fb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); max-width: 70ch; }
+.fb-list li { padding: var(--s4); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); display: grid; gap: var(--s2); justify-items: start; }
+.fb-list p { margin: 0; line-height: 1.5; } .fb-list small { color: var(--muted); }

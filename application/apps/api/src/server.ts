@@ -33,6 +33,8 @@ app.get('/readyz', async (_req, res) => {
 
 // Brute-force guard on sign-in only; the rest is behind a session.
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: true, legacyHeaders: false }));
+// Anonymous endpoint: the limiter keeps the address in memory only, nothing is written to the database.
+app.use('/api/feedback', rateLimit({ windowMs: 60 * 60_000, limit: 8, skip: (r) => r.method !== 'POST', standardHeaders: true, legacyHeaders: false }));
 app.use('/api/auth/demo', rateLimit({ windowMs: 15 * 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }));
 app.use('/api/auth/oauth', rateLimit({ windowMs: 15 * 60_000, limit: 40, standardHeaders: true, legacyHeaders: false }));
 app.use('/api', router);
