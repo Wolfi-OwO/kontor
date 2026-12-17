@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.ts';
+import { Icon } from '../ui.tsx';
 
-const ASKS = ['What needs me today?', 'Which invoices are open?', 'Which leads score highest?', 'How is revenue?'];
+const ASKS: { q: string; hint: string; icon: string; tone: string }[] = [
+    { q: 'What needs me today?', hint: 'Overdue invoices, tasks and follow-ups', icon: 'bell', tone: 'communication' },
+    { q: 'Which invoices are open?', hint: 'Amounts, due dates and customers', icon: 'invoice', tone: 'finance' },
+    { q: 'Which leads score highest?', hint: 'The best candidates to contact next', icon: 'target', tone: 'sales' },
+    { q: 'How is revenue?', hint: 'Received, outstanding and per month', icon: 'chart', tone: 'overview' },
+];
 interface Msg { role: 'me' | 'ai'; text: string; provider?: string }
 
 export function Assistant() {
@@ -17,20 +23,32 @@ export function Assistant() {
         catch (e) { setMsgs((m) => [...m, { role: 'ai', text: (e as Error).message }]); }
         setBusy(false);
     };
+    const empty = msgs.length === 0;
     return (
         <>
             <div className="top"><div><h1>AI Assistant</h1><p className="sub">Answers only from your own records. It reads and advises, it never sends or changes anything.</p></div></div>
-            <section className="chat" aria-label="Conversation">
-                <div className="log" aria-live="polite">
-                    {msgs.length === 0 && <div className="starter"><p className="muted">Ask about your work, or start with one of these.</p>
-                        <div className="chips">{ASKS.map((a) => <button key={a} onClick={() => void ask(a)}>{a}</button>)}</div></div>}
-                    {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}><p>{m.text}</p>{m.provider && <span className="muted small">{m.provider === 'template' ? 'Answered from your records' : `Model ${m.provider}`}</span>}</div>)}
-                    {busy && <div className="bubble ai"><p className="muted">Reading your records…</p></div>}
-                    <div ref={end} />
-                </div>
-                <form onSubmit={(e) => { e.preventDefault(); void ask(q); }}>
-                    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask a question" aria-label="Your question" maxLength={500} />
-                    <button className="btn primary" disabled={busy || q.trim().length < 2}>Ask</button>
+            <section className={`assist${empty ? ' is-empty' : ''}`} aria-label="Conversation">
+                {empty ? (
+                    <div className="assist-hero">
+                        <span className="assist-mark"><Icon name="spark" /></span>
+                        <h2>What do you want to know?</h2>
+                        <p>Pick a question or write your own. Every answer is built from the leads, proposals and invoices in this workspace.</p>
+                        <div className="asks">{ASKS.map((a) => (
+                            <button key={a.q} className={`ask t-${a.tone}`} onClick={() => void ask(a.q)}>
+                                <span className="ask-ico"><Icon name={a.icon} /></span><b>{a.q}</b><small>{a.hint}</small>
+                            </button>))}
+                        </div>
+                    </div>
+                ) : (
+                    <div className="log" aria-live="polite">
+                        {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}>{m.role === 'ai' && <span className="ask-ico t-sales"><Icon name="spark" /></span>}<div><p>{m.text}</p>{m.provider && <span className="muted small">{m.provider === 'template' ? 'Answered from your records' : `Model ${m.provider}`}</span>}</div></div>)}
+                        {busy && <div className="bubble ai"><span className="ask-ico t-sales"><Icon name="spark" /></span><div><p className="muted">Reading your records…</p></div></div>}
+                        <div ref={end} />
+                    </div>
+                )}
+                <form className="composer" onSubmit={(e) => { e.preventDefault(); void ask(q); }}>
+                    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about leads, invoices or revenue" aria-label="Your question" maxLength={500} />
+                    <button className="btn primary send" disabled={busy || q.trim().length < 2} aria-label="Ask">Ask</button>
                 </form>
             </section>
         </>

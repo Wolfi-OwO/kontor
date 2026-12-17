@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0 - 2026-12-17
+- The footer is one bar across the full width, fixed to the bottom of the window on desktop; the sidebar ends above it.
+- Assistant page redesigned: a centred conversation with four coloured question cards, message bubbles with an avatar and a docked pill-shaped composer.
+- Discover leads fills the page before the first search with one tile per trade that starts the search in one click.
+- Collapsed pipeline columns keep a real gap between the stage dot and the vertical text, and Negotiation has its own colour.
+
 ## 0.20.3 - 2026-12-17
 - Discover leads explains itself before the first search with three short steps, and its form controls share one height and baseline.
 - Automation switches are visible when off and green when on. Assistant starter chips are readable. Projects in progress get a coloured tag.
