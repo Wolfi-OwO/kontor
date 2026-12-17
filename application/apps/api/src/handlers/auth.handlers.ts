@@ -50,7 +50,7 @@ const providerOf = (req: Request): oauth.ProviderId => {
 };
 
 export function providers(_req: Request, res: Response) {
-    res.json({ providers: config.demoMode ? [] : oauth.enabledProviders(config.oauth), demo: config.demoMode });
+    res.json({ providers: config.demoMode ? [] : oauth.enabledProviders(config.oauth), demo: config.demoMode, demoUrl: config.demoMode ? '' : config.demoUrl });
 }
 
 /** Demo instance only: signs the visitor in as the fictional read-only viewer. The viewer role is refused by requireAuth on every write, which also keeps the demo from fetching websites or querying map servers. */
