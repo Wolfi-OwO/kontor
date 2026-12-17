@@ -1,4 +1,4 @@
-# Woofi Business OS: architecture
+# Kontor: architecture
 
 ## Audit of the existing ecosystem (2026-12-13)
 
