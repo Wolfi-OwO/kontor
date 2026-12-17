@@ -1,6 +1,6 @@
 {
-  "name": "@bos/api",
-  "version": "0.17.0",
+  "name": "@kontor/api",
+  "version": "0.17.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@bos/shared": "*",
+    "@kontor/shared": "*",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/schibsted-grotesk": "^5.3.1",
     "cookie-parser": "^1.4.7",
