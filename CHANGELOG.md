@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.20.2 - 2026-12-17
+- Colour on the silver and black: the logo and favicon are amber, every navigation group has its own icon colour, and the dashboard groups carry matching markers. Focus rings use the amber too. Navigation icons sit in tinted chips, each pipeline stage has its own hue on the board and the dashboard funnel, and the revenue bars are green.
+
 ## 0.20.1 - 2026-12-17
 - The theme control on the sign-in and legal pages is a full circle with the icon filling it.
 - One tooltip style everywhere: the browser's native title tooltips are replaced by a single styled tooltip that also shows on keyboard focus.

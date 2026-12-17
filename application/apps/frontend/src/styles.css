@@ -7,9 +7,9 @@
 :root { --h: 215; --nh: 215; --font: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --ease: cubic-bezier(.2,.7,.2,1); --dur: 140ms; --side: 244px; --bar: 52px; }
 [data-theme='light'] { color-scheme: light; --bg: #eceded; --surface: #f8f8f9; --surface-2: #e1e2e4; --text: #17181b; --muted: #5d6068; --line: #d4d5d9; --line-2: #b9bbc2;
-  --accent: #39404d; --on-accent: #f4f5f6; --warm: #b85f12; --good: #1a7f46; --bad: #b8321f; --warn: #8a5a00; --hot: #b8321f; --high: #b45309; --mid: #5b6b8a; }
+  --accent: #39404d; --on-accent: #f4f5f6; --warm: #b85f12; --on-warm: #fff; --c-overview: #3b6fd4; --c-sales: #b85f12; --c-projects: #7a4fd6; --c-finance: #1a7f46; --c-communication: #c2325f; --c-system: #0f7d8c; --good: #1a7f46; --bad: #b8321f; --warn: #8a5a00; --hot: #b8321f; --high: #b45309; --mid: #5b6b8a; }
 [data-theme='dark'] { color-scheme: dark; --bg: #09090b; --surface: #0f1013; --surface-2: #17181c; --text: #e9eaec; --muted: #8e929c; --line: #1e2025; --line-2: #2d3036;
-  --accent: #b4bccd; --on-accent: #0d0f12; --warm: #f0a050; --good: #4cd48a; --bad: #ff7b6b; --warn: #e3b341; --hot: #ff7b6b; --high: #f0a050; --mid: #8c9ab8; }
+  --accent: #b4bccd; --on-accent: #0d0f12; --warm: #f0a050; --on-warm: #1a1206; --c-overview: #8fb4ff; --c-sales: #f0a050; --c-projects: #b79cff; --c-finance: #4cd48a; --c-communication: #ff8fb1; --c-system: #5cc8d6; --good: #4cd48a; --bad: #ff7b6b; --warn: #e3b341; --hot: #ff7b6b; --high: #f0a050; --mid: #8c9ab8; }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -562,3 +562,45 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2);
 .tip { position: fixed; z-index: 100; max-width: 260px; padding: 5px 9px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--surface-2); color: var(--text); font: 500 12px/1.4 var(--font); box-shadow: 0 6px 18px rgb(0 0 0 / .28); pointer-events: none; opacity: 0; transform: translateY(2px); transition: opacity 120ms var(--ease), transform 120ms var(--ease); }
 .tip.on { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .tip { transition: none; transform: none; } }
+
+/* Colour on top of the silver: one hue per nav group on its icons, the signature amber on the logo and highlights. */
+.nav-group { --gc: var(--accent); }
+.nav-group.g-overview { --gc: var(--c-overview); } .nav-group.g-sales { --gc: var(--c-sales); } .nav-group.g-projects { --gc: var(--c-projects); }
+.nav-group.g-finance { --gc: var(--c-finance); } .nav-group.g-communication { --gc: var(--c-communication); } .nav-group.g-system { --gc: var(--c-system); }
+.nav a .ico { color: var(--gc); opacity: .8; transition: opacity var(--dur) var(--ease); }
+.nav a:hover .ico, .nav a.active .ico { color: var(--gc); opacity: 1; }
+.nav a.active { background: color-mix(in srgb, var(--gc) 14%, var(--surface)); }
+.nav a.active::before { background: var(--gc); }
+.logo-bg { fill: var(--warm); } .logo-mark path { stroke: var(--on-warm); }
+.login-pitch ul b { color: var(--warm); }
+.small-link, .app-footer a:hover { color: var(--warm); }
+:focus-visible { outline-color: var(--warm); }
+.groups > div:nth-child(1) h2::before { background: var(--c-finance); }
+.groups > div:nth-child(2) h2::before { background: var(--c-sales); }
+.groups > div:nth-child(3) h2::before { background: var(--c-projects); }
+
+/* One hue per pipeline stage, cool to warm along the funnel, green for won. Light theme darkens them for contrast. */
+[data-stage='discovered'] { --st0: #8e9bb4; }
+[data-stage='analyzed'] { --st0: #6ea8ff; }
+[data-stage='qualified'] { --st0: #4fc8d6; }
+[data-stage='contact_research'] { --st0: #45c6a0; }
+[data-stage='ready_for_outreach'] { --st0: #9ad65a; }
+[data-stage='contacted'] { --st0: #f0c050; }
+[data-stage='response_received'] { --st0: #f0a050; }
+[data-stage='meeting_scheduled'] { --st0: #f07f6b; }
+[data-stage='proposal_sent'] { --st0: #b79cff; }
+[data-stage='won'] { --st0: #4cd48a; }
+[data-stage='lost'] { --st0: #7d818b; }
+[data-stage] { --st: var(--st0); }
+[data-theme='light'] [data-stage] { --st: color-mix(in srgb, var(--st0) 68%, #14161a); }
+.col[data-stage] { border-top-color: var(--st); }
+.col[data-stage] > .h > span:first-child::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--st); }
+.col.rail[data-stage] { border-top-width: 3px; }
+.stage-row[data-stage] i { background: var(--st); opacity: 1; }
+.card { border-left: 0; }
+/* Icon chips: the nav icon sits in a tinted rounded square of its group colour. */
+.nav a .ico { box-sizing: content-box; padding: 4px; border-radius: 7px; background: color-mix(in srgb, var(--gc) 14%, transparent); opacity: 1; }
+.nav a.active .ico { background: color-mix(in srgb, var(--gc) 24%, transparent); }
+.spark .b:not(.now) i { background: color-mix(in srgb, var(--c-finance) 55%, var(--surface-2)); } .spark .b.now i { background: var(--c-finance); }
+.hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--on-accent) 38%, transparent); }
+.hero .spark .b.now i { background: var(--on-accent); }
