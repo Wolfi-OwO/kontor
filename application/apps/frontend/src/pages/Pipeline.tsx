@@ -60,7 +60,7 @@ export function Pipeline() {
                     {STAGES.map(([key, label]) => {
                         const items = leads.filter((l) => l.stage === key);
                         return (
-                            <div key={key} className={`col${over === key ? ' over' : ''}${items.length === 0 ? ' rail' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(key); }} onDragLeave={() => setOver('')} onDrop={(e) => drop(key, e)}>
+                            <div key={key} data-stage={key} className={`col${over === key ? ' over' : ''}${items.length === 0 ? ' rail' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(key); }} onDragLeave={() => setOver('')} onDrop={(e) => drop(key, e)}>
                                 <div className="h"><span>{label}</span><span className="mono">{items.length}</span></div>
                                 {items.map((l) => (
                                     <Link key={l.id} to={`/leads/${l.id}`} className={`card${picked.has(l.id) ? ' picked' : ''}`} aria-pressed={picking ? picked.has(l.id) : undefined} onClick={(e) => { if (picking) { e.preventDefault(); toggle(l.id); } }} draggable={!picking} onDragStart={(e) => { e.dataTransfer.setData('text/plain', l.id); setDragging(true); }} onDragEnd={() => setDragging(false)}>
