@@ -10,15 +10,20 @@ COPY application/apps/frontend/package.json apps/frontend/
 RUN npm ci
 COPY application/ .
 RUN npm run build -w @kontor/frontend
+# Test tooling (vitest, jsdom, playwright, the type packages) has no business in the running image and carried CVEs into it.
+RUN npm prune --omit=dev
 
 FROM ${NODE_IMAGE}
 WORKDIR /app
 ARG BUILD_REVISION=dev
 ARG BUILD_DATE=
+# npm is only a build tool. Its bundled tar, cross-spawn and brace-expansion carried 37 HIGH/CRITICAL CVEs (Trivy) into the running image and a newer npm still ships the old tar, so the runtime starts tsx directly and npm is removed.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production BUILD_REVISION=${BUILD_REVISION} BUILD_DATE=${BUILD_DATE}
 COPY --from=build /app /app
 USER node
 EXPOSE 8080
 HEALTHCHECK CMD wget -qO- http://127.0.0.1:8080/livez || exit 1
 # Migrations are idempotent and run on every start; the API only listens once they succeeded.
-CMD ["sh", "-c", "npm run migrate -w @kontor/api && npm run start -w @kontor/api"]
+WORKDIR /app/apps/api
+CMD ["sh", "-c", "/app/node_modules/.bin/tsx src/database/migrate.ts && /app/node_modules/.bin/tsx src/server.ts"]

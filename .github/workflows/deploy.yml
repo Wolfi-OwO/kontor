@@ -1,0 +1,40 @@
+name: Deploy
+# Manual on purpose: the owner decides when a released image goes live. Start it with
+#   gh workflow run deploy.yml -f tag=vX.Y.Z      (or Actions > Deploy > Run workflow)
+# The VPS script rolls back by itself when the new version fails its health check. Rolling back by hand = run this again with an older tag.
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "Released tag to put live, e.g. v0.21.4", required: true }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-production:
+    name: Deploy to production
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - name: Check the tag is a release
+        run: |
+          case "${{ inputs.tag }}" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a release tag"; exit 1;; esac
+          gh release view "${{ inputs.tag }}" --repo "${{ github.repository }}" >/dev/null
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Set up SSH (pinned host key, forced-command key)
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+      - name: Deploy
+        run: |
+          ssh -i ~/.ssh/deploy_key -o UserKnownHostsFile=~/.ssh/known_hosts -o StrictHostKeyChecking=yes \
+            "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}" "deploy ${{ inputs.tag }}"
+      - name: Verify
+        run: |
+          sleep 15
+          curl -fsS https://kontor.woofi-developments.at/api/version

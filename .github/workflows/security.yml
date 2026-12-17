@@ -1,0 +1,36 @@
+name: Security
+# Secret scan on the working tree, dependency scan on the lockfile and a scan of the built image. Free tools only:
+# CodeQL needs GitHub Advanced Security on a private repo, so it is not part of this set.
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: '41 5 * * 1' }]
+  workflow_dispatch:
+permissions: { contents: read }
+
+jobs:
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # --no-git: the working tree only, never the history (house rule).
+      - run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --no-git --source . --redact --exit-code 1
+  dependencies:
+    name: Dependency scan (Trivy filesystem)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with: { scan-type: fs, scan-ref: ., severity: 'CRITICAL,HIGH', ignore-unfixed: true, exit-code: '1', scanners: 'vuln,misconfig' }
+  image:
+    name: Container scan (Trivy)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ secrets.ACR_PULL_PASSWORD }}" | docker login globalcr01.azurecr.io -u "${{ secrets.ACR_PULL_USERNAME }}" --password-stdin
+      - run: docker build --build-arg NODE_IMAGE=globalcr01.azurecr.io/mirror/node:22-alpine -t kontor:scan .
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with: { scan-type: image, image-ref: 'kontor:scan', severity: 'CRITICAL,HIGH', ignore-unfixed: true, exit-code: '1' }

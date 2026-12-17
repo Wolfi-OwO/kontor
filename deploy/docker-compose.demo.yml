@@ -10,7 +10,7 @@ services:
       DEMO_MODE: "1"
       PUBLIC_URL: https://demo.kontor.woofi-developments.at
       DATABASE_URL: postgres://demo:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/kontor_demo
-    command: ["sh", "-c", "npm run migrate -w @kontor/api && npm run seed-demo -w @kontor/api && npm run start -w @kontor/api"]
+    command: ["sh", "-c", "/app/node_modules/.bin/tsx src/database/migrate.ts && /app/node_modules/.bin/tsx scripts/seed-demo.ts && /app/node_modules/.bin/tsx src/server.ts"]
     depends_on: { postgres: { condition: service_healthy } }
     networks:
       default: {}

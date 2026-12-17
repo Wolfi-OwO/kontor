@@ -21,3 +21,10 @@ Scope: single-owner app (documentation/security-and-compliance.md). There is no 
 - Backups: Postgres dump schedule and a tested restore are not written down for this app.
 - Error monitoring and a public status entry: none yet.
 - Frontend sweep at 360 to 3840 px is documented as done for v0.3.x; repeat after the next UI change.
+
+## Releasing and deploying (changed 2026-12-17)
+- Publishing a GitHub release runs the Release workflow: tests, then builds and pushes `ghcr.io/wolfi-owo/kontor:<tag>`. It does not touch production.
+- Production changes only when the owner starts the Deploy workflow: `gh workflow run deploy.yml -f tag=vX.Y.Z` (or Actions > Deploy > Run workflow). The VPS script rolls back by itself if `/readyz` fails.
+- Rolling back by hand: run Deploy again with an older tag.
+- Why not a required-reviewers rule: GitHub does not offer it for a private repo on this plan (HTTP 422 when set), so the manual trigger is the gate.
+- The Security workflow (gitleaks on the working tree, Trivy on the lockfile and on the built image) and Dependabot (npm, Actions, Docker) run on every push and weekly. CodeQL needs Advanced Security on a private repo and is not enabled.

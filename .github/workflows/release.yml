@@ -1,6 +1,6 @@
 name: Release
-# A published GitHub release builds the image, pushes it to GHCR and deploys that tag to the VPS once the owner
-# approves the `production` environment. Rolling back = run this workflow again from an older release.
+# A published GitHub release tests the code and pushes the image to GHCR. It does NOT deploy: production only changes when the owner
+# starts the separate Deploy workflow for that tag (GitHub's required-reviewers rule is not available for a private repo on this plan).
 on:
   release:
     types: [published]
@@ -59,23 +59,3 @@ jobs:
           IMAGE="ghcr.io/wolfi-owo/kontor:${{ github.event.release.tag_name || inputs.tag }}"
           docker build --build-arg BUILD_REVISION="${GITHUB_SHA::7}" --build-arg BUILD_DATE="$(date -u +%F)" --build-arg NODE_IMAGE=globalcr01.azurecr.io/mirror/node:22-alpine -t "$IMAGE" .
           docker push "$IMAGE"
-          # Transition: the VPS compose file still names the pre-rename image. Remove this alias once /opt/business-os/docker-compose.prod.yml points at ghcr.io/wolfi-owo/kontor.
-          LEGACY="ghcr.io/wolfi-owo/woofi-business-os:${{ github.event.release.tag_name || inputs.tag }}"
-          docker tag "$IMAGE" "$LEGACY"
-          docker push "$LEGACY"
-
-  deploy-production:
-    name: Deploy to production
-    needs: package
-    runs-on: ubuntu-24.04
-    environment: production
-    steps:
-      - name: Set up SSH (pinned host key, forced-command key)
-        run: |
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
-      - name: Deploy
-        run: |
-          ssh -i ~/.ssh/deploy_key -o UserKnownHostsFile=~/.ssh/known_hosts -o StrictHostKeyChecking=yes \
-            "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}" "deploy ${{ github.event.release.tag_name || inputs.tag }}"
