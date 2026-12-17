@@ -30,6 +30,8 @@ router.get('/leads/:id', requireAuth, crm.getLead);
 router.patch('/leads/:id', requireAuth, crm.patchLead);
 router.delete('/leads/:id', requireAuth, crm.deleteLead);
 router.post('/leads/:id/move', requireAuth, crm.moveLead);
+router.get('/leads/:id/letter.pdf', requireAuth, crm.letterPdf);
+router.post('/leads/:id/letter-posted', requireAuth, crm.letterPosted);
 router.patch('/companies/:id', requireAuth, crm.patchCompany);
 router.post('/companies/:id/contacts', requireAuth, crm.addContact);
 router.get('/tasks', requireAuth, crm.listTasks);
