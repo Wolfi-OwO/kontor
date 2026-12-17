@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Skeleton, Select, Empty, ConfirmButton } from '../ui.tsx';
+import { Skeleton, Select, Empty, ConfirmButton, toast } from '../ui.tsx';
 import { api, dateAT, STAGES } from '../api.ts';
 
 const age = (iso?: string) => { if (!iso) return ''; const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000); return d <= 0 ? 'today' : `${d} d`; };
@@ -19,7 +19,7 @@ export function Pipeline() {
         const id = e.dataTransfer.getData('text/plain');
         const pos = Math.max(0, ...leads.filter((l) => l.stage === stage).map((l) => l.stage_position)) + 1;
         setLeads(leads.map((l) => (l.id === id ? { ...l, stage, stage_position: pos } : l))); // optimistic, reloaded below
-        await api(`/leads/${id}/move`, { method: 'POST', body: { stage, position: pos } }).catch(() => undefined);
+        await api(`/leads/${id}/move`, { method: 'POST', body: { stage, position: pos } }).then(() => toast(`Moved to ${STAGES.find(([k]) => k === stage)?.[1] ?? stage}`), (x: Error) => toast(`Could not move the lead: ${x.message}`, 'error'));
         load();
     };
     return (
@@ -43,7 +43,7 @@ export function Pipeline() {
                                             <span>{age(l.updated_at)}</span>
                                         </div>
                                         <span onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}><Select className="mover" aria-label={`Move ${l.name} to another stage`} value={l.stage}
-                                            onChange={async (e) => { await api(`/leads/${l.id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }); load(); }}>
+                                            onChange={async (e) => { await api(`/leads/${l.id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }).then(() => toast(`Moved to ${STAGES.find(([k]) => k === e.target.value)?.[1]}`), (x: Error) => toast(`Could not move the lead: ${x.message}`, 'error')); load(); }}>
                                             {STAGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                                         </Select></span>
                                     </Link>))}
@@ -90,7 +90,7 @@ export function LeadDetail() {
                     <button className="btn" disabled={busy || l.findings.length === 0 && Boolean(l.company.website)} title={l.findings.length === 0 && l.company.website ? 'Analyse the website first' : ''}
                         onClick={async () => { setErr(''); try { const r = await api(`/leads/${id}/proposals`, { method: 'POST', body: {} }); nav(`/proposals/${r.id}`); } catch (x) { setErr((x as Error).message); } }}>Create proposal</button>
                     <button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? 'Analysing' : 'Analyse website'}</button>
-                    <ConfirmButton label="Delete" title={`Delete ${l.name}?`} body="The lead, its notes, findings and proposals are removed for good. Leads with invoices or projects are kept for your books." onConfirm={async () => { await api(`/leads/${id}`, { method: 'DELETE' }); nav('/pipeline'); }} /></div></div>
+                    <ConfirmButton label="Delete" title={`Delete ${l.name}?`} body="The lead, its notes, findings and proposals are removed for good. Leads with invoices or projects are kept for your books." done="Lead deleted" onConfirm={async () => { await api(`/leads/${id}`, { method: 'DELETE' }); nav('/pipeline'); }} /></div></div>
             {err && <p className="err" role="alert">{err}</p>}
             {!l.outreachAllowed && !['won', 'lost'].includes(l.stage) && <div className="notice">Outreach basis: <b>{l.lawful_basis === 'none' ? 'none recorded' : l.lawful_basis}</b>. A first email to this business is blocked until a legal basis is set. Phone, letter or the site's contact form remain open.</div>}
             <div className="detail">
