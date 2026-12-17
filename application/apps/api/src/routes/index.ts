@@ -11,6 +11,8 @@ router.post('/auth/logout', auth.signOut);
 router.post('/auth/demo', auth.demoStart);
 router.post('/feedback', feedback.submit);
 router.get('/feedback', requireAuth, feedback.list);
+router.get('/auth/sessions', requireAuth, auth.sessions);
+router.post('/auth/sessions/revoke-others', requireAuth, auth.revokeOthers);
 router.get('/auth/providers', auth.providers);
 router.get('/auth/oauth/:provider', auth.oauthStart);
 router.get('/auth/oauth/:provider/callback', auth.oauthCallback);

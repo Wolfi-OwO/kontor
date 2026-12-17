@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.0 - 2026-12-17
+- Settings lists where the account is signed in and can sign out every other session, for example after losing a laptop. Owner only, written to the audit log.
+
 ## 0.10.1 - 2026-12-17
 - Each screen and the legal pages load as their own file on first visit; the main bundle went from 455 kB to 392 kB (127 kB gzipped).
 - The Feedback page tells a read-only viewer it is owner only, instead of claiming there is no feedback.

@@ -59,3 +59,17 @@ export async function bindOAuth(provider: string, subject: string, email: string
 export async function touchOAuth(provider: string, subject: string) {
     await pool.query('UPDATE oauth_identities SET last_login_at = now() WHERE provider = $1 AND subject = $2', [provider, subject]);
 }
+
+export async function listSessions(userId: string, currentToken: string) {
+    const cur = hash(currentToken);
+    const { rows } = await pool.query<{ id: string; created_at: string; expires_at: string }>(
+        'SELECT id, created_at, expires_at FROM sessions WHERE user_id = $1 AND expires_at > now() ORDER BY created_at DESC', [userId]);
+    // The id is the cookie hash: never sent out, only whether a row is this browser's own.
+    return rows.map((s) => ({ createdAt: s.created_at, expiresAt: s.expires_at, current: s.id === cur }));
+}
+
+/** Signs out every other browser or device of this user, e.g. after a lost laptop. Returns how many were ended. */
+export async function deleteOtherSessions(userId: string, currentToken: string) {
+    const r = await pool.query('DELETE FROM sessions WHERE user_id = $1 AND id <> $2', [userId, hash(currentToken)]);
+    return r.rowCount ?? 0;
+}
