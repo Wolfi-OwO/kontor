@@ -562,3 +562,6 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2);
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .timeline li { display: grid; grid-template-columns: 132px 1fr; gap: var(--s3); padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .timeline .t { color: var(--muted); font-size: 12px; padding-top: 2px; }
+
+.row-actions { white-space: nowrap; text-align: right; }
+.row-actions .btn + .btn { margin-left: 6px; }

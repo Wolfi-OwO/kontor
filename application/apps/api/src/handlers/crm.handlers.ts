@@ -93,3 +93,9 @@ export const timeline = async (req: Request, res: Response) => {
     await svc.getLead(id(req)); // 404 for an unknown lead
     res.json(await repo.leadTimeline(id(req)));
 };
+
+export const snoozeTask = async (req: Request, res: Response) => {
+    const t = await repo.snoozeTask(id(req), z.object({ days: z.number().int().min(1).max(90) }).strict().parse(req.body).days);
+    if (!t) throw new ApiError(404, 'Open task not found');
+    res.json(t);
+};
