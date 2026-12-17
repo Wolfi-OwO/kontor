@@ -727,3 +727,6 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
 .main { padding-top: 64px; }
 @media (max-width: 900px) { .account { top: 7px; right: 52px; } .account-pill { height: 38px; padding: 0 4px; gap: 0; } .account-name, .account-chev { display: none; } .main { padding-top: var(--s5); } }
 @media (prefers-reduced-motion: reduce) { .account-menu { animation: none; } .account-pill, .account-chev, .seg button, .account-item { transition: none; } }
+
+/* Provider picture instead of initials: same box as the initials avatar, cropped round. */
+img.avatar.photo { object-fit: cover; background: var(--surface-2, var(--line)); }
