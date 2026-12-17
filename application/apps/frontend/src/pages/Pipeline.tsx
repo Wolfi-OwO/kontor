@@ -89,6 +89,9 @@ export function LeadDetail() {
                             {STAGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</Select></label>
                     <button className="btn" disabled={busy || l.findings.length === 0 && Boolean(l.company.website)} title={l.findings.length === 0 && l.company.website ? 'Analyse the website first' : ''}
                         onClick={async () => { setErr(''); try { const r = await api(`/leads/${id}/proposals`, { method: 'POST', body: {} }); nav(`/proposals/${r.id}`); } catch (x) { setErr((x as Error).message); } }}>Create proposal</button>
+                    <a className="btn" href={`/api/leads/${id}/letter.pdf`} target="_blank" rel="noreferrer">Letter (PDF)</a>
+                    {!['contacted', 'won', 'lost'].includes(l.stage) && <ConfirmButton label="Mark letter posted" confirmLabel="Mark posted" tone="neutral" title="Mark the letter as posted?" body="The lead moves to Contacted and a follow-up task is set for two weeks from now." done="Marked as posted"
+                        onConfirm={async () => { await api(`/leads/${id}/letter-posted`, { method: 'POST' }); load(); }} />}
                     <button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? 'Analysing' : 'Analyse website'}</button>
                     <ConfirmButton label="Delete" title={`Delete ${l.name}?`} body="The lead, its notes, findings and proposals are removed for good. Leads with invoices or projects are kept for your books." done="Lead deleted" onConfirm={async () => { await api(`/leads/${id}`, { method: 'DELETE' }); nav('/pipeline'); }} /></div></div>
             {err && <p className="err" role="alert">{err}</p>}
