@@ -682,3 +682,11 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
     .hero .spark .b:nth-child(6) i { animation-delay: .3s; }
 }
 @keyframes bar-grow { from { transform: scaleY(0); } }
+
+/* The per-card stage select repeated the column title on every card. It collapses on devices with a pointer and opens on hover or
+   keyboard focus (display:none would have removed it from the tab order; the old rule was also overridden by .select-trigger). */
+@media (hover: hover) {
+    .card span:has(> .mover) { display: flex; }
+    .select-trigger.mover { display: inline-flex; min-height: 0; max-height: 0; margin-top: 0; padding-block: 0; border-width: 0; opacity: 0; overflow: hidden; transition: max-height var(--dur) ease, opacity var(--dur) ease, margin var(--dur) ease; }
+    .card:hover .select-trigger.mover, .card:focus-within .select-trigger.mover, .select-trigger.mover[data-state='open'] { min-height: 28px; max-height: 36px; margin-top: 6px; padding-block: 4px; border-width: 1px; opacity: 1; }
+}
