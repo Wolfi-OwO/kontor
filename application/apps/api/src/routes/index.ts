@@ -26,6 +26,9 @@ import * as crm from '../handlers/crm.handlers.ts';
 router.get('/version', (_req, res) => void res.json(config.buildInfo));
 router.get('/leads', requireAuth, crm.listLeads);
 router.post('/leads', requireAuth, crm.createLead);
+// Fixed paths first: '/leads/:id' would otherwise take 'export.csv' as an id.
+router.get('/leads/export.csv', requireAuth, crm.exportLeads);
+router.post('/leads/import', requireAuth, crm.importCsvLeads);
 router.get('/leads/:id', requireAuth, crm.getLead);
 router.patch('/leads/:id', requireAuth, crm.patchLead);
 router.delete('/leads/:id', requireAuth, crm.deleteLead);
