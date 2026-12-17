@@ -2,11 +2,11 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /application
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
     groups: { minor-and-patch: { update-types: [minor, patch] } }
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
   - package-ecosystem: docker
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }

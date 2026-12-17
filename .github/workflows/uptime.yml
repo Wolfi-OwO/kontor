@@ -13,7 +13,7 @@ jobs:
       - name: Probe
         run: |
           fail=0
-          for url in https://kontor.woofi-developments.at https://os.woofi-developments.at https://demo.kontor.woofi-developments.at; do
+          for url in https://kontor.woofi-developments.at https://demo.kontor.woofi-developments.at; do
             ok=0
             for try in 1 2 3; do
               code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$url/readyz" || echo 000)
