@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.1 - 2026-12-17
+- The theme control on the sign-in and legal pages is a full circle with the icon filling it.
+- One tooltip style everywhere: the browser's native title tooltips are replaced by a single styled tooltip that also shows on keyboard focus.
+- README header rebuilt in the NetViz layout; badges that cannot work on a private repository (live release, visitors) are replaced by static ones.
+
 ## 0.20.0 - 2026-12-17
 - One palette instead of six: near-black surfaces with a silver-blue accent, dark by default, with a light mirror. The colour swatches and the colour-scheme commands are gone; only the light/dark switch remains.
 - New logo: a K made of one stem and one folded stroke. Favicon updated to match.
