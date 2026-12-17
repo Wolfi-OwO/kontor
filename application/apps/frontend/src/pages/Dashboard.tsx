@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, eur, dateAT, STAGES } from '../api.ts';
-import { Skeleton, Empty } from '../ui.tsx';
+import { Skeleton, Empty, CountUp } from '../ui.tsx';
 
 const monthName = (key: string) => new Date(`${key}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'short' });
 
@@ -33,7 +33,7 @@ export function Dashboard() {
             <section className="hero" aria-label="Revenue">
                 <div>
                     <div className="cap">Revenue received</div>
-                    <div className="big">{eur(k.revenueCents)}</div>
+                    <div className="big"><CountUp cents={k.revenueCents} format={eur} /></div>
                     <div className="delta">{eur(k.revenueMonthCents)} this month · {eur(k.outstandingCents)} still outstanding</div>
                 </div>
                 <div>

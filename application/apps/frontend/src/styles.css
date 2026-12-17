@@ -673,3 +673,12 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
   .shell > .side { height: calc(100vh / var(--z, 1) - 40px); }
   .main { padding-bottom: 72px; }
 }
+
+/* Revenue bars grow from the baseline once when the dashboard opens; the stagger follows the month order. */
+@media (prefers-reduced-motion: no-preference) {
+    .hero .spark .b i { transform-origin: bottom; animation: bar-grow .7s var(--ease, cubic-bezier(.2, .7, .2, 1)) both; }
+    .hero .spark .b:nth-child(2) i { animation-delay: .06s; } .hero .spark .b:nth-child(3) i { animation-delay: .12s; }
+    .hero .spark .b:nth-child(4) i { animation-delay: .18s; } .hero .spark .b:nth-child(5) i { animation-delay: .24s; }
+    .hero .spark .b:nth-child(6) i { animation-delay: .3s; }
+}
+@keyframes bar-grow { from { transform: scaleY(0); } }
