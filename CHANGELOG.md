@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.0 - 2026-12-17
+- Pipeline: a Select mode picks several leads at once, then moves them to a stage or deletes them. A lead that cannot be deleted (it has invoices or projects) fails alone and the rest still go through, with one summary message.
+
 ## 0.15.0 - 2026-12-17
 - Pipeline: Export CSV and Import CSV. Import accepts comma or semicolon files (Excel in Austria), skips leads whose name and city already exist instead of overwriting them, reports invalid rows, and takes at most 500 per file. Export prefixes cells that start with = + - or @ so a spreadsheet cannot run them as formulas.
 
