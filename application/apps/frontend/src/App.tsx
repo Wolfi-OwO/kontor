@@ -6,6 +6,8 @@ import { useLocation } from 'react-router-dom';
 import { Footer } from './Footer.tsx';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { Shortcuts } from './Shortcuts.tsx';
+import { AccountMenu } from './AccountMenu.tsx';
+import { nextPref, setPref, usePref } from './theme.ts';
 
 const Impressum = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Impressum })));
 const Privacy = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Privacy })));
@@ -82,12 +84,8 @@ export function App() {
                         </div>
                     ))}
                 </nav>
-                <div className="side-foot">
-                    <Picker />
-                    <div className="who"><span title={user.email}>{user.email}</span>
-                        <button className="icon-btn" aria-label="Sign out" title="Sign out" onClick={async () => { await api('/auth/logout', { method: 'POST' }); setUser(null); }}><Icon name="out" /></button></div>
-                </div>
             </aside>
+            <AccountMenu email={user.email} role={user.role} onSignOut={async () => { await api('/auth/logout', { method: 'POST' }); setUser(null); }} />
             <main className="main" key={loc.pathname}>
                 {user.role === 'viewer' && <p className="demo-note" role="note"><b>Demo.</b> Fictional data, read-only. Nothing you click is saved or sent.</p>}
                 <ErrorBoundary resetKey={loc.pathname}><Suspense fallback={<Skeleton />}><Routes>
@@ -175,18 +173,14 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
     );
 }
 
-/** Light or dark only. One palette, chosen for contrast and feel; no colour choosers. */
+/** The one-button theme control for pages without the account menu (sign-in, legal): Light, Dark, Device. */
 function Picker() {
-    const [theme, setTheme] = useState(() => localStorage.getItem('bos-theme') === 'light' ? 'light' : 'dark');
-    const first = useRef(true);
-    useEffect(() => {
-        const on = (e: Event) => { const d = (e as CustomEvent).detail; if (d.toggle) setTheme((t) => (t === 'dark' ? 'light' : 'dark')); };
-        addEventListener('bos-appearance', on); return () => removeEventListener('bos-appearance', on);
-    }, []);
-    useEffect(() => { const r = document.documentElement; const animate = !first.current; first.current = false; if (animate) r.classList.add('theming'); const t = setTimeout(() => r.classList.remove('theming'), 360); r.dataset.theme = theme; localStorage.setItem('bos-theme', theme); return () => clearTimeout(t); }, [theme]);
+    const pref = usePref();
+    const icon = pref === 'light' ? 'sun' : pref === 'dark' ? 'moon' : 'monitor';
+    const label = pref === 'system' ? 'Device' : pref === 'light' ? 'Light' : 'Dark';
     return (
         <div className="picker" role="group" aria-label="Appearance">
-            <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Theme"><Icon name="sun" /></button>
+            <button className="icon-btn" onClick={() => setPref(nextPref(pref))} aria-label={`Theme: ${label}. Switch theme`} title={`Theme: ${label}`}><Icon name={icon} /></button>
         </div>
     );
 }
