@@ -164,7 +164,7 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 /** Destructive action behind a themed confirmation dialog (no native confirm box). Errors from onConfirm show inside the dialog. */
-export function ConfirmButton({ label, title, body, confirmLabel = 'Delete', onConfirm }: { label: string; title: string; body: string; confirmLabel?: string; onConfirm: () => Promise<void> }) {
+export function ConfirmButton({ label, title, body, confirmLabel = 'Delete', done, onConfirm }: { label: string; title: string; body: string; confirmLabel?: string; done?: string; onConfirm: () => Promise<void> }) {
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
@@ -180,10 +180,36 @@ export function ConfirmButton({ label, title, body, confirmLabel = 'Delete', onC
                     <div className="dlg-actions">
                         <Alert.Cancel asChild><button className="btn" type="button">Cancel</button></Alert.Cancel>
                         <button className="btn primary danger-solid" type="button" disabled={busy}
-                            onClick={async () => { setBusy(true); setErr(''); try { await onConfirm(); setOpen(false); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } }}>{busy ? 'Deleting' : confirmLabel}</button>
+                            onClick={async () => { setBusy(true); setErr(''); try { await onConfirm(); setOpen(false); if (done) toast(done); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } }}>{busy ? 'Deleting' : confirmLabel}</button>
                     </div>
                 </Alert.Content>
             </Alert.Portal>
         </Alert.Root>
+    );
+}
+
+/** Small confirmation or error message that fades out by itself. Call toast() from anywhere. */
+export const toast = (message: string, kind: 'ok' | 'error' = 'ok') => dispatchEvent(new CustomEvent('bos-toast', { detail: { message, kind } }));
+
+export function Toasts() {
+    const [items, setItems] = useState<{ id: number; message: string; kind: string }[]>([]);
+    useEffect(() => {
+        let n = 0;
+        const on = (e: Event) => {
+            const { message, kind } = (e as CustomEvent).detail; const id = ++n;
+            setItems((l) => [...l.slice(-3), { id, message, kind }]);
+            setTimeout(() => setItems((l) => l.filter((t) => t.id !== id)), kind === 'error' ? 6000 : 3600);
+        };
+        addEventListener('bos-toast', on); return () => removeEventListener('bos-toast', on);
+    }, []);
+    return (
+        <div className="toasts" role="status" aria-live="polite">
+            {items.map((t) => (
+                <div key={t.id} className={`toast ${t.kind}`}>
+                    <span>{t.message}</span>
+                    <button type="button" aria-label="Dismiss" onClick={() => setItems((l) => l.filter((x) => x.id !== t.id))}><Icon name="close" /></button>
+                </div>
+            ))}
+        </div>
     );
 }

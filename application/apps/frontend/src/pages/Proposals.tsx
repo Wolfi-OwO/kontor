@@ -55,7 +55,7 @@ export function ProposalDetail() {
             <div className="top"><div><h1>{p.title}</h1><p className="sub">{p.company_name} · <span className={`tag ${tone(p.status)}`}>{p.status}</span> · written by {p.body.provider} · <Link to="/proposals">All proposals</Link></p></div>
                 <div className="actions">
                     <a className="btn" href={`/api/proposals/${id}/pdf`} target="_blank" rel="noreferrer">Open PDF</a>
-                    <ConfirmButton label="Delete" title="Delete this proposal?" body="It is removed for good. Accepted proposals, and ones an invoice refers to, are kept." onConfirm={async () => { await api(`/proposals/${id}`, { method: 'DELETE' }); nav('/proposals'); }} />
+                    <ConfirmButton label="Delete" done="Proposal deleted" title="Delete this proposal?" body="It is removed for good. Accepted proposals, and ones an invoice refers to, are kept." onConfirm={async () => { await api(`/proposals/${id}`, { method: 'DELETE' }); nav('/proposals'); }} />
                     {draft && <button className="btn" onClick={save}>Save</button>}
                     {draft && <button className="btn primary" onClick={() => run(async () => { await save(); await api(`/proposals/${id}/approve`, { method: 'POST' }); }, 'Approved. It is now frozen.')}>Approve</button>}
                     {(p.status === 'approved' || p.status === 'sent') && <>
