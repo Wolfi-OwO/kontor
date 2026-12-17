@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { api, setCsrf } from './api.ts';
 import { Icon, Mark, Palette, ProviderIcon, Skeleton, Toasts, type Command } from './ui.tsx';
 import { useLocation } from 'react-router-dom';
@@ -65,8 +65,10 @@ export function App() {
     const [open, setOpen] = useState(false);
     const loc = useLocation();
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
-    if (loc.pathname === '/impressum') return <Suspense fallback={null}><Impressum /></Suspense>;
-    if (loc.pathname === '/privacy') return <Suspense fallback={null}><Privacy /></Suspense>;
+    // The same appearance control as inside the app, so the scheme can be changed (and is visibly shared) on every page.
+    if (loc.pathname === '/impressum') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Impressum /></Suspense></>;
+    if (loc.pathname === '/privacy') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Privacy /></Suspense></>;
+    if (loc.pathname === '/demo' && user !== undefined) return <DemoEntry onDone={(u) => setUser(u)} signedIn={Boolean(user)} />;
     if (user === undefined) return null;
     if (!user) return <Login onDone={(u) => setUser(u)} />;
     return (
@@ -141,6 +143,7 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
     useEffect(() => { if (params.get('login_error')) setErr('That account is not allowed to sign in here.'); }, []);
     return (
         <div className="login">
+            <div className="corner-picker"><Picker /></div>
             <main className="login-split">
                 <aside className="login-pitch" aria-hidden="false">
                     <div className="brand"><Mark />Kontor</div>
@@ -205,3 +208,22 @@ function Picker() {
 }
 
 export const Redirect = Navigate;
+
+/** /demo: on a demo instance it opens the demo workspace straight away; on the real instance it forwards to the demo address, or says there is none yet. */
+function DemoEntry({ onDone, signedIn }: { onDone: (u: { email: string; role?: string }) => void; signedIn: boolean }) {
+    const [msg, setMsg] = useState('');
+    const go = useNavigate();
+    useEffect(() => {
+        if (signedIn) { go('/', { replace: true }); return; }
+        api('/auth/providers').then(async (r) => {
+            if (r.demo) { const u = await api('/auth/demo', { method: 'POST' }); setCsrf(u.csrf); onDone(u); go('/', { replace: true }); }
+            else if (r.demoUrl) location.replace(`${r.demoUrl}/demo`);
+            else setMsg('The public demo is not available on this address yet.');
+        }).catch(() => setMsg('The demo could not be reached. Try again in a moment.'));
+    }, []);
+    return (
+        <div className="login"><div className="corner-picker"><Picker /></div>
+            <main className="login-split"><div className="login-card" role="status"><h1>Demo</h1><p className="sub">{msg || 'Opening the demo workspace…'}</p>
+                {msg && <a className="btn primary big" href="/">{signedIn ? 'Back to the app' : 'Go to sign in'}</a>}</div></main></div>
+    );
+}
