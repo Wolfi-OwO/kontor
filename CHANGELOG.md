@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.21.1 - 2026-12-17
+- The frontend has component tests (Empty, Skeleton, Steps, Chips, the delete confirmation dialog and the tooltip) that run in CI with the rest.
+
 ## 0.21.0 - 2026-12-17
 - The footer is one bar across the full width, fixed to the bottom of the window on desktop; the sidebar ends above it.
 - Assistant page redesigned: a centred conversation with four coloured question cards, message bubbles with an avatar and a docked pill-shaped composer.
