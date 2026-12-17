@@ -628,3 +628,48 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
 .chat .starter .chips button { color: var(--text); border-color: var(--line-2); background: var(--surface-2); }
 .chat .starter .chips button:nth-child(4n+1):hover { border-color: var(--c-overview); } .chat .starter .chips button:nth-child(4n+2):hover { border-color: var(--c-finance); }
 .chat .starter .chips button:nth-child(4n+3):hover { border-color: var(--c-sales); } .chat .starter .chips button:nth-child(4n):hover { border-color: var(--c-projects); }
+
+/* Pipeline rail: the stage dot sits at the start of the vertical text with a real gap, and every stage has a hue. */
+.col.rail > .h > span:first-child::before { margin-right: 0; margin-inline-end: 8px; }
+[data-stage='negotiation'] { --st0: #e58fd0; }
+
+/* Discover: trade tiles fill the page before the first search. */
+.pick-h { font-size: 16px; margin: 0 0 var(--s3); }
+.trades { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s3); margin-bottom: var(--s6); }
+.trade { --tc: var(--c-overview); display: grid; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); cursor: pointer; transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.trade:hover:not(:disabled) { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 8%, var(--surface)); transform: translateY(-1px); }
+.trade:disabled { opacity: .5; cursor: not-allowed; }
+.trade-ico { grid-row: 1 / span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--tc) 18%, transparent); color: var(--tc); font: 600 16px var(--font); }
+.trade b { font-weight: 600; font-size: 14px; } .trade small { color: var(--muted); font-size: 12px; }
+.trade.h0 { --tc: var(--c-overview); } .trade.h1 { --tc: var(--c-sales); } .trade.h2 { --tc: var(--c-projects); } .trade.h3 { --tc: var(--c-finance); } .trade.h4 { --tc: var(--c-communication); } .trade.h5 { --tc: var(--c-system); }
+
+/* Assistant: a centred conversation with a docked composer instead of a boxed log. */
+.assist { display: grid; grid-template-rows: minmax(0, 1fr) auto; max-width: 860px; margin-inline: auto; min-height: 58vh; gap: var(--s4); }
+.assist-hero { display: grid; justify-items: center; text-align: center; align-content: center; gap: 10px; padding: var(--s6) 0 var(--s4); }
+.assist-mark, .ask-ico { display: grid; place-items: center; flex: none; border-radius: 12px; }
+.assist-mark { width: 52px; height: 52px; background: color-mix(in srgb, var(--warm) 18%, transparent); color: var(--warm); }
+.assist-mark .ico { width: 24px; height: 24px; }
+.assist-hero h2 { font-size: 24px; letter-spacing: -.02em; } .assist-hero p { color: var(--muted); max-width: 52ch; }
+.asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); width: 100%; margin-top: var(--s4); }
+.ask { --tc: var(--c-overview); display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; row-gap: 2px; align-items: center; text-align: left; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); cursor: pointer; transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.ask:hover { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 8%, var(--surface)); transform: translateY(-1px); }
+.ask .ask-ico { grid-row: 1 / span 2; width: 40px; height: 40px; background: color-mix(in srgb, var(--tc) 18%, transparent); color: var(--tc); }
+.ask b { font-weight: 600; font-size: 15px; } .ask small { color: var(--muted); font-size: 13px; }
+.t-communication { --tc: var(--c-communication); } .t-finance { --tc: var(--c-finance); } .t-sales { --tc: var(--c-sales); } .t-overview { --tc: var(--c-overview); }
+.assist .log { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s2) 0; overflow: visible; }
+.assist .bubble { display: flex; gap: 12px; max-width: 86%; align-items: flex-start; }
+.assist .bubble.me { align-self: flex-end; flex-direction: row-reverse; background: var(--accent); color: var(--on-accent); padding: 10px 16px; border-radius: 16px 16px 4px 16px; }
+.assist .bubble.ai { align-self: flex-start; padding: 12px 16px 12px 12px; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; background: var(--surface); }
+.assist .bubble .ask-ico { width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--tc, var(--warm)) 18%, transparent); color: var(--tc, var(--warm)); }
+.composer { position: sticky; bottom: 56px; display: flex; gap: var(--s2); padding: 8px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
+.composer input { flex: 1; border: 0; background: none; padding: 0 16px; min-height: 40px; font-size: 15px; } .composer input:focus { outline: none; }
+.composer:focus-within { border-color: var(--warm); }
+.composer .send { border-radius: 999px; padding-inline: 22px; height: 40px; }
+@media (max-width: 700px) { .asks { grid-template-columns: 1fr; } }
+
+/* Footer: one bar across the full width, fixed to the bottom on desktop; the sidebar stops above it. */
+@media (min-width: 1024px) {
+  .shell > .app-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; grid-column: auto; }
+  .shell > .side { height: calc(100vh / var(--z, 1) - 40px); }
+  .main { padding-bottom: 72px; }
+}
