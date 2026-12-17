@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 - 2026-12-17
+- Sign-in: removed a duplicate divider above the provider buttons.
+- Demo seed has 12 fictional leads across every stage.
+
 ## 0.7.1 - 2026-12-17
 - Fixed: on phones (up to 900 px) the footer covered the whole page, so every screen showed only the footer. Present since 0.5.0.
 - The Feedback entry is hidden from the read-only demo viewer, and the audit log no longer logs a React key warning.

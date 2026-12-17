@@ -17,13 +17,19 @@
 ![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933?logo=node.js&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1?logo=postgresql&logoColor=white)
 
-![Dashboard with revenue, money, sales and delivery figures](docs/screenshots/dashboard.png)
+![Walkthrough of the demo: dashboard, pipeline, proposals, invoices, projects and the colour schemes](docs/demo.gif)
+
+[Watch as MP4](docs/demo.mp4)
 
 </div>
 
 Kontor was called Woofi Business OS until v0.4. It is built for a single owner, so there are no teams, roles or public registration. Nothing leaves the system (e-mail, proposal, invoice) without the owner approving it. Screenshots below show the fictional demo data, not real customers.
 
 ## Features
+
+### Dashboard
+![Dashboard with revenue, money, sales and delivery figures](docs/screenshots/dashboard.png)
+- Every figure is computed from the records; nothing is typed in by hand.
 
 ### Pipeline
 ![Kanban pipeline with leads in stages from discovered to contacted](docs/screenshots/pipeline.png)
