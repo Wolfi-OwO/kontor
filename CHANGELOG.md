@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.3 - 2026-12-17
+- Discover leads explains itself before the first search with three short steps, and its form controls share one height and baseline.
+- Automation switches are visible when off and green when on. Assistant starter chips are readable. Projects in progress get a coloured tag.
+
 ## 0.20.2 - 2026-12-17
 - Colour on the silver and black: the logo and favicon are amber, every navigation group has its own icon colour, and the dashboard groups carry matching markers. Focus rings use the amber too. Navigation icons sit in tinted chips, each pipeline stage has its own hue on the board and the dashboard funnel, and the revenue bars are green.
 
