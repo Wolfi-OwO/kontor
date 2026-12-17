@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { api, setCsrf } from './api.ts';
-import { Icon, Mark, Palette, ProviderIcon, type Command } from './ui.tsx';
+import { Icon, Mark, Palette, ProviderIcon, Toasts, type Command } from './ui.tsx';
 import { useLocation } from 'react-router-dom';
 import { Footer } from './Footer.tsx';
 import { FeedbackPage } from './pages/Feedback.tsx';
@@ -109,6 +109,7 @@ export function App() {
             </main>
             <Footer />
             <Palette commands={COMMANDS} />
+            <Toasts />
         </div>
     );
 }
