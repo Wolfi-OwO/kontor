@@ -41,8 +41,6 @@ kbd { font: 400 12px var(--mono); border: 1px solid var(--line); border-radius: 
 .nav a.active { background: var(--surface-2); color: var(--text); font-weight: 600; } .nav a.active .ico { color: var(--accent); }
 .nav .soon { font-size: 12px; color: var(--muted); font-family: var(--mono); opacity: .8; }
 .ico { flex: none; }
-.side-foot { border-top: 1px solid var(--line); padding-top: var(--s3); display: grid; gap: var(--s2); }
-.who { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); } .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .picker { display: flex; align-items: center; gap: 8px; } .picker input[type=range] { flex: 1; padding: 0; border: 0; background: none; accent-color: var(--accent); height: 20px; }
 .icon-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; border: 0; background: none; color: var(--muted); border-radius: 6px; cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
 .icon-btn:hover { background: var(--surface-2); color: var(--text); }
@@ -690,3 +688,42 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
     .select-trigger.mover { display: inline-flex; min-height: 0; max-height: 0; margin-top: 0; padding-block: 0; border-width: 0; opacity: 0; overflow: hidden; transition: max-height var(--dur) ease, opacity var(--dur) ease, margin var(--dur) ease; }
     .card:hover .select-trigger.mover, .card:focus-within .select-trigger.mover, .select-trigger.mover[data-state='open'] { min-height: 28px; max-height: 36px; margin-top: 6px; padding-block: 4px; border-width: 1px; opacity: 1; }
 }
+
+/* Audit 2026-12-17: with one month of revenue the solid on-accent bar read as a hole in the hero. Rounded tops and a softer fill make it a bar again. */
+.hero .spark .b i { border-radius: 8px 8px 3px 3px; }
+.hero .spark .b.now i { background: color-mix(in srgb, var(--on-accent) 86%, var(--accent)); }
+
+/* Audit 2026-12-17: values took the text colour everywhere; each group card now carries its own hue (same hue as its heading dot and sidebar group). */
+.groups > div:nth-child(1) .ledger li > span:last-child { color: var(--c-finance); }
+.groups > div:nth-child(2) .ledger li > span:last-child { color: var(--c-sales); }
+.groups > div:nth-child(3) .ledger li > span:last-child { color: var(--c-projects); }
+.groups > div .ledger li.warn > span:last-child { color: var(--bad); }
+/* Pipeline cards read their stage at a glance; the column already sets --st0. */
+.col .card { box-shadow: inset 3px 0 0 var(--st0, transparent), var(--shadow); }
+
+/* Account menu (2026-12-17): the e-mail and the theme button no longer sit at the bottom of the sidebar. A floating pill top right opens identity, theme (light, dark, device) and sign out. */
+.account { position: fixed; top: 12px; right: 20px; z-index: 22; }
+.account-pill { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px 0 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: 500 13px var(--sans, inherit); cursor: pointer; box-shadow: var(--shadow); transition: border-color 160ms var(--ease), background 160ms var(--ease); }
+.account-pill:hover, .account-pill[data-state='open'] { border-color: color-mix(in srgb, var(--text) 30%, var(--line)); background: var(--surface-2); }
+.account-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.account-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-chev { color: var(--muted); transition: transform 160ms var(--ease); } .account-pill[data-state='open'] .account-chev { transform: rotate(180deg); }
+.avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; flex: none; font: 600 11px var(--mono); letter-spacing: .02em; color: var(--hue); background: color-mix(in srgb, var(--hue) 20%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue) 38%, transparent); }
+.avatar.big { width: 40px; height: 40px; font-size: 13px; }
+.account-menu { z-index: 40; width: 280px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 18px 50px rgb(0 0 0 / .32); transform-origin: top right; animation: account-in 140ms var(--ease) both; }
+@keyframes account-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.account-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 10px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.account-id { min-width: 0; display: grid; gap: 3px; } .account-who { display: flex; align-items: center; gap: 8px; } .account-who b { font-size: 14px; }
+.account-mail { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-menu:focus { outline: none; }
+.account-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.seg button { display: grid; place-items: center; width: 34px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; transition: background 140ms var(--ease), color 140ms var(--ease); }
+.seg button:hover { color: var(--text); } .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / .25), inset 0 0 0 1px var(--line); }
+.seg button:focus-visible, .account-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.account-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 9px; background: none; color: var(--text); font: 500 13px var(--sans, inherit); text-decoration: none; cursor: pointer; text-align: left; transition: background 140ms var(--ease); }
+.account-item:hover { background: var(--surface-2); }
+.account-item.danger { color: var(--bad); } .account-item.danger:hover { background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.main { padding-top: 64px; }
+@media (max-width: 900px) { .account { top: 7px; right: 52px; } .account-pill { height: 38px; padding: 0 4px; gap: 0; } .account-name, .account-chev { display: none; } .main { padding-top: var(--s5); } }
+@media (prefers-reduced-motion: reduce) { .account-menu { animation: none; } .account-pill, .account-chev, .seg button, .account-item { transition: none; } }
