@@ -97,3 +97,16 @@ export async function oauthCallback(req: Request, res: Response) {
     await audit(pool, userId, decision.bind ? 'oauth_bound' : 'login', 'user', userId, { provider: id });
     res.redirect('/');
 }
+
+/** Owner only: the demo viewer is one shared account, so listing or ending its sessions would affect other visitors. */
+export async function sessions(req: Request, res: Response) {
+    if (req.user!.role !== 'owner') throw new ApiError(403, 'Owner only');
+    res.json(await repo.listSessions(req.user!.id, req.cookies[COOKIE]));
+}
+
+export async function revokeOthers(req: Request, res: Response) {
+    if (req.user!.role !== 'owner') throw new ApiError(403, 'Owner only');
+    const ended = await repo.deleteOtherSessions(req.user!.id, req.cookies[COOKIE]);
+    await audit(pool, req.user!.id, 'sessions_revoked', 'user', req.user!.id, { ended });
+    res.json({ ended });
+}
