@@ -11,7 +11,7 @@ const SECTIONS: { title: string; note: string; fields: Field[] }[] = [
 ];
 const FIELDS: [string, string][] = SECTIONS.flatMap((x) => x.fields.map(([k, l]) => [k, l] as [string, string]));
 
-export function SettingsPage() {
+export function SettingsPage({ readOnly = false }: { readOnly?: boolean }) {
     const [s, setS] = useState<any>(null);
     const [err, setErr] = useState(''); const [saved, setSaved] = useState(false);
     useEffect(() => { api('/settings').then(setS); }, []);
@@ -43,6 +43,18 @@ export function SettingsPage() {
                 </fieldset>
                 <div className="savebar"><button className="btn primary">Save settings</button>{err && <p className="err" role="alert">{err}</p>}{saved && <p className="ok" role="status">Saved.</p>}</div>
             </form>
+            <fieldset className="fieldset">
+                <legend><div className="cap"><h2>Document numbers</h2><p>Numbers run without gaps and restart every year. The prefixes are fixed so every number stays unique and legal.</p></div></legend>
+                <div className="fields">
+                    <ul className="sess">
+                        {(s.numbering ?? []).map((n: any) => <li key={n.kind}><span>{({ invoice: 'Invoices', credit_note: 'Credit notes', receipt: 'Receipts' } as Record<string, string>)[n.kind]}</span><small>{n.last ? `last ${n.last}, next ${n.next}` : `none yet in ${n.year}, first will be ${n.next}`}</small></li>)}
+                    </ul>
+                </div>
+            </fieldset>
+            <fieldset className="fieldset">
+                <legend><div className="cap"><h2>Your data</h2><p>One JSON file with leads, projects, invoices and settings. Sign-in data and keys are left out.</p></div></legend>
+                <div className="fields">{readOnly ? <p className="muted">The demo holds fictional data only, so there is nothing to download.</p> : <a className="btn export-btn" href="/api/export.json" download>Download all data</a>}</div>
+            </fieldset>
             <SessionsCard />
         </>
     );

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0 - 2026-12-17
+- Settings shows the document numbers: last issued and next number for invoices, credit notes and receipts. Prefixes stay fixed because Austrian numbers must be gapless.
+- New "Download all data" in Settings: one JSON file with leads, projects, invoices, payments and company settings, without sign-in data or keys. Owner only; the demo explains why it has nothing to download.
+
 ## 0.18.0 - 2026-12-17
 - New /demo address: on a demo instance it opens the demo workspace directly; on the real instance it forwards to DEMO_URL when one is configured and otherwise says the demo is not available yet.
 - The colour scheme and light/dark control now also appears on the sign-in page, the legal pages and the demo entry, so one choice applies across the whole application.
