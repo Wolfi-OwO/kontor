@@ -111,14 +111,36 @@ export function LeadDetail() {
                     <h2 style={{ marginTop: 28 }}>Record</h2>
                     <dl className="kv">
                         <dt>Website</dt><dd>{l.company.website ? <a href={l.company.website} target="_blank" rel="noreferrer noopener">{l.company.website}</a> : '–'}</dd>
+                        <dt>Address</dt><dd>{l.company.street ? `${l.company.street}, ${l.company.postal_code ?? ''} ${l.company.city ?? ''}` : '–'}</dd>
                         <dt>Email</dt><dd>{l.company.email ?? '–'}</dd><dt>Phone</dt><dd>{l.company.phone ?? '–'}</dd>
                         <dt>Source</dt><dd className="mono small">{l.source} {l.source_ref ?? ''}<br />retrieved {dateAT(l.retrieved_at)}</dd>
                         <dt>Outreach basis</dt><dd>{l.lawful_basis}</dd>
                     </dl>
+                    <AddressForm company={l.company} onSaved={load} />
                     <h2 style={{ marginTop: 28 }}>Tasks</h2>
                     {l.tasks.length === 0 ? <p className="muted small">None.</p> : <table><tbody>{l.tasks.map((t: any) => <tr key={t.id}><td>{t.title}</td><td className="num">{dateAT(t.due_at)}</td></tr>)}</tbody></table>}
                 </div>
             </div>
         </>
+    );
+}
+
+/** Postal address of the business, needed before a letter can be written. */
+function AddressForm({ company, onSaved }: { company: any; onSaved: () => void }) {
+    const [open, setOpen] = useState(false);
+    const [err, setErr] = useState('');
+    if (!open) return <button className="btn small" style={{ marginTop: 8 }} onClick={() => setOpen(true)}>{company.street ? 'Edit address' : 'Add address'}</button>;
+    return (
+        <form className="fields" style={{ marginTop: 12 }} onSubmit={async (e) => {
+            e.preventDefault(); setErr('');
+            const f = new FormData(e.currentTarget); const v = (k: string) => String(f.get(k) ?? '').trim() || null;
+            try { await api(`/companies/${company.id}`, { method: 'PATCH', body: { street: v('street'), postal_code: v('postal_code'), city: v('city') } }); setOpen(false); toast('Address saved'); onSaved(); }
+            catch (x) { setErr((x as Error).message); }
+        }}>
+            <label className="f wide"><span>Street and number</span><input name="street" defaultValue={company.street ?? ''} autoComplete="off" /></label>
+            <label className="f"><span>Postcode</span><input name="postal_code" defaultValue={company.postal_code ?? ''} autoComplete="off" /></label>
+            <label className="f"><span>City</span><input name="city" defaultValue={company.city ?? ''} autoComplete="off" /></label>
+            <div className="savebar"><button className="btn primary">Save address</button><button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>{err && <p className="err" role="alert">{err}</p>}</div>
+        </form>
     );
 }
