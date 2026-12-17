@@ -1,3 +1,4 @@
+import * as feedback from '../handlers/feedback.handlers.ts';
 import { config } from '../config/index.ts';
 import { Router } from 'express';
 import { requireAuth } from '../middlewares/auth.ts';
@@ -8,6 +9,8 @@ export const router = Router();
 router.post('/auth/login', auth.signIn);
 router.post('/auth/logout', auth.signOut);
 router.post('/auth/demo', auth.demoStart);
+router.post('/feedback', feedback.submit);
+router.get('/feedback', requireAuth, feedback.list);
 router.get('/auth/providers', auth.providers);
 router.get('/auth/oauth/:provider', auth.oauthStart);
 router.get('/auth/oauth/:provider/callback', auth.oauthCallback);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 - 2026-12-17
+- Anonymous feedback: a Feedback link in every footer asks yes or no plus why. Stores no e-mail, IP or user id; 8 answers per hour per sender. The owner reads them under System, Feedback.
+- Privacy page describes it. The demo seed can now be run repeatedly without doubling rows.
+
 ## 0.6.0 - 2026-12-16
 - New sign-in page: pitch panel beside the form, provider buttons with their marks.
 - Demo mode (`DEMO_MODE=1`, own database): one-click read-only sign-in as a fictional viewer, password and provider sign-in off, a note on every page. Off by default.
