@@ -5,6 +5,8 @@ import * as repo from '../repository/crm.repository.ts';
 import { audit } from '../repository/audit.repository.ts';
 import { pool } from '../database/connection.ts';
 import { ApiError } from '../lib/types.ts';
+import { renderLetter } from '../pdf/letter-pdf.ts';
+import { getCompany } from '../repository/settings.repository.ts';
 
 const id = (req: Request) => z.uuid().parse(req.params.id);
 
@@ -65,4 +67,24 @@ export const deleteLead = async (req: Request, res: Response) => {
         if (e.code === '23503') throw new ApiError(409, 'This lead has invoices or projects, which must be kept for your books. Mark it Lost instead.');
         throw e;
     } finally { client.release(); }
+};
+
+/** The first-touch letter as PDF. Needs the recipient's postal address; leads found without one cannot be written to yet. */
+export const letterPdf = async (req: Request, res: Response) => {
+    const lead = await svc.getLead(id(req));
+    const c = lead.company;
+    if (!c.street || !c.postal_code || !c.city) throw new ApiError(422, 'Add street, postcode and city to this lead before writing to it');
+    const seller = await getCompany();
+    const buf = await renderLetter({ seller, recipient: { name: c.name, street: c.street, postal_code: c.postal_code, city: c.city }, industry: c.industry, date: new Date().toISOString() });
+    res.type('application/pdf').set('Content-Disposition', 'inline; filename="brief.pdf"').send(buf);
+};
+
+/** Records that the letter went out: moves the lead to Contacted and plans the follow-up two weeks later. */
+export const letterPosted = async (req: Request, res: Response) => {
+    const lead = await svc.getLead(id(req));
+    await svc.moveLead(lead.id, { stage: 'contacted', position: 0 }, req.user!.id);
+    const due = new Date(Date.now() + 14 * 86400000).toISOString();
+    await repo.createTask({ title: `Follow up on the letter to ${lead.company.name}`, leadId: lead.id, dueAt: due, priority: 'normal' });
+    await audit(pool, req.user!.id, 'letter_posted', 'lead', lead.id, {});
+    res.status(204).end();
 };
