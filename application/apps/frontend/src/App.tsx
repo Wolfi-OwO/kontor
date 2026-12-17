@@ -74,7 +74,7 @@ export function App() {
                 <button className="searchbtn" onClick={() => dispatchEvent(new Event('open-palette'))}><Icon name="search" /><span>Search</span><kbd>Ctrl K</kbd></button>
                 <nav className="nav" aria-label="Main" onClick={() => setOpen(false)}>
                     {NAV.map((g) => (
-                        <div className="nav-group" key={g.group}>
+                        <div className={`nav-group g-${g.group.toLowerCase()}`} key={g.group}>
                             <div className="small">{g.group}</div>
                             {g.items.filter(([to]) => to !== '/feedback' || user.role !== 'viewer').map(([to, label, icon, soon]) => (
                                 <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} /><span>{label}</span>{soon && <span className="soon" title="Planned, see documentation/roadmap.md">{soon}</span>}</NavLink>
