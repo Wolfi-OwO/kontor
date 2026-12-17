@@ -74,7 +74,7 @@ export function Dashboard() {
                     {stages.length === 0 ? <Empty>No leads yet. <Link to="/discover">Search for some.</Link></Empty> : (
                         <div className="funnel">{stages.map(([key, label]) => {
                             const n = d.pipeline.find((p: any) => p.stage === key).count;
-                            return <div className="stage-row" key={key}><span>{label}</span><i style={{ width: `${(n / widest) * 100}%` }} /><span className="mono">{n}</span></div>;
+                            return <div className="stage-row" data-stage={key} key={key}><span>{label}</span><i style={{ width: `${(n / widest) * 100}%` }} /><span className="mono">{n}</span></div>;
                         })}</div>)}
                     <h2 style={{ margin: '32px 0 8px' }}>Lead sources</h2>
                     {d.sources.length === 0 ? <Empty>No leads yet.</Empty> : <ul className="ledger">{d.sources.map((s: any) => <li key={s.source}><span>{s.source}</span><span>{s.count}</span></li>)}</ul>}

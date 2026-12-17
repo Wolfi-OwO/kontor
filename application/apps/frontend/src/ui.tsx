@@ -35,7 +35,7 @@ export function Icon({ name }: { name: string }) {
 
 /** A K cut from one stem and one folded stroke, like a ledger tab: the arm turns back on itself instead of branching. */
 export function Mark() {
-    return <svg className="logo-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect className="logo-bg" width="24" height="24" rx="7" fill="var(--accent)" /><path d="M8.5 6v12" stroke="var(--on-accent)" strokeWidth="2.2" strokeLinecap="round" /><path d="M16.5 6.5 11 12l5.5 5.5" stroke="var(--on-accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+    return <svg className="logo-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect className="logo-bg" width="24" height="24" rx="7" fill="var(--warm)" /><path d="M8.5 6v12" stroke="var(--on-warm)" strokeWidth="2.2" strokeLinecap="round" /><path d="M16.5 6.5 11 12l5.5 5.5" stroke="var(--on-warm)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
 /** Placeholder with the shape of the content, shown instead of a blank page while data loads. */
