@@ -105,3 +105,9 @@ export const exportLeads = async (_req: Request, res: Response) => {
     res.type('text/csv; charset=utf-8').set('Content-Disposition', 'attachment; filename="leads.csv"').send('\uFEFF' + await csv.exportCsv());
 };
 export const importCsvLeads = async (req: Request, res: Response) => void res.json(await csv.importCsv(req.body, req.user!.id));
+
+export const deleteTask = async (req: Request, res: Response) => {
+    if (!await repo.deleteTask(id(req))) throw new ApiError(404, 'Task not found');
+    await audit(pool, req.user!.id, 'delete', 'task', id(req), {});
+    res.status(204).end();
+};

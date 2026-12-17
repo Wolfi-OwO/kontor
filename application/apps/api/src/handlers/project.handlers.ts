@@ -9,3 +9,5 @@ export const patch = async (req: Request, res: Response) => void res.json(await 
 export const addTime = async (req: Request, res: Response) => void res.status(201).json(await svc.addTime(id(req), req.body, req.user!.id));
 export const invoice = async (req: Request, res: Response) =>
     void res.status(201).json({ id: await svc.invoiceFromHours(id(req), z.object({ rateCents: z.number().int().positive() }).parse(req.body).rateCents, req.user!.id) });
+
+export const removeTime = async (req: Request, res: Response) => { await svc.removeTime(z.uuid().parse(req.params.id), req.user!.id); res.status(204).end(); };
