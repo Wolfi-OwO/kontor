@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.0 - 2026-12-17
+- Pipeline: Export CSV and Import CSV. Import accepts comma or semicolon files (Excel in Austria), skips leads whose name and city already exist instead of overwriting them, reports invalid rows, and takes at most 500 per file. Export prefixes cells that start with = + - or @ so a spreadsheet cannot run them as formulas.
+
 ## 0.14.0 - 2026-12-17
 - Follow-ups: task reminders have Done and Snooze 1 week buttons. Snoozing moves the due date a week ahead and the reminder returns then.
 

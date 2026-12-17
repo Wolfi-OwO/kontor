@@ -25,7 +25,16 @@ export function Pipeline() {
     return (
         <>
             <div className="top"><div><h1>Pipeline</h1><p className="sub">Drag a lead to another stage. Every move is written to the audit log.</p></div>
-                <div className="actions"><button className="btn primary" onClick={() => setAdding(!adding)}>Add lead</button></div></div>
+                <div className="actions">
+                    <a className="btn" href="/api/leads/export.csv" download>Export CSV</a>
+                    <label className="btn">Import CSV<input type="file" accept=".csv,text/csv" hidden onChange={async (e) => {
+                        const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+                        try {
+                            const r = await api<{ added: number; duplicates: number; invalid: { row: number; problem: string }[] }>('/leads/import', { method: 'POST', body: { csv: await f.text() } });
+                            toast(`${r.added} added, ${r.duplicates} already there${r.invalid.length ? `, ${r.invalid.length} skipped (row ${r.invalid[0]!.row}: ${r.invalid[0]!.problem})` : ''}`, r.invalid.length ? 'error' : 'ok'); load();
+                        } catch (x) { toast((x as Error).message, 'error'); }
+                    }} /></label>
+                    <button className="btn primary" onClick={() => setAdding(!adding)}>Add lead</button></div></div>
             {adding && <AddLead onDone={() => { setAdding(false); load(); }} />}
             {!leads ? <Skeleton rows={5} /> : leads.length === 0 && !adding ? <Empty>No leads yet. Use <Link to="/discover">Discover leads</Link> or add one by hand.</Empty> : (
                 <div className={`board${dragging ? ' dragging' : ''}`}>
