@@ -1,0 +1,26 @@
+# Lives at /opt/kontor-demo/docker-compose.yml. A second, fully separate Kontor: own container, own Postgres, fictional data only.
+# It never shares a database, volume or secret with the real instance. Every start migrates and then re-seeds, so a restart is the reset.
+# DEMO_MODE=1 turns sign-in into one click as a read-only viewer; seed-demo refuses to run unless the database name contains "demo".
+services:
+  app:
+    image: ghcr.io/wolfi-owo/kontor:${DEMO_TAG:?set DEMO_TAG}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DEMO_MODE: "1"
+      PUBLIC_URL: https://demo.kontor.woofi-developments.at
+      DATABASE_URL: postgres://demo:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/kontor_demo
+    command: ["sh", "-c", "npm run migrate -w @kontor/api && npm run seed-demo -w @kontor/api && npm run start -w @kontor/api"]
+    depends_on: { postgres: { condition: service_healthy } }
+    networks:
+      default: {}
+      edge-net: { aliases: [kontor-demo] }
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: demo, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: kontor_demo }
+    volumes: ["demo-pg:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U demo -d kontor_demo"], interval: 5s, retries: 10 }
+volumes: { demo-pg: {} }
+networks:
+  edge-net: { external: true }
