@@ -60,6 +60,18 @@ export async function touchOAuth(provider: string, subject: string) {
     await pool.query('UPDATE oauth_identities SET last_login_at = now() WHERE provider = $1 AND subject = $2', [provider, subject]);
 }
 
+/** Replaces the stored picture only when the provider sent one, so a failed download keeps the old picture. */
+export async function saveAvatar(provider: string, subject: string, avatar: { type: string; data: Buffer }) {
+    await pool.query('UPDATE oauth_identities SET avatar = $3, avatar_type = $4, avatar_saved_at = now() WHERE provider = $1 AND subject = $2', [provider, subject, avatar.data, avatar.type]);
+}
+
+/** The picture from the most recent sign-in that has one. */
+export async function latestAvatar(userId: string): Promise<{ type: string; data: Buffer; savedAt: Date; provider: string } | undefined> {
+    const r = await pool.query('SELECT avatar, avatar_type, avatar_saved_at, provider FROM oauth_identities WHERE user_id = $1 AND avatar IS NOT NULL ORDER BY last_login_at DESC NULLS LAST LIMIT 1', [userId]);
+    const row = r.rows[0];
+    return row ? { type: row.avatar_type, data: row.avatar, savedAt: row.avatar_saved_at, provider: row.provider } : undefined;
+}
+
 export async function listSessions(userId: string, currentToken: string) {
     const cur = hash(currentToken);
     const { rows } = await pool.query<{ id: string; created_at: string; expires_at: string }>(
