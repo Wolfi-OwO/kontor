@@ -30,7 +30,7 @@ jobs:
       TEST_DATABASE_URL: postgres://bos:ci_only@localhost:5432/bos_test
     defaults: { run: { working-directory: application } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: "${{ github.event.release.tag_name || inputs.tag }}" }
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: application/package-lock.json }
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions: { contents: read, packages: write }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: "${{ github.event.release.tag_name || inputs.tag }}" }
       # Plain docker commands: setup-buildx pulls moby/buildkit from Docker Hub, whose token endpoint fails for the runners.
       - name: Log in to GHCR and the Azure mirror

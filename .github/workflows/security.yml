@@ -13,7 +13,7 @@ jobs:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # --no-git: the working tree only, never the history (house rule).
       - run: |
           curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz gitleaks
@@ -22,14 +22,14 @@ jobs:
     name: Dependency scan (Trivy filesystem)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aquasecurity/trivy-action@v0.36.0
         with: { scan-type: fs, scan-ref: ., severity: 'CRITICAL,HIGH', ignore-unfixed: true, exit-code: '1', scanners: 'vuln,misconfig' }
   image:
     name: Container scan (Trivy)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build --build-arg NODE_IMAGE=public.ecr.aws/docker/library/node:22-alpine -t kontor:scan .
       - uses: aquasecurity/trivy-action@v0.36.0
         with: { scan-type: image, image-ref: 'kontor:scan', severity: 'CRITICAL,HIGH', ignore-unfixed: true, exit-code: '1' }
