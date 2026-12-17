@@ -42,11 +42,20 @@ check('delete is refused for the viewer (403)', del.status === 403, `status ${de
 const exp = await api('/export.json');
 check('data export is refused for the viewer (403)', exp.status === 403, `status ${exp.status}`);
 
-// 5. Tooltip: one styled element, no native title left behind.
+// 5. Account menu: identity, theme switch and the single styled tooltip. The theme buttons are titled on purpose, so this check can never silently skip.
 await page.goto(`${BASE}/`);
 await page.waitForSelector('.side');
-const titled = page.locator('[title]').first();
-if (await titled.count()) { await titled.hover(); await page.waitForTimeout(700); check('tooltip appears as the single styled element', (await page.locator('.tip.on').count()) === 1); }
+await page.locator('.account-pill').click();
+check('account menu shows the signed-in e-mail and role', (await page.locator('.account-mail').innerText()).includes('@') && (await page.locator('.account-head .tag').innerText()).length > 0);
+await page.getByRole('radio', { name: 'Light' }).click();
+await page.waitForTimeout(300);
+check('Light switches the theme and stores the choice', (await page.evaluate(() => document.documentElement.dataset.theme)) === 'light' && (await page.evaluate(() => localStorage.getItem('bos-theme'))) === 'light');
+await page.getByRole('radio', { name: 'Device' }).click();
+check('Device is stored as the preference', (await page.evaluate(() => localStorage.getItem('bos-theme'))) === 'system');
+await page.getByRole('radio', { name: 'Dark' }).click();
+await page.getByRole('radio', { name: 'Dark' }).hover(); await page.waitForTimeout(700);
+check('tooltip appears as the single styled element', (await page.locator('.tip.on').count()) === 1);
+await page.keyboard.press('Escape');
 
 // 6. Command palette opens with Ctrl+K (after the app has mounted, or the key goes nowhere).
 await page.locator('main, .main').first().click({ position: { x: 5, y: 5 } });
