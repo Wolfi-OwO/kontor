@@ -1,0 +1,26 @@
+# Hourly probe of the live app and the demo. A failed run is the alert: GitHub emails the owner about failed workflows.
+# Hourly, not every few minutes: the repo is private and Actions minutes are limited; a real outage page would need a monitor outside GitHub.
+name: uptime
+on:
+  schedule: [{ cron: '23 * * * *' }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        run: |
+          fail=0
+          for url in https://kontor.woofi-developments.at https://os.woofi-developments.at https://demo.kontor.woofi-developments.at; do
+            ok=0
+            for try in 1 2 3; do
+              code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$url/readyz" || echo 000)
+              if [ "$code" = 200 ]; then ok=1; break; fi
+              sleep 20
+            done
+            echo "$url /readyz -> $code"
+            [ "$ok" = 1 ] || fail=1
+          done
+          exit $fail
