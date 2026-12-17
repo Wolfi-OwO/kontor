@@ -40,3 +40,11 @@ export const receiptPdf = async (req: Request, res: Response) => {
     if (!d) throw new ApiError(404, 'No receipt for this payment yet');
     pdf(res, d.number, await renderReceipt(d));
 };
+
+/** Only drafts: they have no number yet, so no gap appears in the sequence. Issued invoices are cancelled with a credit note instead. */
+export const removeDraft = async (req: Request, res: Response) => {
+    const r = await pool.query("DELETE FROM invoices WHERE id = $1 AND status = 'draft' AND kind = 'invoice' RETURNING id", [id(req)]);
+    if (!r.rowCount) throw new ApiError(409, 'Only a draft invoice can be deleted. Issued invoices are cancelled with a credit note');
+    await audit(pool, req.user!.id, 'delete', 'invoice', id(req), { draft: true });
+    res.status(204).end();
+};
