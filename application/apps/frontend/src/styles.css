@@ -523,3 +523,6 @@ dialog.fb::backdrop { background: color-mix(in srgb, var(--text) 38%, transparen
 
 /* Must come after the base .app-footer rule: on phones there is one column, and the desktop column-2 placement stretched the footer over the whole page. */
 @media (max-width: 900px) { .shell > .app-footer { grid-column: 1; } }
+
+/* Touch target floor on the sign-in form (measured at 38 px before). */
+.login-card input { min-height: 44px; }

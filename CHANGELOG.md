@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3 - 2026-12-17
+- Fixed: the script that applies the saved theme before first paint was inline and blocked by the Content-Security-Policy, so themes flashed the defaults on the live site. It is now a file served from the same origin.
+- Sign-in inputs are 44 px tall for touch.
+
 ## 0.7.2 - 2026-12-17
 - Sign-in: removed a duplicate divider above the provider buttons.
 - Demo seed has 12 fictional leads across every stage.
