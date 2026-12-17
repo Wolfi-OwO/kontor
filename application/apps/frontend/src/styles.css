@@ -549,3 +549,8 @@ dialog.fb::backdrop { background: color-mix(in srgb, var(--text) 38%, transparen
 .col > .h span { color: color-mix(in srgb, var(--text) 72%, var(--muted)); }
 @media (min-width: 900px) { .login-pitch .small, .login-pitch ul { color: color-mix(in srgb, var(--on-accent) 90%, transparent); } }
 .hero .spark .b { color: color-mix(in srgb, var(--on-accent) 90%, transparent); }
+
+.keys dl { margin: 0 0 var(--s4); display: grid; gap: 2px; }
+.keys dl > div { display: flex; justify-content: space-between; gap: var(--s4); padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.keys dt { color: var(--muted); } .keys dd { margin: 0; }
+kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--surface-2); }
