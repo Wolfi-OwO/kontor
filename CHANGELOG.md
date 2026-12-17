@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.1 - 2026-12-17
+- The lead page shows the postal address and has an inline editor for street, postcode and city, so leads found without an address can get a letter.
+
 ## 0.12.0 - 2026-12-17
 - Letter workflow: a lead page can produce a first-touch letter as PDF (sender block, recipient address, data source and objection note) and mark it as posted, which moves the lead to Contacted and plans a follow-up two weeks later. Leads without a postal address are refused with a clear message. The confirm dialog no longer shows neutral actions in red.
 
