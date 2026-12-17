@@ -25,6 +25,8 @@ export const config = {
     ollamaModel: process.env.OLLAMA_MODEL ?? '',
     anthropicKey: process.env.ANTHROPIC_API_KEY ?? '',
     /** Public origin of this app, used to build the OAuth redirect address (no trailing slash). */
+    // Where /demo sends visitors when this instance is the real one. Empty until a demo instance exists.
+    demoUrl: (process.env.DEMO_URL ?? '').replace(/\/$/, ''),
     publicUrl: (process.env.PUBLIC_URL ?? 'http://localhost:5180').replace(/\/$/, ''),
     /** Verified e-mail addresses that may bind a provider account to the owner on first sign-in. */
     oauthAllowedEmails: (process.env.OAUTH_ALLOWED_EMAILS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
