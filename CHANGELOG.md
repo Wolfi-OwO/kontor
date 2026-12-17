@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.0 - 2026-12-17
+- Toasts confirm deletes and stage moves, and show errors. A failed drag in the pipeline used to fail silently.
+
 ## 0.8.0 - 2026-12-17
 - Command palette (Ctrl+K) can now do things, not only go places: switch colour scheme, toggle light or dark, send feedback. Search matches words in any order.
 
