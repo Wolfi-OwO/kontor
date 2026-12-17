@@ -81,3 +81,28 @@ export async function listTasks(open: boolean) {
     return (await pool.query(`SELECT t.*, c.name AS company_name FROM tasks t LEFT JOIN companies c ON c.id = t.company_id
         WHERE ${open ? 't.done_at IS NULL' : 'true'} ORDER BY t.done_at NULLS FIRST, t.due_at NULLS LAST LIMIT 200`)).rows;
 }
+
+export interface TimelineEvent { at: string; kind: string; text: string }
+
+/** One chronological list from what is already recorded; nothing is stored twice. */
+export async function leadTimeline(id: string): Promise<TimelineEvent[]> {
+    const q = async (sql: string) => (await pool.query(sql, [id])).rows as TimelineEvent[];
+    const [audit, findings, tasks, proposals, created] = await Promise.all([
+        q(`SELECT at, 'audit' AS kind,
+                  CASE action WHEN 'move' THEN 'Moved from ' || (detail->>'from') || ' to ' || (detail->>'to')
+                              WHEN 'letter_posted' THEN 'Letter marked as posted'
+                              WHEN 'update' THEN 'Lead details changed'
+                              ELSE action END AS text
+           FROM audit_log WHERE entity = 'lead' AND entity_id = $1`),
+        q(`SELECT measured_at AS at, 'analysis' AS kind, 'Website analysed' AS text FROM website_findings WHERE lead_id = $1`),
+        q(`SELECT created_at AS at, 'task' AS kind, 'Task added: ' || title AS text FROM tasks WHERE lead_id = $1
+           UNION ALL SELECT done_at, 'task', 'Task done: ' || title FROM tasks WHERE lead_id = $1 AND done_at IS NOT NULL`),
+        q(`SELECT created_at AS at, 'proposal' AS kind, 'Proposal drafted: ' || title AS text FROM proposals WHERE lead_id = $1`),
+        q(`SELECT created_at AS at, 'created' AS kind, 'Lead created' AS text FROM leads WHERE id = $1`),
+    ]);
+    // Several findings rows come from one analysis run; collapse those within a minute.
+    const all = [...audit, ...findings, ...tasks, ...proposals, ...created].map((e) => ({ ...e, at: new Date(e.at).toISOString() }));
+    const seen = new Set<string>();
+    return all.filter((e) => { const k = `${e.kind}|${e.text}|${e.at.slice(0, 16)}`; return seen.has(k) ? false : (seen.add(k), true); })
+        .sort((a, b) => b.at.localeCompare(a.at));
+}

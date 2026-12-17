@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.0 - 2026-12-17
+- Each lead has an activity list: creation, stage moves, website analyses, tasks added and done, proposals and the posted letter, newest first. Built from records that already exist, so nothing is stored twice.
+
 ## 0.12.1 - 2026-12-17
 - The lead page shows the postal address and has an inline editor for street, postcode and city, so leads found without an address can get a letter.
 
