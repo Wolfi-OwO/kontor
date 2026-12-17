@@ -119,7 +119,7 @@ export function App() {
                     <Route path="/audit" element={<AuditLog />} />
                     <Route path="/activity" element={<Activity />} />
                     <Route path="/automations" element={<Automations />} />
-                    <Route path="/settings" element={<SettingsPage />} />
+                    <Route path="/settings" element={<SettingsPage readOnly={user.role === 'viewer'} />} />
                     <Route path="*" element={<Soon />} />
                 </Routes></Suspense></ErrorBoundary>
             </main>
