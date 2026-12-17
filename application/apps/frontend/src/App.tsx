@@ -40,22 +40,12 @@ const NAV: { group: string; items: [string, string, string, string?][] }[] = [
     { group: 'System', items: [['/automations', 'Automations', 'bolt'], ['/settings', 'Settings', 'gear'], ['/feedback', 'Feedback', 'mail'], ['/audit', 'Audit log', 'shield']] },
 ];
 
-const SCHEMES = [
-    { id: 'pine', label: 'Pine', swatch: '#1f4d3a' },
-    { id: 'ink', label: 'Ink', swatch: '#243a6b' },
-    { id: 'claret', label: 'Claret', swatch: '#6e1f31' },
-    { id: 'bronze', label: 'Bronze', swatch: '#7a5a1c' },
-    { id: 'graphite', label: 'Graphite', swatch: '#2c3138' },
-    { id: 'aubergine', label: 'Aubergine', swatch: '#4a2d63' },
-];
-
 const COMMANDS: Command[] = [
     { label: 'New invoice', to: '/invoices/new', icon: 'plus', hint: 'Action' },
     { label: 'Add lead', to: '/pipeline?add=1', icon: 'plus', hint: 'Action' },
     { label: 'Find leads nearby', to: '/discover', icon: 'search', hint: 'Action' },
     ...NAV.flatMap((g) => g.items.filter((i) => !i[3]).map(([to, label, icon]) => ({ label, to, icon, hint: g.group }))),
     { label: 'Toggle light or dark theme', icon: 'sun', hint: 'Appearance', run: () => dispatchEvent(new CustomEvent('bos-appearance', { detail: { toggle: true } })) },
-    ...SCHEMES.map((s) => ({ label: `Colour scheme: ${s.label}`, icon: 'sun', hint: 'Appearance', run: () => dispatchEvent(new CustomEvent('bos-appearance', { detail: { scheme: s.id } })) })),
     { label: 'Keyboard shortcuts', icon: 'bolt', hint: 'Help', run: () => setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { key: '?' })), 0) },
     { label: 'Send feedback', icon: 'mail', hint: 'Action', run: () => dispatchEvent(new Event('open-feedback')) },
 ];
@@ -65,7 +55,7 @@ export function App() {
     const [open, setOpen] = useState(false);
     const loc = useLocation();
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
-    // The same appearance control as inside the app, so the scheme can be changed (and is visibly shared) on every page.
+    // The same appearance control as inside the app, so the theme can be changed (and is visibly shared) on every page.
     if (loc.pathname === '/impressum') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Impressum /></Suspense></>;
     if (loc.pathname === '/privacy') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Privacy /></Suspense></>;
     if (loc.pathname === '/demo' && user !== undefined) return <DemoEntry onDone={(u) => setUser(u)} signedIn={Boolean(user)} />;
@@ -185,24 +175,18 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
     );
 }
 
-/** Light or dark, plus one of a few curated schemes. No free colour slider: every combination here was chosen to keep contrast and feel. */
+/** Light or dark only. One palette, chosen for contrast and feel; no colour choosers. */
 function Picker() {
-    const [theme, setTheme] = useState(() => localStorage.getItem('bos-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-    const [scheme, setScheme] = useState(() => { const s = localStorage.getItem('bos-scheme'); return SCHEMES.some((x) => x.id === s) ? s! : 'pine'; });
+    const [theme, setTheme] = useState(() => localStorage.getItem('bos-theme') === 'light' ? 'light' : 'dark');
     const first = useRef(true);
     useEffect(() => {
-        const on = (e: Event) => { const d = (e as CustomEvent).detail; if (d.toggle) setTheme((t) => (t === 'dark' ? 'light' : 'dark')); if (d.scheme) setScheme(d.scheme); };
+        const on = (e: Event) => { const d = (e as CustomEvent).detail; if (d.toggle) setTheme((t) => (t === 'dark' ? 'light' : 'dark')); };
         addEventListener('bos-appearance', on); return () => removeEventListener('bos-appearance', on);
     }, []);
-    useEffect(() => { const r = document.documentElement; const animate = !first.current; first.current = false; if (animate) r.classList.add('theming'); const t = setTimeout(() => r.classList.remove('theming'), 360); r.dataset.theme = theme; document.documentElement.dataset.scheme = scheme; localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-scheme', scheme); return () => clearTimeout(t); }, [theme, scheme]);
+    useEffect(() => { const r = document.documentElement; const animate = !first.current; first.current = false; if (animate) r.classList.add('theming'); const t = setTimeout(() => r.classList.remove('theming'), 360); r.dataset.theme = theme; localStorage.setItem('bos-theme', theme); return () => clearTimeout(t); }, [theme]);
     return (
         <div className="picker" role="group" aria-label="Appearance">
             <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Theme"><Icon name="sun" /></button>
-            <div className="swatches" role="radiogroup" aria-label="Colour scheme">
-                {SCHEMES.map((s) => (
-                    <button key={s.id} type="button" role="radio" aria-checked={scheme === s.id} aria-label={s.label} title={s.label} className="swatch" style={{ ['--sw' as string]: s.swatch }} onClick={() => setScheme(s.id)} />
-                ))}
-            </div>
         </div>
     );
 }

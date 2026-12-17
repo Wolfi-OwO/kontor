@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.0 - 2026-12-17
+- One palette instead of six: near-black surfaces with a silver-blue accent, dark by default, with a light mirror. The colour swatches and the colour-scheme commands are gone; only the light/dark switch remains.
+- New logo: a K made of one stem and one folded stroke. Favicon updated to match.
+- Sign-in page: the pitch side now uses the dark surface instead of a full silver slab. Fixed a white revenue bar on the dashboard card.
+
 ## 0.19.0 - 2026-12-17
 - Settings shows the document numbers: last issued and next number for invoices, credit notes and receipts. Prefixes stay fixed because Austrian numbers must be gapless.
 - New "Download all data" in Settings: one JSON file with leads, projects, invoices, payments and company settings, without sign-in data or keys. Owner only; the demo explains why it has nothing to download.
