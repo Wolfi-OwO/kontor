@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run contrast -w @bos/frontend
       - run: npm run build -w @bos/frontend
   image:
     needs: test
