@@ -1,5 +1,5 @@
 [Unit]
-Description=Woofi Business OS (compose stack)
+Description=Kontor (compose stack)
 Requires=docker.service
 After=docker.service network-online.target
 
