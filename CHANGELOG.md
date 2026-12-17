@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.14.0 - 2026-12-17
+- Follow-ups: task reminders have Done and Snooze 1 week buttons. Snoozing moves the due date a week ahead and the reminder returns then.
+
 ## 0.13.0 - 2026-12-17
 - Each lead has an activity list: creation, stage moves, website analyses, tasks added and done, proposals and the posted letter, newest first. Built from records that already exist, so nothing is stored twice.
 

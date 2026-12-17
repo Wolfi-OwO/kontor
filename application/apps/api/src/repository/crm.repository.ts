@@ -106,3 +106,8 @@ export async function leadTimeline(id: string): Promise<TimelineEvent[]> {
     return all.filter((e) => { const k = `${e.kind}|${e.text}|${e.at.slice(0, 16)}`; return seen.has(k) ? false : (seen.add(k), true); })
         .sort((a, b) => b.at.localeCompare(a.at));
 }
+
+/** Pushes a task's due date to `days` from today, so a reminder you cannot act on yet comes back later. */
+export async function snoozeTask(id: string, days: number) {
+    return (await pool.query("UPDATE tasks SET due_at = (current_date + make_interval(days => $2)) + time '09:00' WHERE id = $1 AND done_at IS NULL RETURNING *", [id, days])).rows[0];
+}
