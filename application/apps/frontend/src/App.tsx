@@ -4,6 +4,7 @@ import { api, setCsrf } from './api.ts';
 import { Icon, Mark, Palette, ProviderIcon, Toasts, type Command } from './ui.tsx';
 import { useLocation } from 'react-router-dom';
 import { Footer } from './Footer.tsx';
+import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { FeedbackPage } from './pages/Feedback.tsx';
 import { Impressum, Privacy } from './pages/Legal.tsx';
 import { Dashboard } from './pages/Dashboard.tsx';
@@ -84,7 +85,7 @@ export function App() {
             </aside>
             <main className="main" key={loc.pathname}>
                 {user.role === 'viewer' && <p className="demo-note" role="note"><b>Demo.</b> Fictional data, read-only. Nothing you click is saved or sent.</p>}
-                <Routes>
+                <ErrorBoundary resetKey={loc.pathname}><Routes>
                     <Route path="/" element={<Dashboard />} />
                     <Route path="/discover" element={<Discover />} />
                     <Route path="/pipeline" element={<Pipeline />} />
@@ -105,7 +106,7 @@ export function App() {
                     <Route path="/automations" element={<Automations />} />
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="*" element={<Soon />} />
-                </Routes>
+                </Routes></ErrorBoundary>
             </main>
             <Footer />
             <Palette commands={COMMANDS} />
