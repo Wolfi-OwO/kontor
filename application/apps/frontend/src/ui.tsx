@@ -43,6 +43,19 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
     return <div className="skel" aria-busy="true" aria-label="Loading">{Array.from({ length: rows }, (_, i) => <i key={i} style={{ width: `${92 - i * 11}%` }} />)}</div>;
 }
 
+/** Counts a euro amount up from zero once, so the headline figure arrives instead of just appearing. Skipped for reduced motion. */
+export function CountUp({ cents, format }: { cents: number; format: (c: number) => string }) {
+    const [v, setV] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? cents : 0));
+    useEffect(() => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(cents); return; }
+        const t0 = performance.now(), ms = 1100; let raf = 0;
+        const step = (t: number) => { const k = Math.min(1, (t - t0) / ms); setV(Math.round(cents * (1 - Math.pow(1 - k, 2)))); if (k < 1) raf = requestAnimationFrame(step); };
+        raf = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(raf);
+    }, [cents]);
+    return <span aria-label={format(cents)}>{format(v)}</span>;
+}
+
 /** Either a route to open (`to`) or something to do (`run`). */
 export interface Command { label: string; hint?: string; to?: string; run?: () => void; icon: string }
 
