@@ -1,23 +1,28 @@
 <div align="center">
 
-# Kontor
+# Kontor — Private Back Office
 
-**A private back office for one person: find local businesses, write the offer, run the project, send the invoice.**
+**Find local businesses, write the _offer_, run the project and send the invoice.**
+One quiet place for a single owner: a lead pipeline, proposals that follow a website analysis, time tracking and Austrian invoices that cannot be edited after issue.
 
-**[os.woofi-developments.at](https://os.woofi-developments.at)**, a private instance, sign-in required
+**[os.woofi-developments.at](https://os.woofi-developments.at)** · a private instance, sign-in required
 
 [![CI](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Wolfi-OwO/kontor?label=release&color=blue)](https://github.com/Wolfi-OwO/kontor/releases/latest)
-![License](https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey.svg)
-![Visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Wolfi-OwO/Wolfi-OwO/main/traffic/badges/kontor.json)
+[![Release](https://img.shields.io/badge/release-v0.20.1-blue.svg)](https://github.com/Wolfi-OwO/kontor/releases/latest)
+[![License: All rights reserved](https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey.svg)](#license)
+![Visibility](https://img.shields.io/badge/repository-private-informational.svg)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)
 ![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-single_image-2496ED?logo=docker&logoColor=white)
 
-![Walkthrough of the demo: dashboard, pipeline, proposals, invoices, projects and the colour schemes](docs/demo.gif)
+</div>
+
+![Walkthrough of the demo: dashboard, pipeline, proposals, invoices and projects](docs/demo.gif)
 
 [Watch as MP4](docs/demo.mp4)
 
