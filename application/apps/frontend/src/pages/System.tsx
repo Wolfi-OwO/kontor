@@ -46,7 +46,7 @@ export function AuditLog() {
                 </div>
             </div>
             {!rows ? <Skeleton rows={6} /> : rows.length === 0 ? <Empty>Nothing matches.</Empty> : (<>
-                <table className="stack"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Entity</th><th /></tr></thead><tbody>
+                <table className="stack"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Entity</th><th><span className="sr-only">Details</span></th></tr></thead><tbody>
                     {rows.map((r) => <Fragment key={r.id}>
                         <tr>
                             <td className="mono" data-label="When">{when(r.at)}</td><td data-label="Who">{r.actor_label}</td>
