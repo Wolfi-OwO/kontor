@@ -38,6 +38,7 @@ router.post('/companies/:id/contacts', requireAuth, crm.addContact);
 router.get('/tasks', requireAuth, crm.listTasks);
 router.post('/tasks', requireAuth, crm.createTask);
 router.patch('/tasks/:id', requireAuth, crm.setTaskDone);
+router.post('/tasks/:id/snooze', requireAuth, crm.snoozeTask);
 router.post('/leads/:id/analyse', requireAuth, crm.analyseLead);
 
 import * as fin from '../handlers/finance.handlers.ts';
