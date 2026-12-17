@@ -28,6 +28,10 @@ const leads: [string, string, string, string | undefined, string, number][] = [
     ['Gasthof Alpenblick (demo)', 'Restaurant', 'Villach', undefined, 'discovered', 0], ['Café Drauufer (demo)', 'Restaurant', 'Villach', undefined, 'discovered', 0],
     ['Tischlerei Moser (demo)', 'Handwerk', 'Spittal an der Drau', undefined, 'qualified', 72], ['Pension Seeblick (demo)', 'Hotel', 'Velden', undefined, 'contacted', 81],
     ['Friseur Haarscharf (demo)', 'Friseur', 'Klagenfurt', undefined, 'proposal_sent', 64], ['Elektro Brandl (demo)', 'Handwerk', 'Feldkirchen', undefined, 'won', 90],
+    // Added after the indexed ones above, which later steps refer to by position.
+    ['Bäckerei Sonnleitner (demo)', 'Bäckerei', 'St. Veit an der Glan', undefined, 'discovered', 0], ['Malerbetrieb Kofel (demo)', 'Handwerk', 'Villach', undefined, 'analyzed', 55],
+    ['Kosmetik Lichtblick (demo)', 'Kosmetik', 'Klagenfurt', undefined, 'qualified', 68], ['Gasthaus Zum Fischer (demo)', 'Restaurant', 'Völkermarkt', undefined, 'analyzed', 47],
+    ['Fahrschule Tempo (demo)', 'Fahrschule', 'Wolfsberg', undefined, 'contacted', 76], ['Blumen Rosenhof (demo)', 'Einzelhandel', 'Spittal an der Drau', undefined, 'qualified', 70],
 ];
 const ids: string[] = [];
 for (const [name, industry, city, website, stage, score] of leads) {

@@ -323,7 +323,7 @@ label.f.inline { display: flex; align-items: center; gap: 8px; } label.f.inline 
 .mini i { max-width: 28px; } .mini { justify-content: flex-start; }
 form.panel:not(.cfg) { display: grid; gap: var(--s3); }
 
-.oauth-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--line); }
+.oauth-row { display: grid; gap: var(--s2); }
 .oauth-row .btn { justify-content: center; text-decoration: none; }
 
 /* ---- Curated colour schemes (hue of the accent, tint of the neutrals) ---- */
@@ -360,7 +360,6 @@ form.panel:not(.cfg) { display: grid; gap: var(--s3); }
 @media (prefers-reduced-motion: reduce) { .select-content, .select-content[data-state=closed] { animation: none; } .swatch, .select-trigger, .select-chevron { transition: none; } }
 
 /* ---- Sign-in providers ---- */
-.oauth-row { grid-auto-flow: row; grid-auto-columns: auto; }
 .oauth-row .btn { gap: 10px; padding-block: 9px; }
 
 /* Checkbox in the same language as the select */
@@ -488,7 +487,6 @@ html.theming, html.theming *, html.theming *::before, html.theming *::after { tr
 .login-card { width: min(400px, calc(100vw - 32px)); padding: var(--s6); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; gap: var(--s4); }
 .login-card h1 { font-size: 26px; letter-spacing: -.02em; }
 .btn.big { justify-content: center; min-height: 40px; font-size: 14px; }
-.oauth-row { display: grid; gap: var(--s2); }
 .oauth-row .or { display: flex; align-items: center; gap: var(--s3); color: var(--muted); font-size: 12px; margin: var(--s1) 0; }
 .oauth-row .or::before, .oauth-row .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .demo-note { margin: 0 0 var(--s4); padding: var(--s2) var(--s3); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 8px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-size: 13px; color: var(--text); }
