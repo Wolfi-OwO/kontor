@@ -1,24 +1,35 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { api, setCsrf } from './api.ts';
-import { Icon, Mark, Palette, ProviderIcon, Toasts, type Command } from './ui.tsx';
+import { Icon, Mark, Palette, ProviderIcon, Skeleton, Toasts, type Command } from './ui.tsx';
 import { useLocation } from 'react-router-dom';
 import { Footer } from './Footer.tsx';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { Shortcuts } from './Shortcuts.tsx';
-import { FeedbackPage } from './pages/Feedback.tsx';
-import { Impressum, Privacy } from './pages/Legal.tsx';
-import { Dashboard } from './pages/Dashboard.tsx';
-import { Discover } from './pages/Discover.tsx';
-import { Pipeline, LeadDetail } from './pages/Pipeline.tsx';
-import { Invoices, InvoiceDetail, NewInvoice, Payments } from './pages/Finance.tsx';
-import { SettingsPage } from './pages/Settings.tsx';
-import { Soon } from './pages/Soon.tsx';
-import { Assistant } from './pages/Assistant.tsx';
-import { Activity, AuditLog, Automations } from './pages/System.tsx';
-import { ProposalDetail, Proposals } from './pages/Proposals.tsx';
-import { Followups } from './pages/Followups.tsx';
-import { ProjectDetail, Projects } from './pages/Projects.tsx';
+
+const Impressum = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Impressum })));
+const Privacy = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Privacy })));
+// Each screen is its own file the browser fetches on first visit; the shell and sign-in stay small.
+const FeedbackPage = lazy(() => import('./pages/Feedback.tsx').then((m) => ({ default: m.FeedbackPage })));
+const Dashboard = lazy(() => import('./pages/Dashboard.tsx').then((m) => ({ default: m.Dashboard })));
+const Discover = lazy(() => import('./pages/Discover.tsx').then((m) => ({ default: m.Discover })));
+const Pipeline = lazy(() => import('./pages/Pipeline.tsx').then((m) => ({ default: m.Pipeline })));
+const LeadDetail = lazy(() => import('./pages/Pipeline.tsx').then((m) => ({ default: m.LeadDetail })));
+const Invoices = lazy(() => import('./pages/Finance.tsx').then((m) => ({ default: m.Invoices })));
+const InvoiceDetail = lazy(() => import('./pages/Finance.tsx').then((m) => ({ default: m.InvoiceDetail })));
+const NewInvoice = lazy(() => import('./pages/Finance.tsx').then((m) => ({ default: m.NewInvoice })));
+const Payments = lazy(() => import('./pages/Finance.tsx').then((m) => ({ default: m.Payments })));
+const SettingsPage = lazy(() => import('./pages/Settings.tsx').then((m) => ({ default: m.SettingsPage })));
+const Soon = lazy(() => import('./pages/Soon.tsx').then((m) => ({ default: m.Soon })));
+const Assistant = lazy(() => import('./pages/Assistant.tsx').then((m) => ({ default: m.Assistant })));
+const Activity = lazy(() => import('./pages/System.tsx').then((m) => ({ default: m.Activity })));
+const AuditLog = lazy(() => import('./pages/System.tsx').then((m) => ({ default: m.AuditLog })));
+const Automations = lazy(() => import('./pages/System.tsx').then((m) => ({ default: m.Automations })));
+const ProposalDetail = lazy(() => import('./pages/Proposals.tsx').then((m) => ({ default: m.ProposalDetail })));
+const Proposals = lazy(() => import('./pages/Proposals.tsx').then((m) => ({ default: m.Proposals })));
+const Followups = lazy(() => import('./pages/Followups.tsx').then((m) => ({ default: m.Followups })));
+const ProjectDetail = lazy(() => import('./pages/Projects.tsx').then((m) => ({ default: m.ProjectDetail })));
+const Projects = lazy(() => import('./pages/Projects.tsx').then((m) => ({ default: m.Projects })));
 
 const NAV: { group: string; items: [string, string, string, string?][] }[] = [
     { group: 'Overview', items: [['/', 'Dashboard', 'home'], ['/assistant', 'AI Assistant', 'spark'], ['/activity', 'Activity', 'pulse']] },
@@ -54,8 +65,8 @@ export function App() {
     const [open, setOpen] = useState(false);
     const loc = useLocation();
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
-    if (loc.pathname === '/impressum') return <Impressum />;
-    if (loc.pathname === '/privacy') return <Privacy />;
+    if (loc.pathname === '/impressum') return <Suspense fallback={null}><Impressum /></Suspense>;
+    if (loc.pathname === '/privacy') return <Suspense fallback={null}><Privacy /></Suspense>;
     if (user === undefined) return null;
     if (!user) return <Login onDone={(u) => setUser(u)} />;
     return (
@@ -87,7 +98,7 @@ export function App() {
             </aside>
             <main className="main" key={loc.pathname}>
                 {user.role === 'viewer' && <p className="demo-note" role="note"><b>Demo.</b> Fictional data, read-only. Nothing you click is saved or sent.</p>}
-                <ErrorBoundary resetKey={loc.pathname}><Routes>
+                <ErrorBoundary resetKey={loc.pathname}><Suspense fallback={<Skeleton />}><Routes>
                     <Route path="/" element={<Dashboard />} />
                     <Route path="/discover" element={<Discover />} />
                     <Route path="/pipeline" element={<Pipeline />} />
@@ -108,7 +119,7 @@ export function App() {
                     <Route path="/automations" element={<Automations />} />
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="*" element={<Soon />} />
-                </Routes></ErrorBoundary>
+                </Routes></Suspense></ErrorBoundary>
             </main>
             <Footer />
             <Palette commands={COMMANDS} />

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 - 2026-12-17
+- Each screen and the legal pages load as their own file on first visit; the main bundle went from 455 kB to 392 kB (127 kB gzipped).
+- The Feedback page tells a read-only viewer it is owner only, instead of claiming there is no feedback.
+
 ## 0.10.0 - 2026-12-17
 - Keyboard shortcuts: `?` lists them, `g` then `d`, `l`, `p`, `o`, `j`, `i`, `f` or `s` jumps to a page. Ignored while typing in a field. Also reachable from the command palette.
 
