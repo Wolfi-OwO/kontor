@@ -5,6 +5,7 @@ import { Icon, Mark, Palette, ProviderIcon, Toasts, type Command } from './ui.ts
 import { useLocation } from 'react-router-dom';
 import { Footer } from './Footer.tsx';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
+import { Shortcuts } from './Shortcuts.tsx';
 import { FeedbackPage } from './pages/Feedback.tsx';
 import { Impressum, Privacy } from './pages/Legal.tsx';
 import { Dashboard } from './pages/Dashboard.tsx';
@@ -44,6 +45,7 @@ const COMMANDS: Command[] = [
     ...NAV.flatMap((g) => g.items.filter((i) => !i[3]).map(([to, label, icon]) => ({ label, to, icon, hint: g.group }))),
     { label: 'Toggle light or dark theme', icon: 'sun', hint: 'Appearance', run: () => dispatchEvent(new CustomEvent('bos-appearance', { detail: { toggle: true } })) },
     ...SCHEMES.map((s) => ({ label: `Colour scheme: ${s.label}`, icon: 'sun', hint: 'Appearance', run: () => dispatchEvent(new CustomEvent('bos-appearance', { detail: { scheme: s.id } })) })),
+    { label: 'Keyboard shortcuts', icon: 'bolt', hint: 'Help', run: () => setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { key: '?' })), 0) },
     { label: 'Send feedback', icon: 'mail', hint: 'Action', run: () => dispatchEvent(new Event('open-feedback')) },
 ];
 
@@ -111,6 +113,7 @@ export function App() {
             <Footer />
             <Palette commands={COMMANDS} />
             <Toasts />
+            <Shortcuts />
         </div>
     );
 }
