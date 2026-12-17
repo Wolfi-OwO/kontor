@@ -33,9 +33,9 @@ export function Icon({ name }: { name: string }) {
     return <svg className="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name] ?? PATHS.spark} /></svg>;
 }
 
-/** The mark is a ledger line: a baseline with a tick, the same shape the dotted leaders use in the app. */
+/** A K cut from one stem and one folded stroke, like a ledger tab: the arm turns back on itself instead of branching. */
 export function Mark() {
-    return <svg className="logo-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect className="logo-bg" width="22" height="22" rx="5" fill="var(--accent)" /><path d="M5 8h12M5 12h12M5 16h6" stroke="var(--on-accent)" strokeWidth="1.6" strokeLinecap="round" /></svg>;
+    return <svg className="logo-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect className="logo-bg" width="24" height="24" rx="7" fill="var(--accent)" /><path d="M8.5 6v12" stroke="var(--on-accent)" strokeWidth="2.2" strokeLinecap="round" /><path d="M16.5 6.5 11 12l5.5 5.5" stroke="var(--on-accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
 /** Placeholder with the shape of the content, shown instead of a blank page while data loads. */
@@ -46,7 +46,7 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
 /** Either a route to open (`to`) or something to do (`run`). */
 export interface Command { label: string; hint?: string; to?: string; run?: () => void; icon: string }
 
-/** Every word the query has must start a word or appear inside the label, in any order: "scheme claret" finds "Colour scheme: Claret". */
+/** Every word the query has must start a word or appear inside the label, in any order: "theme dark" finds "Toggle light or dark theme". */
 const matches = (label: string, q: string) => { const l = label.toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => l.includes(w)); };
 
 /** Ctrl/Cmd-K: jump anywhere or start a common action without the mouse. */
