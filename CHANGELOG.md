@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0 - 2026-12-17
+- New /demo address: on a demo instance it opens the demo workspace directly; on the real instance it forwards to DEMO_URL when one is configured and otherwise says the demo is not available yet.
+- The colour scheme and light/dark control now also appears on the sign-in page, the legal pages and the demo entry, so one choice applies across the whole application.
+
 ## 0.17.1 - 2026-12-17
 - Renamed the repository to Kontor (github.com/Wolfi-OwO/kontor), the npm workspace scope to @kontor and the container image to ghcr.io/wolfi-owo/kontor. Releases publish the image under the old name as well until the server's compose file is switched over.
 
