@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.22.0 - 2026-12-17
+## 0.22.1 - 2026-12-17
+
+- Account menu: the e-mail and the theme button left the bottom of the sidebar. A floating pill top right (initials avatar, name) opens a menu with your e-mail, role, a Light / Dark / Device switch (Device follows the operating system, also when it changes at sunset) and Sign out. On phones the pill sits in the top bar.
+- The v0.22.0 release was cut before its pull request merged and contains none of the changes below; this release is the first with them.
 
 - Dashboard: the numbers in the Money, Sales and Delivery cards take their group colour; the overdue count stays red. The hero chart's current-month bar has rounded tops and a softer fill instead of a solid slab.
 - Pipeline: each card carries its stage colour on the left edge.
