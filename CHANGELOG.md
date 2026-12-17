@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.0 - 2026-12-17
+- Letter workflow: a lead page can produce a first-touch letter as PDF (sender block, recipient address, data source and objection note) and mark it as posted, which moves the lead to Contacted and plans a follow-up two weeks later. Leads without a postal address are refused with a clear message. The confirm dialog no longer shows neutral actions in red.
+
 ## 0.11.0 - 2026-12-17
 - Settings lists where the account is signed in and can sign out every other session, for example after losing a laptop. Owner only, written to the audit log.
 

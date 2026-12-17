@@ -164,13 +164,13 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 /** Destructive action behind a themed confirmation dialog (no native confirm box). Errors from onConfirm show inside the dialog. */
-export function ConfirmButton({ label, title, body, confirmLabel = 'Delete', done, onConfirm }: { label: string; title: string; body: string; confirmLabel?: string; done?: string; onConfirm: () => Promise<void> }) {
+export function ConfirmButton({ label, title, body, confirmLabel = 'Delete', tone = 'danger', done, onConfirm }: { label: string; tone?: 'danger' | 'neutral'; title: string; body: string; confirmLabel?: string; done?: string; onConfirm: () => Promise<void> }) {
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     return (
         <Alert.Root open={open} onOpenChange={(o) => { setOpen(o); if (!o) setErr(''); }}>
-            <Alert.Trigger asChild><button className="btn danger" type="button">{label}</button></Alert.Trigger>
+            <Alert.Trigger asChild><button className={`btn ${tone === 'danger' ? 'danger' : ''}`} type="button">{label}</button></Alert.Trigger>
             <Alert.Portal>
                 <Alert.Overlay className="dlg-overlay" />
                 <Alert.Content className="dlg">
@@ -179,7 +179,7 @@ export function ConfirmButton({ label, title, body, confirmLabel = 'Delete', don
                     {err && <p className="err" role="alert">{err}</p>}
                     <div className="dlg-actions">
                         <Alert.Cancel asChild><button className="btn" type="button">Cancel</button></Alert.Cancel>
-                        <button className="btn primary danger-solid" type="button" disabled={busy}
+                        <button className={`btn primary ${tone === 'danger' ? 'danger-solid' : ''}`} type="button" disabled={busy}
                             onClick={async () => { setBusy(true); setErr(''); try { await onConfirm(); setOpen(false); if (done) toast(done); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } }}>{busy ? 'Deleting' : confirmLabel}</button>
                     </div>
                 </Alert.Content>
