@@ -690,3 +690,7 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
     .select-trigger.mover { display: inline-flex; min-height: 0; max-height: 0; margin-top: 0; padding-block: 0; border-width: 0; opacity: 0; overflow: hidden; transition: max-height var(--dur) ease, opacity var(--dur) ease, margin var(--dur) ease; }
     .card:hover .select-trigger.mover, .card:focus-within .select-trigger.mover, .select-trigger.mover[data-state='open'] { min-height: 28px; max-height: 36px; margin-top: 6px; padding-block: 4px; border-width: 1px; opacity: 1; }
 }
+
+/* Audit 2026-12-17: with one month of revenue the solid on-accent bar read as a hole in the hero. Rounded tops and a softer fill make it a bar again. */
+.hero .spark .b i { border-radius: 8px 8px 3px 3px; }
+.hero .spark .b.now i { background: color-mix(in srgb, var(--on-accent) 86%, var(--accent)); }
