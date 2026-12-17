@@ -554,3 +554,7 @@ dialog.fb::backdrop { background: color-mix(in srgb, var(--text) 38%, transparen
 .keys dl > div { display: flex; justify-content: space-between; gap: var(--s4); padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .keys dt { color: var(--muted); } .keys dd { margin: 0; }
 kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--surface-2); }
+
+.sess { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid; gap: 2px; grid-column: 1 / -1; }
+.sess li { display: flex; justify-content: space-between; gap: var(--s4); padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.sess small { color: var(--muted); }
