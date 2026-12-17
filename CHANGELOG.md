@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.0 - 2026-12-17
+- Command palette (Ctrl+K) can now do things, not only go places: switch colour scheme, toggle light or dark, send feedback. Search matches words in any order.
+
 ## 0.7.3 - 2026-12-17
 - Fixed: the script that applies the saved theme before first paint was inline and blocked by the Content-Security-Policy, so themes flashed the defaults on the live site. It is now a file served from the same origin.
 - Sign-in inputs are 44 px tall for touch.
