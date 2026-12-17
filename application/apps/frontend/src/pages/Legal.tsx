@@ -68,9 +68,11 @@ export function Privacy() {
                 <li><strong>Public data sources:</strong> lead research queries OpenStreetMap and public websites; no personal data of leads is sent anywhere.</li>
                 <li>No data is sold or passed on, and no automated decision-making takes place.</li>
             </ul>
-            <h2>5. Logs and storage</h2>
+            <h2>5. Feedback</h2>
+            <p>The Feedback link sends a yes or no and a free-text reason you type. Nothing else is stored: no e-mail, no name, no IP address and no account. The rate limit that stops abuse keeps the address in memory only. Please do not type personal data into the reason; if you do, write to the contact address above and it will be deleted.</p>
+            <h2>6. Logs and storage</h2>
             <p>Server logs hold the request line, status and a correlation id; no request bodies and no passwords. They rotate automatically. Backups of the database stay under the operator&rsquo;s control.</p>
-            <h2>6. Your rights</h2>
+            <h2>7. Your rights</h2>
             <p>Access, rectification, erasure, restriction, portability and objection (Art 15 to 21 GDPR). Contact the address in section 1. You may complain to the Österreichische Datenschutzbehörde, Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at">www.dsb.gv.at</a>.</p>
         </Shell>
     );
