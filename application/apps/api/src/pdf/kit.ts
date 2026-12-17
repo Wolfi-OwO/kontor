@@ -1,6 +1,6 @@
 import PDFDocument from 'pdfkit';
 import { createRequire } from 'node:module';
-import { formatEuro } from '@bos/shared';
+import { formatEuro } from '@kontor/shared';
 import qrcode from 'qrcode-generator';
 
 const require = createRequire(import.meta.url);
