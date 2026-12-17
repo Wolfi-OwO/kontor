@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.2 - 2026-12-17
+- Accessibility: an automated axe scan of the sign-in page and four app pages across all twelve scheme and theme combinations now finds no violations. Fixed table header, status tag, chart label and sign-in text contrast, added a main landmark to the sign-in page and a label for the empty audit-log column.
+
 ## 0.9.1 - 2026-12-17
 - A page that crashes while drawing now shows a message inside the layout instead of blanking the whole app; leaving the page resets it.
 
