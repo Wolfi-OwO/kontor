@@ -43,7 +43,11 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
     return <div className="skel" aria-busy="true" aria-label="Loading">{Array.from({ length: rows }, (_, i) => <i key={i} style={{ width: `${92 - i * 11}%` }} />)}</div>;
 }
 
-export interface Command { label: string; hint?: string; to: string; icon: string }
+/** Either a route to open (`to`) or something to do (`run`). */
+export interface Command { label: string; hint?: string; to?: string; run?: () => void; icon: string }
+
+/** Every word the query has must start a word or appear inside the label, in any order: "scheme claret" finds "Colour scheme: Claret". */
+const matches = (label: string, q: string) => { const l = label.toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => l.includes(w)); };
 
 /** Ctrl/Cmd-K: jump anywhere or start a common action without the mouse. */
 export function Palette({ commands }: { commands: Command[] }) {
@@ -62,9 +66,9 @@ export function Palette({ commands }: { commands: Command[] }) {
         return () => { removeEventListener('keydown', key); removeEventListener('open-palette', ext); };
     }, []);
     useEffect(() => { if (open) input.current?.focus(); }, [open]);
-    const shown = useMemo(() => commands.filter((c) => c.label.toLowerCase().includes(q.toLowerCase().trim())), [commands, q]);
+    const shown = useMemo(() => commands.filter((c) => matches(c.label + ' ' + (c.hint ?? ''), q)), [commands, q]);
     if (!open) return null;
-    const go = (c: Command | undefined) => { if (c) { setOpen(false); nav(c.to); } };
+    const go = (c: Command | undefined) => { if (!c) return; setOpen(false); if (c.run) c.run(); else if (c.to) nav(c.to); };
     return (
         <div className="scrim" onMouseDown={() => setOpen(false)}>
             <div className="palette" role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={(e) => e.stopPropagation()}>
@@ -77,7 +81,7 @@ export function Palette({ commands }: { commands: Command[] }) {
                 <ul role="listbox">
                     {shown.length === 0 && <li className="none">Nothing matches "{q}".</li>}
                     {shown.map((c, i) => (
-                        <li key={c.to + c.label} role="option" aria-selected={i === at} className={i === at ? 'on' : ''} onMouseEnter={() => setAt(i)} onClick={() => go(c)}>
+                        <li key={(c.to ?? 'run') + c.label} role="option" aria-selected={i === at} className={i === at ? 'on' : ''} onMouseEnter={() => setAt(i)} onClick={() => go(c)}>
                             <Icon name={c.icon} /><span>{c.label}</span>{c.hint && <em>{c.hint}</em>}</li>))}
                 </ul>
             </div>
