@@ -30,7 +30,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: echo "${{ secrets.ACR_PULL_PASSWORD }}" | docker login globalcr01.azurecr.io -u "${{ secrets.ACR_PULL_USERNAME }}" --password-stdin
-      - run: docker build --build-arg NODE_IMAGE=globalcr01.azurecr.io/mirror/node:22-alpine -t kontor:scan .
+      - run: docker build --build-arg NODE_IMAGE=public.ecr.aws/docker/library/node:22-alpine -t kontor:scan .
       - uses: aquasecurity/trivy-action@v0.36.0
         with: { scan-type: image, image-ref: 'kontor:scan', severity: 'CRITICAL,HIGH', ignore-unfixed: true, exit-code: '1' }
