@@ -4,7 +4,8 @@ export type ProviderId = 'google' | 'microsoft' | 'github';
 export const PROVIDER_IDS: ProviderId[] = ['google', 'microsoft', 'github'];
 type Fetcher = typeof fetch;
 
-export interface Identity { subject: string; email: string | null; emailVerified: boolean }
+export interface Avatar { type: string; data: Buffer }
+export interface Identity { subject: string; email: string | null; emailVerified: boolean; picture?: string; avatar?: Avatar }
 export interface ClientConfig { id: string; secret: string }
 
 interface Provider {
@@ -19,10 +20,10 @@ const json = async (r: Response, what: string) => {
 
 const PROVIDERS: Record<ProviderId, Provider> = {
     google: {
-        authUrl: 'https://accounts.google.com/o/oauth2/v2/auth', tokenUrl: 'https://oauth2.googleapis.com/token', scope: 'openid email', pkce: true,
+        authUrl: 'https://accounts.google.com/o/oauth2/v2/auth', tokenUrl: 'https://oauth2.googleapis.com/token', scope: 'openid email profile', pkce: true,
         async identity(token, f) {
             const u = await json(await f('https://openidconnect.googleapis.com/v1/userinfo', { headers: { authorization: `Bearer ${token}` } }), 'Google userinfo');
-            return { subject: String(u.sub ?? ''), email: typeof u.email === 'string' ? u.email : null, emailVerified: u.email_verified === true };
+            return { subject: String(u.sub ?? ''), email: typeof u.email === 'string' ? u.email : null, emailVerified: u.email_verified === true, picture: typeof u.picture === 'string' ? u.picture : undefined };
         },
     },
     // The "consumers" endpoint only signs in personal Microsoft accounts, whose addresses Microsoft itself verified;
@@ -32,7 +33,8 @@ const PROVIDERS: Record<ProviderId, Provider> = {
         async identity(token, f) {
             const u = await json(await f('https://graph.microsoft.com/oidc/userinfo', { headers: { authorization: `Bearer ${token}` } }), 'Microsoft userinfo');
             const email = typeof u.email === 'string' ? u.email : null;
-            return { subject: String(u.sub ?? ''), email, emailVerified: email !== null };
+            // The Graph photo endpoint answers 404 for accounts without a picture; that is handled as "no picture".
+            return { subject: String(u.sub ?? ''), email, emailVerified: email !== null, picture: 'https://graph.microsoft.com/v1.0/me/photo/$value' };
         },
     },
     github: {
@@ -43,7 +45,7 @@ const PROVIDERS: Record<ProviderId, Provider> = {
             const res = await f('https://api.github.com/user/emails', { headers: h });
             const list = (res.ok ? await res.json() : []) as { email: string; primary: boolean; verified: boolean }[];
             const primary = Array.isArray(list) ? list.find((e) => e.primary && e.verified) : undefined;
-            return { subject: String(u.id ?? ''), email: primary?.email ?? null, emailVerified: !!primary };
+            return { subject: String(u.id ?? ''), email: primary?.email ?? null, emailVerified: !!primary, picture: typeof u.avatar_url === 'string' ? `${u.avatar_url}${u.avatar_url.includes('?') ? '&' : '?'}s=256` : undefined };
         },
     },
 };
@@ -83,7 +85,27 @@ export async function completeAuthorization(
     if (typeof tok.access_token !== 'string') throw new Error('no access token');
     const who = await p.identity(tok.access_token, f);
     if (!who.subject) throw new Error('no subject');
+    who.avatar = await fetchAvatar(who.picture, id === 'microsoft' ? tok.access_token : undefined, f);
     return who;
+}
+
+const AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const AVATAR_MAX = 1_000_000;
+const AVATAR_HOSTS = ['googleusercontent.com', 'avatars.githubusercontent.com', 'graph.microsoft.com'];
+
+/** Best effort: a missing, oversized or odd picture never blocks the sign-in. Only known provider hosts are fetched (no SSRF via a crafted profile). */
+export async function fetchAvatar(url: string | undefined, token: string | undefined, f: Fetcher = fetch): Promise<Avatar | undefined> {
+    try {
+        if (!url) return undefined;
+        const u = new URL(url);
+        if (u.protocol !== 'https:' || !AVATAR_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))) return undefined;
+        const r = await f(u, { headers: token ? { authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(8_000) });
+        if (!r.ok) return undefined;
+        const type = (r.headers.get('content-type') ?? '').split(';')[0]?.trim() ?? ''.toLowerCase();
+        if (!AVATAR_TYPES.has(type)) return undefined;
+        const data = Buffer.from(await r.arrayBuffer());
+        return data.length > 0 && data.length <= AVATAR_MAX ? { type, data } : undefined;
+    } catch { return undefined; }
 }
 
 export type Decision = { ok: true; bind: boolean } | { ok: false; reason: string };
