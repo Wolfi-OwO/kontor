@@ -1,4 +1,4 @@
-# Deployment checklist, Business OS (audit 2026-12-16)
+# Deployment checklist, Kontor (audit 2026-12-16)
 
 Scope: single-owner app (documentation/security-and-compliance.md). There is no customer isolation to test because there are no customer accounts; if the owner wants to sell it as a multi-customer product that is a separate project (DECISIONS D-011).
 
