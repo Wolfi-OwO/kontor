@@ -26,12 +26,12 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run contrast -w @bos/frontend
-      - run: npm run build -w @bos/frontend
+      - run: npm run contrast -w @kontor/frontend
+      - run: npm run build -w @kontor/frontend
   image:
     needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: echo "${{ secrets.ACR_PULL_PASSWORD }}" | docker login globalcr01.azurecr.io -u "${{ secrets.ACR_PULL_USERNAME }}" --password-stdin
-      - run: docker build --build-arg NODE_IMAGE=globalcr01.azurecr.io/mirror/node:22-alpine -t woofi-business-os:ci .
+      - run: docker build --build-arg NODE_IMAGE=globalcr01.azurecr.io/mirror/node:22-alpine -t kontor:ci .

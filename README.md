@@ -6,10 +6,10 @@
 
 **[os.woofi-developments.at](https://os.woofi-developments.at)**, a private instance, sign-in required
 
-[![CI](https://github.com/Wolfi-OwO/woofi-business-os/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/woofi-business-os/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Wolfi-OwO/woofi-business-os?label=release&color=blue)](https://github.com/Wolfi-OwO/woofi-business-os/releases/latest)
+[![CI](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Wolfi-OwO/kontor?label=release&color=blue)](https://github.com/Wolfi-OwO/kontor/releases/latest)
 ![License](https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey.svg)
-![Visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Wolfi-OwO/Wolfi-OwO/main/traffic/badges/woofi-business-os.json)
+![Visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Wolfi-OwO/Wolfi-OwO/main/traffic/badges/kontor.json)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
@@ -77,14 +77,14 @@ wireframes/ mockups/ prototypes/   earlier frontend stages
 ```
 docker compose up -d                       # local Postgres on port 55440
 cd application && npm install
-docker exec woofi-business-os-postgres-1 psql -U bos -c "CREATE DATABASE bos_test"
+docker exec kontor-postgres-1 psql -U bos -c "CREATE DATABASE bos_test"
 npm run migrate
-OWNER_EMAIL=me@example.com OWNER_PASSWORD='twelve+ characters' npm run create-owner -w @bos/api
+OWNER_EMAIL=me@example.com OWNER_PASSWORD='twelve+ characters' npm run create-owner -w @kontor/api
 npm run dev:api                            # API on :8080
-npm run dev -w @bos/frontend               # UI on :5180, proxies /api
+npm run dev -w @kontor/frontend               # UI on :5180, proxies /api
 npm test
 ```
-A throwaway demo with clearly fake data: create a database whose name contains `demo`, then `DATABASE_URL=postgres://bos:bos_local_only@localhost:55440/bos_demo npm run seed-demo -w @bos/api`. It signs in as `demo@woofi.test`. The seed refuses to run against any other database.
+A throwaway demo with clearly fake data: create a database whose name contains `demo`, then `DATABASE_URL=postgres://bos:bos_local_only@localhost:55440/bos_demo npm run seed-demo -w @kontor/api`. It signs in as `demo@woofi.test`. The seed refuses to run against any other database.
 
 Production: `docker-compose.prod.yml` runs the app and its own Postgres. Set `POSTGRES_PASSWORD`, put TLS in front. Fill in Settings before issuing the first invoice, and have an accountant check the template.
 
