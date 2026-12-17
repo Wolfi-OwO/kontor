@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.21.2 - 2026-12-17
+- An end-to-end suite (`npm run e2e` in `application/`) signs into a demo instance, opens every page and a lead, checks that writes and export are refused for the viewer, and checks the tooltip and command palette. It runs against the public demo by default.
+
 ## 0.21.1 - 2026-12-17
 - The frontend has component tests (Empty, Skeleton, Steps, Chips, the delete confirmation dialog and the tooltip) that run in CI with the rest.
 
