@@ -127,7 +127,7 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
     useEffect(() => { if (params.get('login_error')) setErr('That account is not allowed to sign in here.'); }, []);
     return (
         <div className="login">
-            <div className="login-split">
+            <main className="login-split">
                 <aside className="login-pitch" aria-hidden="false">
                     <div className="brand"><Mark />Kontor</div>
                     <div>
@@ -162,7 +162,7 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
                         </div>
                     )}
                 </form>
-            </div>
+            </main>
             <Footer />
         </div>
     );
