@@ -9,10 +9,21 @@ export function Pipeline() {
     const [leads, setLeads] = useState<any[] | null>(null);
     const [over, setOver] = useState('');
     const [dragging, setDragging] = useState(false);
+    const [picking, setPicking] = useState(false);
+    const [picked, setPicked] = useState<Set<string>>(new Set());
     const [params] = useSearchParams();
     const [adding, setAdding] = useState(params.get('add') === '1');
     const load = useCallback(() => api('/leads').then(setLeads), []);
     useEffect(() => { load(); }, [load]);
+    const stopPicking = () => { setPicking(false); setPicked(new Set()); };
+    const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+    /** Runs one request per lead and reports the outcome once; a failure on one lead (e.g. one with invoices) does not stop the rest. */
+    const bulk = async (what: string, run: (id: string) => Promise<unknown>) => {
+        const ids = [...picked]; const res = await Promise.allSettled(ids.map(run));
+        const failed = res.filter((r) => r.status === 'rejected').length;
+        toast(failed ? `${what}: ${ids.length - failed} done, ${failed} failed (${((res.find((r) => r.status === 'rejected') as PromiseRejectedResult).reason as Error).message})` : `${what}: ${ids.length} lead${ids.length === 1 ? '' : 's'}`, failed ? 'error' : 'ok');
+        stopPicking(); load();
+    };
     const drop = async (stage: string, e: React.DragEvent) => {
         e.preventDefault(); setOver(''); setDragging(false);
         if (!leads) return;
@@ -26,6 +37,7 @@ export function Pipeline() {
         <>
             <div className="top"><div><h1>Pipeline</h1><p className="sub">Drag a lead to another stage. Every move is written to the audit log.</p></div>
                 <div className="actions">
+                    <button className={`btn${picking ? ' primary' : ''}`} aria-pressed={picking} onClick={() => (picking ? stopPicking() : setPicking(true))}>{picking ? 'Done selecting' : 'Select'}</button>
                     <a className="btn" href="/api/leads/export.csv" download>Export CSV</a>
                     <label className="btn">Import CSV<input type="file" accept=".csv,text/csv" hidden onChange={async (e) => {
                         const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
@@ -36,6 +48,13 @@ export function Pipeline() {
                     }} /></label>
                     <button className="btn primary" onClick={() => setAdding(!adding)}>Add lead</button></div></div>
             {adding && <AddLead onDone={() => { setAdding(false); load(); }} />}
+            {picking && (
+                <div className="bulkbar" role="region" aria-label="Selected leads">
+                    <b>{picked.size} selected</b>
+                    {picked.size > 0 && <Select aria-label="Move selected leads to" value="" onChange={(e) => { const st = e.target.value; if (st) void bulk(`Moved to ${STAGES.find(([k]) => k === st)?.[1]}`, (id) => api(`/leads/${id}/move`, { method: 'POST', body: { stage: st, position: 0 } })); }}>
+                        <option value="">Move to…</option>{STAGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</Select>}
+                    {picked.size > 0 && <ConfirmButton label="Delete" title={`Delete ${picked.size} lead${picked.size === 1 ? '' : 's'}?`} body="They, their notes, findings and proposals are removed for good. Leads with invoices or projects are kept for your books." onConfirm={() => bulk('Deleted', (id) => api(`/leads/${id}`, { method: 'DELETE' }))} />}
+                </div>)}
             {!leads ? <Skeleton rows={5} /> : leads.length === 0 && !adding ? <Empty>No leads yet. Use <Link to="/discover">Discover leads</Link> or add one by hand.</Empty> : (
                 <div className={`board${dragging ? ' dragging' : ''}`}>
                     {STAGES.map(([key, label]) => {
@@ -44,8 +63,8 @@ export function Pipeline() {
                             <div key={key} className={`col${over === key ? ' over' : ''}${items.length === 0 ? ' rail' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(key); }} onDragLeave={() => setOver('')} onDrop={(e) => drop(key, e)}>
                                 <div className="h"><span>{label}</span><span className="mono">{items.length}</span></div>
                                 {items.map((l) => (
-                                    <Link key={l.id} to={`/leads/${l.id}`} className="card" draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', l.id); setDragging(true); }} onDragEnd={() => setDragging(false)}>
-                                        <b>{l.name}</b>
+                                    <Link key={l.id} to={`/leads/${l.id}`} className={`card${picked.has(l.id) ? ' picked' : ''}`} aria-pressed={picking ? picked.has(l.id) : undefined} onClick={(e) => { if (picking) { e.preventDefault(); toggle(l.id); } }} draggable={!picking} onDragStart={(e) => { e.dataTransfer.setData('text/plain', l.id); setDragging(true); }} onDragEnd={() => setDragging(false)}>
+                                        <b>{picking && <input type="checkbox" className="pick" checked={picked.has(l.id)} readOnly tabIndex={-1} aria-hidden />}{l.name}</b>
                                         <div className="small">{[l.industry, l.city].filter(Boolean).join(' · ')}</div>
                                         <div className="meta">
                                             {l.effective_score !== null ? <span className={`score ${l.effective_score >= 80 ? 'hot' : l.effective_score >= 60 ? 'high' : l.effective_score < 30 ? 'low' : ''}`} title="Lead score, open the lead for the reasons">{l.effective_score}</span> : <span>not scored</span>}
