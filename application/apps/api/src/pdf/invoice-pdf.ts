@@ -1,4 +1,4 @@
-import { computeTotals } from '@bos/shared';
+import { computeTotals } from '@kontor/shared';
 import { ACCENT, INK, MUTED, TINT, BAND, M, addressLines, dateAT, drawQr, epcQr, euro, footer, header, label, newDocument, rule, tableHead, toBuffer, width } from './kit.ts';
 
 export interface InvoiceData {

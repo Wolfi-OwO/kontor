@@ -9,7 +9,7 @@ COPY application/apps/api/package.json apps/api/
 COPY application/apps/frontend/package.json apps/frontend/
 RUN npm ci
 COPY application/ .
-RUN npm run build -w @bos/frontend
+RUN npm run build -w @kontor/frontend
 
 FROM ${NODE_IMAGE}
 WORKDIR /app
@@ -21,4 +21,4 @@ USER node
 EXPOSE 8080
 HEALTHCHECK CMD wget -qO- http://127.0.0.1:8080/livez || exit 1
 # Migrations are idempotent and run on every start; the API only listens once they succeeded.
-CMD ["sh", "-c", "npm run migrate -w @bos/api && npm run start -w @bos/api"]
+CMD ["sh", "-c", "npm run migrate -w @kontor/api && npm run start -w @kontor/api"]

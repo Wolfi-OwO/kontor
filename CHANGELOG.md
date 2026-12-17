@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.1 - 2026-12-17
+- Renamed the repository to Kontor (github.com/Wolfi-OwO/kontor), the npm workspace scope to @kontor and the container image to ghcr.io/wolfi-owo/kontor. Releases publish the image under the old name as well until the server's compose file is switched over.
+
 ## 0.17.0 - 2026-12-17
 - Delete for tasks (lead page), time entries (project page) and draft invoices. Drafts have no number yet, so deleting one leaves no gap; issued invoices still refuse deletion and are cancelled with a credit note. Time entry and draft deletions are audit-logged.
 - The credit-note button uses the styled confirmation dialog instead of the browser's own.

@@ -10,7 +10,7 @@ function required(name: string, fallback?: string): string {
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
 
 export const config = {
-    buildInfo: { name: 'kontor', version: `v${pkg.version}`, revision: process.env.BUILD_REVISION || 'dev', buildDate: process.env.BUILD_DATE || undefined, repositoryUrl: 'https://github.com/Wolfi-OwO/woofi-business-os', ...(process.env.DEMO_MODE === '1' ? { demo: true } : {}) },
+    buildInfo: { name: 'kontor', version: `v${pkg.version}`, revision: process.env.BUILD_REVISION || 'dev', buildDate: process.env.BUILD_DATE || undefined, repositoryUrl: 'https://github.com/Wolfi-OwO/kontor', ...(process.env.DEMO_MODE === '1' ? { demo: true } : {}) },
     port: Number(process.env.PORT) || 8080,
     databaseUrl: required('DATABASE_URL', 'postgres://bos:bos_local_only@localhost:55440/bos'),
     /** A demo instance runs on its own database with fictional data: one-click read-only sign-in, no password or provider sign-in. */

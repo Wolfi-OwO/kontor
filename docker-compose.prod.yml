@@ -1,7 +1,7 @@
 # Production shape: the app and its own Postgres. Put Caddy (or any TLS proxy) in front, same as the other stacks.
 services:
   app:
-    image: ${BOS_IMAGE:-woofi-business-os:latest}
+    image: ${BOS_IMAGE:-kontor:latest}
     build: { context: ., dockerfile: Dockerfile }
     restart: unless-stopped
     environment:

@@ -38,7 +38,7 @@ const PROVIDERS: Record<ProviderId, Provider> = {
     github: {
         authUrl: 'https://github.com/login/oauth/authorize', tokenUrl: 'https://github.com/login/oauth/access_token', scope: 'read:user user:email', pkce: false,
         async identity(token, f) {
-            const h = { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'woofi-business-os' };
+            const h = { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'kontor' };
             const u = await json(await f('https://api.github.com/user', { headers: h }), 'GitHub user');
             const res = await f('https://api.github.com/user/emails', { headers: h });
             const list = (res.ok ? await res.json() : []) as { email: string; primary: boolean; verified: boolean }[];
