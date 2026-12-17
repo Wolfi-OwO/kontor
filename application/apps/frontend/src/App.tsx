@@ -27,11 +27,23 @@ const NAV: { group: string; items: [string, string, string, string?][] }[] = [
     { group: 'System', items: [['/automations', 'Automations', 'bolt'], ['/settings', 'Settings', 'gear'], ['/feedback', 'Feedback', 'mail'], ['/audit', 'Audit log', 'shield']] },
 ];
 
+const SCHEMES = [
+    { id: 'pine', label: 'Pine', swatch: '#1f4d3a' },
+    { id: 'ink', label: 'Ink', swatch: '#243a6b' },
+    { id: 'claret', label: 'Claret', swatch: '#6e1f31' },
+    { id: 'bronze', label: 'Bronze', swatch: '#7a5a1c' },
+    { id: 'graphite', label: 'Graphite', swatch: '#2c3138' },
+    { id: 'aubergine', label: 'Aubergine', swatch: '#4a2d63' },
+];
+
 const COMMANDS: Command[] = [
     { label: 'New invoice', to: '/invoices/new', icon: 'plus', hint: 'Action' },
     { label: 'Add lead', to: '/pipeline?add=1', icon: 'plus', hint: 'Action' },
     { label: 'Find leads nearby', to: '/discover', icon: 'search', hint: 'Action' },
     ...NAV.flatMap((g) => g.items.filter((i) => !i[3]).map(([to, label, icon]) => ({ label, to, icon, hint: g.group }))),
+    { label: 'Toggle light or dark theme', icon: 'sun', hint: 'Appearance', run: () => dispatchEvent(new CustomEvent('bos-appearance', { detail: { toggle: true } })) },
+    ...SCHEMES.map((s) => ({ label: `Colour scheme: ${s.label}`, icon: 'sun', hint: 'Appearance', run: () => dispatchEvent(new CustomEvent('bos-appearance', { detail: { scheme: s.id } })) })),
+    { label: 'Send feedback', icon: 'mail', hint: 'Action', run: () => dispatchEvent(new Event('open-feedback')) },
 ];
 
 export function App() {
@@ -155,18 +167,14 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
 }
 
 /** Light or dark, plus one of a few curated schemes. No free colour slider: every combination here was chosen to keep contrast and feel. */
-const SCHEMES = [
-    { id: 'pine', label: 'Pine', swatch: '#1f4d3a' },
-    { id: 'ink', label: 'Ink', swatch: '#243a6b' },
-    { id: 'claret', label: 'Claret', swatch: '#6e1f31' },
-    { id: 'bronze', label: 'Bronze', swatch: '#7a5a1c' },
-    { id: 'graphite', label: 'Graphite', swatch: '#2c3138' },
-    { id: 'aubergine', label: 'Aubergine', swatch: '#4a2d63' },
-];
 function Picker() {
     const [theme, setTheme] = useState(() => localStorage.getItem('bos-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
     const [scheme, setScheme] = useState(() => { const s = localStorage.getItem('bos-scheme'); return SCHEMES.some((x) => x.id === s) ? s! : 'pine'; });
     const first = useRef(true);
+    useEffect(() => {
+        const on = (e: Event) => { const d = (e as CustomEvent).detail; if (d.toggle) setTheme((t) => (t === 'dark' ? 'light' : 'dark')); if (d.scheme) setScheme(d.scheme); };
+        addEventListener('bos-appearance', on); return () => removeEventListener('bos-appearance', on);
+    }, []);
     useEffect(() => { const r = document.documentElement; const animate = !first.current; first.current = false; if (animate) r.classList.add('theming'); const t = setTimeout(() => r.classList.remove('theming'), 360); r.dataset.theme = theme; document.documentElement.dataset.scheme = scheme; localStorage.setItem('bos-theme', theme); localStorage.setItem('bos-scheme', scheme); return () => clearTimeout(t); }, [theme, scheme]);
     return (
         <div className="picker" role="group" aria-label="Appearance">

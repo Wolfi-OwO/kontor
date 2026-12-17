@@ -9,6 +9,7 @@ export function FeedbackButton() {
     const [reason, setReason] = useState('');
     const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
     const [msg, setMsg] = useState('');
+    useEffect(() => { const open = () => ref.current?.showModal(); addEventListener('open-feedback', open); return () => removeEventListener('open-feedback', open); }, []);
     useEffect(() => { if (state === 'done') { const t = setTimeout(() => { ref.current?.close(); setState('idle'); setUse(null); setReason(''); }, 2200); return () => clearTimeout(t); } }, [state]);
     const ready = use !== null && reason.trim().length >= 5 && state !== 'sending';
     async function send(e: React.FormEvent) {
