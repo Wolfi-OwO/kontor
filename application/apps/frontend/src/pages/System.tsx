@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.ts';
 import { Skeleton, Empty } from '../ui.tsx';
@@ -47,15 +47,15 @@ export function AuditLog() {
             </div>
             {!rows ? <Skeleton rows={6} /> : rows.length === 0 ? <Empty>Nothing matches.</Empty> : (<>
                 <table className="stack"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Entity</th><th /></tr></thead><tbody>
-                    {rows.map((r) => <>
-                        <tr key={r.id}>
+                    {rows.map((r) => <Fragment key={r.id}>
+                        <tr>
                             <td className="mono" data-label="When">{when(r.at)}</td><td data-label="Who">{r.actor_label}</td>
                             <td className="primary"><b>{r.action}</b></td>
                             <td data-label="Entity">{href(r.entity, r.entity_id) ? <Link to={href(r.entity, r.entity_id)!}>{r.entity}</Link> : r.entity}</td>
                             <td className="num"><button className="btn" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>Detail</button></td>
                         </tr>
-                        {open === r.id && <tr key={`${r.id}d`} className="detailrow"><td colSpan={5}><pre className="json">{JSON.stringify(r.detail, null, 2)}</pre></td></tr>}
-                    </>)}
+                        {open === r.id && <tr className="detailrow"><td colSpan={5}><pre className="json">{JSON.stringify(r.detail, null, 2)}</pre></td></tr>}
+                    </Fragment>)}
                 </tbody></table>
                 {more && <p style={{ marginTop: 16 }}><button className="btn" onClick={() => void next()}>Load older entries</button></p>}</>)}
         </>

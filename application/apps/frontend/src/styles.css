@@ -522,3 +522,6 @@ dialog.fb::backdrop { background: color-mix(in srgb, var(--text) 38%, transparen
 .fb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); max-width: 70ch; }
 .fb-list li { padding: var(--s4); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); display: grid; gap: var(--s2); justify-items: start; }
 .fb-list p { margin: 0; line-height: 1.5; } .fb-list small { color: var(--muted); }
+
+/* Must come after the base .app-footer rule: on phones there is one column, and the desktop column-2 placement stretched the footer over the whole page. */
+@media (max-width: 900px) { .shell > .app-footer { grid-column: 1; } }
