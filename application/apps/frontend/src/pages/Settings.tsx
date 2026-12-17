@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.ts';
-import { Skeleton, Select } from '../ui.tsx';
+import { Skeleton, Select, ConfirmButton } from '../ui.tsx';
 
 type Field = [string, string, boolean?];
 const SECTIONS: { title: string; note: string; fields: Field[] }[] = [
@@ -43,6 +43,33 @@ export function SettingsPage() {
                 </fieldset>
                 <div className="savebar"><button className="btn primary">Save settings</button>{err && <p className="err" role="alert">{err}</p>}{saved && <p className="ok" role="status">Saved.</p>}</div>
             </form>
+            <SessionsCard />
         </>
+    );
+}
+
+interface Sess { createdAt: string; expiresAt: string; current: boolean }
+
+/** Where this account is signed in, and one button to end all the others. */
+export function SessionsCard() {
+    const [list, setList] = useState<Sess[] | null>(null);
+    const load = () => api<Sess[]>('/auth/sessions').then(setList).catch(() => setList(null));
+    useEffect(() => { void load(); }, []);
+    if (!list) return null;
+    const others = list.filter((s) => !s.current).length;
+    return (
+        <fieldset className="fieldset">
+            <legend><div className="cap"><h2>Sign-in sessions</h2><p>Browsers and devices that are signed in to this account right now.</p></div></legend>
+            <div className="fields">
+                <ul className="sess">
+                    {list.map((s, i) => <li key={i}><span>{s.current ? 'This browser' : 'Another browser or device'}</span><small>since {new Date(s.createdAt).toLocaleString('de-AT', { dateStyle: 'medium', timeStyle: 'short' })}</small></li>)}
+                </ul>
+                {others > 0 && (
+                    <ConfirmButton label={`Sign out ${others} other ${others === 1 ? 'session' : 'sessions'}`} confirmLabel="Sign out" title="Sign out all other sessions?"
+                        body="Every other browser and device has to sign in again. This one stays signed in." done="Other sessions signed out"
+                        onConfirm={async () => { await api('/auth/sessions/revoke-others', { method: 'POST' }); await load(); }} />
+                )}
+            </div>
+        </fieldset>
     );
 }
