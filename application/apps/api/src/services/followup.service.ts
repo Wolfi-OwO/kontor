@@ -7,6 +7,7 @@ export interface FollowUp {
     reason: string;   // the measured fact behind the flag, shown next to it
     href: string;
     since: string | null;
+    taskId?: string;   // set for task reminders so they can be finished or snoozed
 }
 
 const RANK = { high: 0, medium: 1, low: 2 } as const;
@@ -36,7 +37,7 @@ export async function list(): Promise<FollowUp[]> {
     for (const r of inv.rows) out.push({ kind: 'invoice_overdue', priority: r.late > 14 ? 'high' : 'medium', title: `${r.number} · ${r.name}`, reason: `Payment was due ${days(r.late)} ago.`, href: `/invoices/${r.id}`, since: r.due_date });
     for (const r of stale.rows) out.push({ kind: 'proposal_stale', priority: r.quiet > 10 ? 'high' : 'medium', title: `${r.title}`, reason: `${r.name} has not answered in ${days(r.quiet)}.`, href: `/proposals/${r.id}`, since: null });
     for (const r of exp.rows) out.push({ kind: 'proposal_expiring', priority: r.left_days <= 2 ? 'high' : 'medium', title: r.title, reason: r.left_days === 0 ? 'Offer expires today.' : `Offer expires in ${days(r.left_days)}.`, href: `/proposals/${r.id}`, since: null });
-    for (const r of tasks.rows) out.push({ kind: 'task_due', priority: r.late > 0 ? 'medium' : 'low', title: r.title, reason: r.late > 0 ? `Task is ${days(r.late)} late.` : 'Task is due today.', href: r.lead_id ? `/leads/${r.lead_id}` : '/pipeline', since: r.due_at });
+    for (const r of tasks.rows) out.push({ kind: 'task_due', priority: r.late > 0 ? 'medium' : 'low', title: r.title, reason: r.late > 0 ? `Task is ${days(r.late)} late.` : 'Task is due today.', href: r.lead_id ? `/leads/${r.lead_id}` : '/pipeline', since: r.due_at, taskId: r.id });
     for (const r of idle.rows) out.push({ kind: 'lead_idle', priority: 'low', title: r.name, reason: `Stage "${String(r.stage).replace(/_/g, ' ')}" unchanged for ${days(r.quiet)}.`, href: `/leads/${r.id}`, since: null });
     return out.sort((a, b) => RANK[a.priority] - RANK[b.priority]);
 }
