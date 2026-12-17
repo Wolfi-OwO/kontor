@@ -576,3 +576,5 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2);
 /* Appearance control on pages outside the signed-in shell (sign-in, legal, demo entry). */
 .corner-picker { position: fixed; top: 12px; right: 16px; z-index: 20; }
 .corner-picker .picker { padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+
+.export-btn { justify-self: start; align-self: start; }

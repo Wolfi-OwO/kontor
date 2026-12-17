@@ -20,6 +20,7 @@ router.get('/auth/me', requireAuth, auth.me);
 router.get('/dashboard', requireAuth, app.getDashboard);
 router.get('/settings', requireAuth, app.getSettings);
 router.put('/settings', requireAuth, app.putSettings);
+router.get('/export.json', requireAuth, app.exportData);
 
 import * as crm from '../handlers/crm.handlers.ts';
 /** Public on purpose: the footer shows it on the sign-in page too. */
