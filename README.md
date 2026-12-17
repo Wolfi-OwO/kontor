@@ -8,7 +8,7 @@ One quiet place for a single owner: a lead pipeline, proposals that follow a web
 **[os.woofi-developments.at](https://os.woofi-developments.at)** · a private instance, sign-in required
 
 [![CI](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v0.21.1-blue.svg)](https://github.com/Wolfi-OwO/kontor/releases/latest)
+[![Release](https://img.shields.io/badge/release-v0.21.2-blue.svg)](https://github.com/Wolfi-OwO/kontor/releases/latest)
 [![License: All rights reserved](https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey.svg)](#license)
 ![Visibility](https://img.shields.io/badge/repository-private-informational.svg)
 
@@ -88,6 +88,7 @@ OWNER_EMAIL=me@example.com OWNER_PASSWORD='twelve+ characters' npm run create-ow
 npm run dev:api                            # API on :8080
 npm run dev -w @kontor/frontend               # UI on :5180, proxies /api
 npm test
+npm run e2e                                # browser flows against the public demo (E2E_URL=... for another instance)
 ```
 A throwaway demo with clearly fake data: create a database whose name contains `demo`, then `DATABASE_URL=postgres://bos:bos_local_only@localhost:55440/bos_demo npm run seed-demo -w @kontor/api`. It signs in as `demo@woofi.test`. The seed refuses to run against any other database.
 

@@ -3,12 +3,21 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "workspaces": ["packages/*", "apps/*"],
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev:api": "npm run dev -w @kontor/api",
     "migrate": "npm run migrate -w @kontor/api",
     "test": "npm test -ws --if-present",
-    "typecheck": "npm run typecheck -ws --if-present"
+    "typecheck": "npm run typecheck -ws --if-present",
+    "e2e": "node e2e/demo.e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
   }
 }
