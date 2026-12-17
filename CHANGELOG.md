@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 - 2026-12-17
+- Delete for tasks (lead page), time entries (project page) and draft invoices. Drafts have no number yet, so deleting one leaves no gap; issued invoices still refuse deletion and are cancelled with a credit note. Time entry and draft deletions are audit-logged.
+- The credit-note button uses the styled confirmation dialog instead of the browser's own.
+
 ## 0.16.0 - 2026-12-17
 - Pipeline: a Select mode picks several leads at once, then moves them to a stage or deletes them. A lead that cannot be deleted (it has invoices or projects) fails alone and the rest still go through, with one summary message.
 

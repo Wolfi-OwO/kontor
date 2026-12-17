@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, eur } from '../api.ts';
-import { Skeleton, Select, Empty } from '../ui.tsx';
+import { Skeleton, Select, Empty, ConfirmButton } from '../ui.tsx';
 
 const STATUS: [string, string][] = [['planned', 'Planned'], ['in_progress', 'In progress'], ['waiting_for_customer', 'Waiting for customer'], ['review', 'Review'], ['completed', 'Completed'], ['cancelled', 'Cancelled']];
 const hours = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')} h`;
@@ -67,7 +67,7 @@ export function ProjectDetail() {
                         <label className="f" style={{ flex: '0 0 90px' }}><span>Minutes</span><input value={min} onChange={(e) => setMin(e.target.value)} inputMode="numeric" required /></label>
                         <label className="f"><span>Note</span><input value={note} onChange={(e) => setNote(e.target.value)} /></label>
                         <button className="btn primary" style={{ flex: '0 0 auto' }}>Add</button></form>
-                    {p.time.length === 0 ? <Empty>No time tracked.</Empty> : <table><tbody>{p.time.map((t: any) => <tr key={t.id}><td className="mono small">{dateAT(t.started_at)}</td><td>{t.note || <span className="muted">–</span>}</td><td className="num">{hours(t.minutes)}</td></tr>)}</tbody></table>}
+                    {p.time.length === 0 ? <Empty>No time tracked.</Empty> : <table><tbody>{p.time.map((t: any) => <tr key={t.id}><td className="mono small">{dateAT(t.started_at)}</td><td>{t.note || <span className="muted">–</span>}</td><td className="num">{hours(t.minutes)}</td><td className="row-actions"><ConfirmButton label="Delete" title="Delete this time entry?" body="It is removed from the project total. Invoices already drafted keep their own figures." done="Time entry deleted" onConfirm={() => run(() => api(`/time-entries/${t.id}`, { method: 'DELETE' }))} /></td></tr>)}</tbody></table>}
                 </aside>
             </div>
         </>
