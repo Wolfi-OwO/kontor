@@ -4,6 +4,7 @@ import { api, setCsrf } from './api.ts';
 import { Icon, Mark, Palette, ProviderIcon, type Command } from './ui.tsx';
 import { useLocation } from 'react-router-dom';
 import { Footer } from './Footer.tsx';
+import { FeedbackPage } from './pages/Feedback.tsx';
 import { Impressum, Privacy } from './pages/Legal.tsx';
 import { Dashboard } from './pages/Dashboard.tsx';
 import { Discover } from './pages/Discover.tsx';
@@ -23,7 +24,7 @@ const NAV: { group: string; items: [string, string, string, string?][] }[] = [
     { group: 'Projects', items: [['/projects', 'Projects & time', 'folder']] },
     { group: 'Finance', items: [['/invoices', 'Invoices', 'invoice'], ['/payments', 'Payments & receipts', 'coin']] },
     { group: 'Communication', items: [['/followups', 'Follow-ups', 'bell']] },
-    { group: 'System', items: [['/automations', 'Automations', 'bolt'], ['/settings', 'Settings', 'gear'], ['/audit', 'Audit log', 'shield']] },
+    { group: 'System', items: [['/automations', 'Automations', 'bolt'], ['/settings', 'Settings', 'gear'], ['/feedback', 'Feedback', 'mail'], ['/audit', 'Audit log', 'shield']] },
 ];
 
 const COMMANDS: Command[] = [
@@ -86,6 +87,7 @@ export function App() {
                     <Route path="/projects" element={<Projects />} />
                     <Route path="/projects/:id" element={<ProjectDetail />} />
                     <Route path="/assistant" element={<Assistant />} />
+                    <Route path="/feedback" element={<FeedbackPage />} />
                     <Route path="/audit" element={<AuditLog />} />
                     <Route path="/activity" element={<Activity />} />
                     <Route path="/automations" element={<Automations />} />
