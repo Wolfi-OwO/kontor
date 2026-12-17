@@ -604,3 +604,27 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2);
 .spark .b:not(.now) i { background: color-mix(in srgb, var(--c-finance) 55%, var(--surface-2)); } .spark .b.now i { background: var(--c-finance); }
 .hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--on-accent) 38%, transparent); }
 .hero .spark .b.now i { background: var(--on-accent); }
+
+/* Discover: form controls share one baseline, and the page explains itself before the first search. */
+.check { flex: 0 0 auto !important; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 8px; color: var(--text); cursor: pointer; white-space: nowrap; }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--warm); }
+.check:hover { border-color: var(--accent); }
+.how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+.how li { display: grid; gap: 6px; padding: var(--s5); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); align-content: start; }
+.how i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font: 600 13px var(--mono); font-style: normal; margin-bottom: 6px; }
+.how li:nth-child(1) i { background: color-mix(in srgb, var(--c-overview) 18%, transparent); color: var(--c-overview); }
+.how li:nth-child(2) i { background: color-mix(in srgb, var(--c-sales) 18%, transparent); color: var(--c-sales); }
+.how li:nth-child(3) i { background: color-mix(in srgb, var(--c-finance) 18%, transparent); color: var(--c-finance); }
+.how b { font-weight: 600; font-size: 15px; } .how span { color: var(--muted); font-size: 14px; }
+@media (max-width: 800px) { .how { grid-template-columns: 1fr; } }
+form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn { height: 40px; min-height: 40px; box-sizing: border-box; }
+
+/* Round two of the review: visible switches, readable assistant chips, an info tag for work in progress. */
+.tag.info { color: var(--c-projects); background: color-mix(in srgb, var(--c-projects) 16%, var(--surface)); }
+[data-theme='light'] .tag.info { color: color-mix(in srgb, var(--c-projects) 80%, var(--text)); }
+.switch { background: color-mix(in srgb, var(--text) 14%, var(--surface)); border-color: var(--line-2); }
+.switch i { background: color-mix(in srgb, var(--text) 70%, var(--surface)); }
+.switch.on { background: var(--c-finance); border-color: var(--c-finance); } .switch.on i { background: #fff; }
+.chat .starter .chips button { color: var(--text); border-color: var(--line-2); background: var(--surface-2); }
+.chat .starter .chips button:nth-child(4n+1):hover { border-color: var(--c-overview); } .chat .starter .chips button:nth-child(4n+2):hover { border-color: var(--c-finance); }
+.chat .starter .chips button:nth-child(4n+3):hover { border-color: var(--c-sales); } .chat .starter .chips button:nth-child(4n):hover { border-color: var(--c-projects); }
