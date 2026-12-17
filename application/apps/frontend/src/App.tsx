@@ -58,7 +58,7 @@ export function App() {
                     {NAV.map((g) => (
                         <div className="nav-group" key={g.group}>
                             <div className="small">{g.group}</div>
-                            {g.items.map(([to, label, icon, soon]) => (
+                            {g.items.filter(([to]) => to !== '/feedback' || user.role !== 'viewer').map(([to, label, icon, soon]) => (
                                 <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} /><span>{label}</span>{soon && <span className="soon" title="Planned, see documentation/roadmap.md">{soon}</span>}</NavLink>
                             ))}
                         </div>
