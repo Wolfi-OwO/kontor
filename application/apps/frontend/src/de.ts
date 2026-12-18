@@ -1,5 +1,6 @@
 /* German strings, keyed by the English text. Server-supplied sentences that carry numbers or names are matched by dePatterns. */
 export const de: Record<string, string> = {
+ "Example: one customer from lead to payment": "Beispiel: ein Kunde vom Interessenten bis zur Zahlung",
  "Customer link": "Kundenlink",
  "Anyone with the link can read this proposal and download the PDF, nothing else. It is not indexed by search engines.": "Wer den Link hat, kann dieses Angebot lesen und das PDF herunterladen, sonst nichts. Suchmaschinen indexieren ihn nicht.",
  "Link copied": "Link kopiert",
