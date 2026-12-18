@@ -5,12 +5,17 @@
 **Find local businesses, write the _offer_, run the project and send the invoice.**
 One quiet place for a single owner: a lead pipeline, proposals that follow a website analysis, time tracking and Austrian invoices that cannot be edited after issue.
 
-**[kontor.woofi-developments.at](https://kontor.woofi-developments.at)** · a private instance, sign-in required
+**[Try the live demo — kontor.woofi-developments.at/demo](https://kontor.woofi-developments.at/demo)** · fictional data, nothing is saved. The owner's instance sits behind sign-in at the same address.
 
 [![CI](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v0.24.2-blue.svg)](https://github.com/Wolfi-OwO/kontor/releases/latest)
+[![Security](https://github.com/Wolfi-OwO/kontor/actions/workflows/security.yml/badge.svg)](https://github.com/Wolfi-OwO/kontor/actions/workflows/security.yml)
+[![Release](https://img.shields.io/github/v/release/Wolfi-OwO/kontor?label=release&color=blue)](https://github.com/Wolfi-OwO/kontor/releases/latest)
 [![License: All rights reserved](https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey.svg)](#license)
-![Visibility](https://img.shields.io/badge/repository-private-informational.svg)
+![Visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Wolfi-OwO/Wolfi-OwO/main/traffic/badges/kontor.json)
+
+[![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
+[![Open issues](https://img.shields.io/github/issues/Wolfi-OwO/kontor)](https://github.com/Wolfi-OwO/kontor/issues)
+[![Last commit](https://img.shields.io/github/last-commit/Wolfi-OwO/kontor)](https://github.com/Wolfi-OwO/kontor/commits/main)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
@@ -121,4 +126,4 @@ To run the public-demo variant, set `DEMO_MODE=1` on an API that points at the s
 Sessions are random tokens hashed in the database, every write needs a CSRF header, passwords use scrypt, and issued invoices and the audit log are immutable by database trigger. Details in `documentation/security-and-compliance.md`.
 
 ## License
-All rights reserved. The repository is private.
+All rights reserved. The source is public to read; it is not licensed for reuse.
