@@ -740,3 +740,16 @@ img.avatar.photo { object-fit: cover; background: var(--surface-2, var(--line));
 .how li:nth-child(1) i { color: color-mix(in srgb, var(--c-overview) 80%, var(--text)); }
 .how li:nth-child(2) i { color: color-mix(in srgb, var(--c-sales) 80%, var(--text)); }
 .how li:nth-child(3) i { color: color-mix(in srgb, var(--c-finance) 80%, var(--text)); }
+
+/* Print: the page's content on white paper. Navigation, account menu, footer, notices and action buttons mean nothing on paper; invoices and proposals are printed from here when the PDF is not wanted. */
+@media print {
+  html, body { background: #fff !important; color: #000 !important; height: auto; }
+  .side, .topbar, .backdrop, .app-footer, .toasts, .account, .account-pill, .corner-picker, .demo-note, .searchbtn, .feedback-fab, .shortcuts, [role='dialog'], .page-actions, .row-actions, .btn, button, .chips, form { display: none !important; }
+  .shell { display: block !important; padding: 0 !important; }
+  .main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  * { color: #000 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; }
+  .card, .box, table, tr, .panel { break-inside: avoid; border-color: #999 !important; }
+  a { text-decoration: none; }
+  th { border-bottom: 1px solid #000 !important; }
+  .tag, .pill, .badge { border: 1px solid #555 !important; }
+}
