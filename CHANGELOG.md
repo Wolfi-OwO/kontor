@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.1 - 2026-12-18
+- Settings no longer asks the demo viewer for the owner-only session list (a 403 in the console on every visit).
+- The three money tiles on Invoices stack on phones up to 480 px; on a 360 px screen the Overdue tile stuck out 20 px past the edge.
+- The sidebar height uses `dvh`, so it no longer slides under the address bar on mobile Safari.
+
 ## 0.23.0 - 2026-12-17
 - The profile picture from Google, Microsoft or GitHub is saved at sign-in (per provider, in the database, never hot-linked) and shown in the account menu; initials stay as the fallback. Only provider hosts are fetched, images only, 1 MB at most, and a missing picture never blocks the sign-in. Microsoft only hands over a picture when the account has one.
 - Google sign-in now also asks for the `profile` scope, which is what carries the picture.
