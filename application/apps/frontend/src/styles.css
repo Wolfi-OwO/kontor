@@ -767,3 +767,6 @@ img.avatar.photo { object-fit: cover; background: var(--surface-2, var(--line));
 .pitch-flow li > span { color: var(--c); }
 .pitch-flow b { display: block; font-size: 14px; font-weight: 600; } .pitch-flow small { display: block; color: var(--muted); font-size: 12.5px; }
 .pitch-flow .tag { font-style: normal; }
+
+/* The next-move block sits directly under the revenue tile now, so it needs the same gap the other blocks have. */
+.today { margin-bottom: var(--s5); }

@@ -49,3 +49,11 @@ Not done. A side-by-side render against Linear, Attio and Stripe is still open (
 | Responsive | 7 | only the phone dashboard was reviewed |
 | Polish | 7 | empty tails on Invoices and Pipeline |
 Average 7.4: below the 8 target. Not at the gate yet.
+
+## Reference comparison, 2026-12-18
+Captured at 1440x900 from the public marketing pages of Linear, Attio, Pipedrive and Stripe Invoicing (their apps are behind sign-in, so only the product shots on those pages were comparable; Notion Calendar was not captured). Claims about their apps rest on those shots only.
+- **Primary action:** Pipedrive (violet button on a green hero), Attio (near-black solid) and Linear (white pill on black) all have exactly one dominant action colour. Kontor's was a pale grey-lavender; now brand orange (v0.26.1).
+- **Chrome:** Linear and Attio keep the sidebar to one quiet hue with a single selected row. Kontor tints icons per feature group on purpose (house colour rule); keep, but the active row must stay the only filled row. It is.
+- **Next move:** Attio's home opens with a prompt ("How do I win my deal...") and Pipedrive's board shows urgency as a tinted card (red = overdue). Kontor's "Needs you today" sat below the fold on a 900 px screen; moved directly under the revenue tile (v0.26.2).
+- **Not copied:** Linear's gradient hero and Attio's soft background glow, both listed AI-look tells in this project's rules.
+- **Still open:** urgency is only a dot colour in Kontor's Needs-you list; Pipedrive-style tinted cards for overdue items would read faster. Candidate for the next round.

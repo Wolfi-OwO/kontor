@@ -45,22 +45,6 @@ export function Dashboard() {
                 </div>
             </section>
 
-            <section className="groups" aria-label={t('Figures')}>
-                <div><h2>{t('Money')}</h2><ul className="ledger">
-                    <li><span>{t('Outstanding')}</span><span>{eur(k.outstandingCents)}</span></li>
-                    <li className={k.overdueInvoices ? 'warn' : ''}><span>{t('Overdue invoices')}</span><span>{k.overdueInvoices}</span></li>
-                    <li><span>{t('Average project')}</span><span>{eur(k.avgProjectCents)}</span></li></ul></div>
-                <div><h2>{t('Sales')}</h2><ul className="ledger">
-                    <li><span>{t('New leads (30 days)')}</span><span>{k.newLeads30d}</span></li>
-                    <li><span>{t('Qualified leads')}</span><span>{k.qualifiedLeads}</span></li>
-                    <li><span>{t('Open proposals')}</span><span>{k.openProposals}</span></li>
-                    <li><span>{t('Won of closed leads')}</span><span>{t('{a} of {b}', { a: k.wonLeads, b: k.closedLeads })}</span></li></ul></div>
-                <div><h2>{t('Delivery')}</h2><ul className="ledger">
-                    <li><span>{t('Active projects')}</span><span>{k.activeProjects}</span></li>
-                    <li><span>{t('Tasks due')}</span><span>{d.tasks.length}</span></li>
-                    <li><span>{t('Follow-ups')}</span><span>{follow.length}</span></li></ul></div>
-            </section>
-
             <div className="today">
                 <div>
                     <h2>{t('Needs you today')}</h2>
@@ -81,6 +65,22 @@ export function Dashboard() {
                     {d.sources.length === 0 ? <Empty>{t('No leads yet.')}</Empty> : <ul className="ledger">{d.sources.map((s: any) => <li key={s.source}><span>{s.source}</span><span>{s.count}</span></li>)}</ul>}
                 </div>
             </div>
+
+            <section className="groups" aria-label={t('Figures')}>
+                <div><h2>{t('Money')}</h2><ul className="ledger">
+                    <li><span>{t('Outstanding')}</span><span>{eur(k.outstandingCents)}</span></li>
+                    <li className={k.overdueInvoices ? 'warn' : ''}><span>{t('Overdue invoices')}</span><span>{k.overdueInvoices}</span></li>
+                    <li><span>{t('Average project')}</span><span>{eur(k.avgProjectCents)}</span></li></ul></div>
+                <div><h2>{t('Sales')}</h2><ul className="ledger">
+                    <li><span>{t('New leads (30 days)')}</span><span>{k.newLeads30d}</span></li>
+                    <li><span>{t('Qualified leads')}</span><span>{k.qualifiedLeads}</span></li>
+                    <li><span>{t('Open proposals')}</span><span>{k.openProposals}</span></li>
+                    <li><span>{t('Won of closed leads')}</span><span>{t('{a} of {b}', { a: k.wonLeads, b: k.closedLeads })}</span></li></ul></div>
+                <div><h2>{t('Delivery')}</h2><ul className="ledger">
+                    <li><span>{t('Active projects')}</span><span>{k.activeProjects}</span></li>
+                    <li><span>{t('Tasks due')}</span><span>{d.tasks.length}</span></li>
+                    <li><span>{t('Follow-ups')}</span><span>{follow.length}</span></li></ul></div>
+            </section>
         </>
     );
 }
