@@ -3,3 +3,6 @@ node_modules
 dist
 coverage
 *.pdf
+
+# Auto-written session notes hold prompts and file lists; they stay local.
+.caos/sessions/
