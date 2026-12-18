@@ -3,6 +3,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { Link } from 'react-router-dom';
 import { Icon } from './ui.tsx';
 import { setPref, usePref, type ThemePref } from './theme.ts';
+import { t, getLocale, setLocale } from './i18n.ts';
 
 const HUES = ['--c-overview', '--c-sales', '--c-projects', '--c-finance', '--c-communication', '--c-system'];
 const THEMES: { id: ThemePref; label: string; icon: string }[] = [
@@ -40,7 +41,7 @@ export function AccountMenu({ email, role, picture, onSignOut }: { email: string
         <div className="account">
             <Popover.Root open={open} onOpenChange={setOpen}>
                 <Popover.Trigger asChild>
-                    <button className="account-pill" aria-label={`Account menu for ${email}`}>
+                    <button className="account-pill" aria-label={t('Account menu for {email}', { email })}>
                         <Avatar email={email} picture={picture} /><span className="account-name">{name}</span>
                         <svg className="account-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
@@ -49,18 +50,26 @@ export function AccountMenu({ email, role, picture, onSignOut }: { email: string
                     <Popover.Content className="account-menu" align="end" sideOffset={8} collisionPadding={12} onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
                         <div className="account-head">
                             <Avatar email={email} big picture={picture} />
-                            <div className="account-id"><span className="account-who"><b>{name}</b><span className="tag info">{role === 'viewer' ? 'Demo viewer' : 'Owner'}</span></span><span className="account-mail" title={email}>{email}</span></div>
+                            <div className="account-id"><span className="account-who"><b>{name}</b><span className="tag info">{role === 'viewer' ? t('Demo viewer') : t('Owner')}</span></span><span className="account-mail" title={email}>{email}</span></div>
                         </div>
                         <div className="account-row">
-                            <span id="theme-label">Theme</span>
+                            <span id="theme-label">{t('Theme')}</span>
                             <div className="seg" role="radiogroup" aria-labelledby="theme-label">
-                                {THEMES.map((t) => (
-                                    <button key={t.id} role="radio" aria-checked={pref === t.id} aria-label={t.label} title={t.label} className={pref === t.id ? 'on' : ''} onClick={() => setPref(t.id)}><Icon name={t.icon} /></button>
+                                {THEMES.map((th) => (
+                                    <button key={th.id} role="radio" aria-checked={pref === th.id} aria-label={t(th.label)} title={t(th.label)} className={pref === th.id ? 'on' : ''} onClick={() => setPref(th.id)}><Icon name={th.icon} /></button>
                                 ))}
                             </div>
                         </div>
-                        <Link className="account-item" to="/settings" onClick={() => setOpen(false)}><Icon name="gear" />Settings</Link>
-                        <button className="account-item danger" onClick={onSignOut}><Icon name="out" />Sign out</button>
+                        <div className="account-row">
+                            <span id="lang-label">{t('Language')}</span>
+                            <div className="seg" role="radiogroup" aria-labelledby="lang-label">
+                                {([['en', 'EN', 'English'], ['de', 'DE', 'Deutsch']] as const).map(([id, short, name]) => (
+                                    <button key={id} role="radio" aria-checked={getLocale() === id} aria-label={name} title={name} lang={id} className={`lang${getLocale() === id ? ' on' : ''}`} onClick={() => setLocale(id)}>{short}</button>
+                                ))}
+                            </div>
+                        </div>
+                        <Link className="account-item" to="/settings" onClick={() => setOpen(false)}><Icon name="gear" />{t('Settings')}</Link>
+                        <button className="account-item danger" onClick={onSignOut}><Icon name="out" />{t('Sign out')}</button>
                     </Popover.Content>
                 </Popover.Portal>
             </Popover.Root>
