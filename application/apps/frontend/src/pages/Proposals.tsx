@@ -1,10 +1,30 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, eur } from '../api.ts';
-import { Chips, Skeleton, Steps, Empty, ConfirmButton } from '../ui.tsx';
+import { Chips, Skeleton, Steps, Empty, ConfirmButton, toast } from '../ui.tsx';
 import { t, tr } from '../i18n.ts';
 
 const STEPS: [string, string][] = [['draft', 'Draft'], ['approved', 'Approved'], ['sent', 'Sent'], ['accepted', 'Accepted']];
+
+/** Read-only customer link. The address is shown once, right after it is made: the server keeps only a hash. */
+function ShareLink({ id, shared, onChange }: { id: string; shared: boolean; onChange: () => void }) {
+    const [url, setUrl] = useState('');
+    const make = async () => { const r = await api<{ url: string }>(`/proposals/${id}/share`, { method: 'POST' }); setUrl(r.url); onChange(); };
+    const copy = async () => { await navigator.clipboard.writeText(url); toast(t('Link copied')); };
+    return (
+        <section className="notice" style={{ marginTop: 16 }} aria-label={t('Customer link')}>
+            <b>{t('Customer link')}</b>
+            <p className="muted small" style={{ margin: '4px 0 10px' }}>{t('Anyone with the link can read this proposal and download the PDF, nothing else. It is not indexed by search engines.')}</p>
+            {url && <div className="row" style={{ alignItems: 'center', marginBottom: 10 }}>
+                <input readOnly value={url} aria-label={t('Customer link')} onFocus={(e) => e.currentTarget.select()} />
+                <button className="btn" style={{ flex: '0 0 auto' }} onClick={() => void copy()}>{t('Copy')}</button></div>}
+            <div className="actions">
+                <button className="btn" onClick={() => void make().catch((x: Error) => toast(x.message, 'error'))}>{shared || url ? t('Create a new link') : t('Create customer link')}</button>
+                {(shared || url) && <ConfirmButton label={t('Revoke link')} title={t('Revoke the customer link?')} body={t('The current link stops working at once.')} done={t('Link revoked')} onConfirm={async () => { await api(`/proposals/${id}/share`, { method: 'DELETE' }); setUrl(''); onChange(); }} />}
+            </div>
+            {shared && !url && <p className="muted small" style={{ marginTop: 8 }}>{t('A link exists. The address is only shown when it is created; make a new one to see it again.')}</p>}
+        </section>);
+}
 
 const tone = (s: string) => (s === 'accepted' ? 'good' : s === 'declined' || s === 'expired' ? 'bad' : s === 'draft' ? '' : 'warn');
 
@@ -65,6 +85,7 @@ export function ProposalDetail() {
                 </div></div>
             {!['declined', 'expired'].includes(p.status) && <Steps label={t('Proposal progress')} steps={STEPS.map(([k, n]) => [k, t(n)] as [string, string])} current={p.status} />}
             {err && <p className="err" role="alert">{err}</p>}{ok && <p className="ok">{ok}</p>}
+            {['approved', 'sent', 'accepted'].includes(p.status) && <ShareLink id={p.id} shared={Boolean(p.shared)} onChange={() => void load()} />}
             {draft ? <div className="notice">{t("Draft. Every sentence here is built from the lead's measured findings. Read it, change it, add your prices, then approve. Prices are never suggested.")}</div>
                 : <div className="notice">{t('Approved proposals are frozen.')} {p.status === 'approved' && t('Sending by email needs Gmail, which is not connected yet; download the PDF to send it yourself.')}</div>}
             <div className="detail">

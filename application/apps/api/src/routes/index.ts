@@ -75,6 +75,9 @@ router.post('/proposals/:id/approve', requireAuth, prop.approve);
 router.post('/proposals/:id/decline', requireAuth, prop.decline);
 router.post('/proposals/:id/accept', requireAuth, prop.accept);
 router.get('/proposals/:id/pdf', requireAuth, prop.pdf);
+import * as shareH from '../handlers/share.handlers.ts';
+router.post('/proposals/:id/share', requireAuth, shareH.create);
+router.delete('/proposals/:id/share', requireAuth, shareH.revoke);
 
 import * as proj from '../handlers/project.handlers.ts';
 router.get('/projects', requireAuth, proj.list);

@@ -8,15 +8,17 @@ export interface ProposalData {
 }
 
 const L = {
-    en: { offer: 'Proposal', for: 'Prepared for', date: 'Date', valid: 'Valid until', price: 'Price overview', desc: 'Item', qty: 'Qty', unit: 'Unit', net: 'Net', optional: 'optional', net_t: 'Total net', vat: 'VAT', gross: 'Total gross', terms: 'Terms', draft: 'DRAFT', exempt: 'No VAT charged (small business exemption).' },
-    de: { offer: 'Angebot', for: 'Erstellt für', date: 'Datum', valid: 'Gültig bis', price: 'Preisübersicht', desc: 'Position', qty: 'Menge', unit: 'Einzelpreis', net: 'Netto', optional: 'optional', net_t: 'Summe netto', vat: 'USt', gross: 'Gesamt brutto', terms: 'Bedingungen', draft: 'ENTWURF', exempt: 'Umsatzsteuerfrei (Kleinunternehmerregelung).' },
+    en: { offer: 'Proposal', for: 'Prepared for', date: 'Date', valid: 'Valid until', price: 'Price overview', desc: 'Item', qty: 'Qty', unit: 'Unit', net: 'Net', optional: 'optional', net_t: 'Total net', vat: 'VAT', gross: 'Total gross', terms: 'Terms', draft: 'DRAFT', accepted: 'ACCEPTED', declined: 'DECLINED', expired: 'EXPIRED', exempt: 'No VAT charged (small business exemption).' },
+    de: { offer: 'Angebot', for: 'Erstellt für', date: 'Datum', valid: 'Gültig bis', price: 'Preisübersicht', desc: 'Position', qty: 'Menge', unit: 'Einzelpreis', net: 'Netto', optional: 'optional', net_t: 'Summe netto', vat: 'USt', gross: 'Gesamt brutto', terms: 'Bedingungen', draft: 'ENTWURF', accepted: 'ANGENOMMEN', declined: 'ABGELEHNT', expired: 'ABGELAUFEN', exempt: 'Umsatzsteuerfrei (Kleinunternehmerregelung).' },
 };
 
 export async function renderProposal(d: ProposalData): Promise<Buffer> {
     const t = d.language === 'en' ? L.en : L.de;
     const doc = newDocument(d.title);
     const W = width(doc);
-    header(doc, d.seller, t.offer, d.status === 'draft' ? t.draft : '');
+    // Whoever opens the file later should see at a glance whether the offer still stands.
+    const stamp = d.status === 'draft' ? t.draft : ({ accepted: t.accepted, declined: t.declined, expired: t.expired } as Record<string, string>)[d.status] ?? '';
+    header(doc, d.seller, t.offer, stamp);
     label(doc, t.for, M, BAND + 30);
     doc.font('text-medium').fontSize(12).text(d.company_name, M, BAND + 43, { width: 300 });
     label(doc, t.date, M + 340, BAND + 30); doc.font('mono').fontSize(9).text(dateAT(d.created_at), M + 340, BAND + 42);

@@ -1,5 +1,16 @@
 /* German strings, keyed by the English text. Server-supplied sentences that carry numbers or names are matched by dePatterns. */
 export const de: Record<string, string> = {
+ "Customer link": "Kundenlink",
+ "Anyone with the link can read this proposal and download the PDF, nothing else. It is not indexed by search engines.": "Wer den Link hat, kann dieses Angebot lesen und das PDF herunterladen, sonst nichts. Suchmaschinen indexieren ihn nicht.",
+ "Link copied": "Link kopiert",
+ "Copy": "Kopieren",
+ "Create a new link": "Neuen Link erstellen",
+ "Create customer link": "Kundenlink erstellen",
+ "Revoke link": "Link widerrufen",
+ "Revoke the customer link?": "Kundenlink widerrufen?",
+ "The current link stops working at once.": "Der aktuelle Link funktioniert sofort nicht mehr.",
+ "Link revoked": "Link widerrufen",
+ "A link exists. The address is only shown when it is created; make a new one to see it again.": "Es gibt einen Link. Die Adresse wird nur beim Erstellen angezeigt; erstelle einen neuen, um sie wieder zu sehen.",
  "Account menu for {email}": "Kontomenü für {email}",
  "Demo viewer": "Demo-Zugang",
  "Owner": "Inhaber:in",

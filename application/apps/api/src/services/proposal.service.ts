@@ -49,7 +49,9 @@ export async function createForLead(leadId: string, language: string | undefined
 export async function get(id: string) {
     const r = (await pool.query(`SELECT p.*, c.name AS company_name, l.company_id FROM proposals p JOIN leads l ON l.id = p.lead_id JOIN companies c ON c.id = l.company_id WHERE p.id = $1`, [id])).rows[0];
     if (!r) throw new ApiError(404, 'Proposal not found');
-    return r;
+    // The token hash never leaves the server; the owner only learns whether a link exists.
+    const { share_token_hash, ...rest } = r;
+    return { ...rest, shared: Boolean(share_token_hash) };
 }
 
 export async function list() {
