@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.24.2 - 2026-12-18
+- Printing a page (Ctrl+P) used to produce the dark interface with sidebar, footer and buttons. There is now a print stylesheet: black on white, content only, no navigation, notices, buttons or forms, tables and cards kept whole across pages. Checked on an invoice and a proposal.
+
 ## 0.24.1 - 2026-12-18
 - Light theme: the avatar initials, the trade icons and the three step numbers on Discover sat at 4.49:1 on their own tint, just under AA; they now clear 4.5:1. A measured pass over five screens in both themes finds no other text below AA.
 

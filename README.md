@@ -8,7 +8,7 @@ One quiet place for a single owner: a lead pipeline, proposals that follow a web
 **[kontor.woofi-developments.at](https://kontor.woofi-developments.at)** · a private instance, sign-in required
 
 [![CI](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v0.24.1-blue.svg)](https://github.com/Wolfi-OwO/kontor/releases/latest)
+[![Release](https://img.shields.io/badge/release-v0.24.2-blue.svg)](https://github.com/Wolfi-OwO/kontor/releases/latest)
 [![License: All rights reserved](https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey.svg)](#license)
 ![Visibility](https://img.shields.io/badge/repository-private-informational.svg)
 
