@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.26.2 - 2026-12-18
+- Dashboard: "Needs you today" and the pipeline now sit directly under the revenue tile, so the next move is visible without scrolling (the figure groups follow). Found by comparing against Attio and Pipedrive; the comparison is written up in `documentation/KONTOR_DESIGN_AUDIT.md`.
+
 ## 0.26.1 - 2026-12-18
 - Design review round with rendered screens (dark and light, 1440 and 390 px). Fixed: the DE/EN switch on the sign-in, legal and demo pages was clipped by the round theme button; the primary action (Add lead, Search, Sign in, New invoice) was a washed-out grey-lavender and is now the brand orange, 5.4:1 against white text in light and well above AA in dark; the revenue tile on the dashboard is a tinted card instead of a solid slab so the orange stays an accent; the sign-in screen's empty left half now shows one worked example (lead, proposal, paid invoice) instead of a blank area.
 
