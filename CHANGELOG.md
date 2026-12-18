@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.2 - 2026-12-18
+- Contrast from a measured check of the live demo: the past-month bars in the dashboard revenue chart were 2.3:1 against their card and are now 3.2:1 (dark) and 3.9:1 (light); the orange Sales figures in the light theme were 4.2:1 and are now 5.7:1.
+- A test for the profile picture route: 404 until a provider sent one, the stored bytes with `nosniff` and a locked-down CSP, the most recent sign-in wins, no picture without a session.
+
 ## 0.23.1 - 2026-12-18
 - Settings no longer asks the demo viewer for the owner-only session list (a 403 in the console on every visit).
 - The three money tiles on Invoices stack on phones up to 480 px; on a 360 px screen the Overdue tile stuck out 20 px past the edge.
