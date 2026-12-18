@@ -52,6 +52,11 @@ Kontor was called Woofi Business OS until v0.4. It is built for a single owner, 
 - Integer-cent money and Austrian VAT; an issued invoice and the audit log are immutable by database trigger.
 - Payments and receipts are recorded against the invoice, never by editing it.
 
+### Account menu
+![Account menu with picture, e-mail, Light, Dark and Device theme, Settings and Sign out](docs/screenshots/account-menu.png)
+- The picture from Google, Microsoft or GitHub is saved at sign-in; initials stand in until one exists.
+- Theme follows the device or stays fixed on Light or Dark.
+
 ### Sign-in
 ![Sign-in page with a pitch panel and a demo button](docs/screenshots/login.png)
 - Password, Google, Microsoft or GitHub (PKCE, restricted to an allowlist of e-mails).
