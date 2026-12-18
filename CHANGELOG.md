@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.0 - 2026-12-18
+- Proposals can be shared with the customer. On an approved, sent or accepted proposal, "Create customer link" makes a read-only page at `/p/<token>` plus a PDF download at `/p/<token>.pdf`. The page shows only what the customer needs (text, prices, terms, your company line), is never cached or indexed (`noindex`, `no-store`, no referrer), and follows the customer's light or dark setting. The token is 256 random bits, only its SHA-256 is stored, the owner sees the address once when it is made, and "Revoke link" or making a new link ends the old one at once. Anonymous requests are rate limited. Drafts cannot be shared.
+- The proposal PDF now carries an ACCEPTED, DECLINED or EXPIRED stamp (ANGENOMMEN, ABGELEHNT, ABGELAUFEN in German) next to the header, like the existing DRAFT one.
+- Tests cover: drafts refused, hash-only storage, escaped customer text, no internal fields in the page, 404 for malformed, unknown, revoked and replaced tokens, and the sign-in requirement for creating or revoking.
+
 ## 0.25.0 - 2026-12-18
 - Kontor now speaks German. A language switch (EN / DE) sits in the account menu and next to the theme button on the sign-in, legal and demo pages; the first visit follows the browser language and the choice is kept per browser. Every screen, toast, dialog, empty state and confirmation is translated into plain Austrian business German (Angebot, Rechnung, Nachfassen), dates and weekdays follow the language, and sentences the server builds (follow-up reasons, website findings, score reasons, automation rules, timeline lines) are translated on display.
 - A test fails the build if any text passed to `t()` has no German entry or a German entry changes its `{placeholders}`.
