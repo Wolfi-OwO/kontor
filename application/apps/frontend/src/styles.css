@@ -733,3 +733,10 @@ img.avatar.photo { object-fit: cover; background: var(--surface-2, var(--line));
 
 /* Three money tiles side by side overflow a 360 px phone (measured: Overdue tile ended 20 px past the edge). */
 @media (max-width: 480px) { .summary { grid-template-columns: 1fr; } }
+
+/* Measured in the light theme: tinted text on its own 18-20% tint sat at 4.49:1, a hair under AA. Mixing in the page text colour lifts it in light and is neutral in dark. */
+.trade-ico { color: color-mix(in srgb, var(--tc) 80%, var(--text)); }
+.avatar { color: color-mix(in srgb, var(--hue) 80%, var(--text)); }
+.how li:nth-child(1) i { color: color-mix(in srgb, var(--c-overview) 80%, var(--text)); }
+.how li:nth-child(2) i { color: color-mix(in srgb, var(--c-sales) 80%, var(--text)); }
+.how li:nth-child(3) i { color: color-mix(in srgb, var(--c-finance) 80%, var(--text)); }

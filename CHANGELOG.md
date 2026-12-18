@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.24.1 - 2026-12-18
+- Light theme: the avatar initials, the trade icons and the three step numbers on Discover sat at 4.49:1 on their own tint, just under AA; they now clear 4.5:1. A measured pass over five screens in both themes finds no other text below AA.
+
 ## 0.24.0 - 2026-12-18
 - The demo is now a route of the main app: `/demo` runs the whole interface from a bundled snapshot of the seeded demo data, with no backend, session or database behind it. Reading works on every screen, writes say that nothing is saved, downloads and PDFs say they are not part of the static demo, and Discover shows invented example results so its animation still plays.
 - The sign-in page links to it ("Open the demo").
