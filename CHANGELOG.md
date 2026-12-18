@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.0 - 2026-12-18
+- The demo is now a route of the main app: `/demo` runs the whole interface from a bundled snapshot of the seeded demo data, with no backend, session or database behind it. Reading works on every screen, writes say that nothing is saved, downloads and PDFs say they are not part of the static demo, and Discover shows invented example results so its animation still plays.
+- The sign-in page links to it ("Open the demo").
+- `npm run demo-fixture` (api) regenerates the snapshot from a seeded demo API; a test keeps it free of real business data.
+
 ## 0.23.3 - 2026-12-18
 - The demo's invoice list no longer shows one customer on every row: the earlier paid invoices belong to different customers and carry due dates in their own month.
 
