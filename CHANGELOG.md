@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.23.3 - 2026-12-18
+- The demo's invoice list no longer shows one customer on every row: the earlier paid invoices belong to different customers and carry due dates in their own month.
+
 ## 0.23.2 - 2026-12-18
 - Contrast from a measured check of the live demo: the past-month bars in the dashboard revenue chart were 2.3:1 against their card and are now 3.2:1 (dark) and 3.9:1 (light); the orange Sales figures in the light theme were 4.2:1 and are now 5.7:1.
 - A test for the profile picture route: 404 until a provider sent one, the stored bytes with `nosniff` and a locked-down CSP, the most recent sign-in wins, no picture without a session.
