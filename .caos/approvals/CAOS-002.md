@@ -1,6 +1,6 @@
 # CAOS-002: all apps on one standard (legal data, README, badges, screenshots)
 
-Status: proposed, waiting for approval (2026-12-18)
+Status: approved 2026-12-18 (user selected "Start README/badges/screenshots for all apps")
 
 ## Scope
 Burrow, NetViz (network-visualizer), Nutrilens, Metrion, portfolio-webpage and Kontor. Not the small tools (weather-cli, lattice, ml-visualizer, dev-utilities, pandoc-*, hypr-desktop, learnsphere, alpinfex, cli-image-upscaler): they get a README check only if you want it.

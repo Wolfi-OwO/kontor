@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { t } from './i18n.ts';
 
 const GO: [string, string, string][] = [
     ['d', '/', 'Dashboard'], ['l', '/discover', 'Discover leads'], ['p', '/pipeline', 'Pipeline'], ['o', '/proposals', 'Proposals'],
@@ -27,13 +28,13 @@ export function Shortcuts() {
     }, [nav]);
     return (
         <dialog ref={dlg} className="fb keys" aria-labelledby="keys-title">
-            <h2 id="keys-title">Keyboard shortcuts</h2>
+            <h2 id="keys-title">{t('Keyboard shortcuts')}</h2>
             <dl>
-                <div><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Command palette</dd></div>
-                <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
-                {GO.map(([k, , label]) => <div key={k}><dt><kbd>g</kbd> then <kbd>{k}</kbd></dt><dd>{label}</dd></div>)}
+                <div><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>{t('Command palette')}</dd></div>
+                <div><dt><kbd>?</kbd></dt><dd>{t('This list')}</dd></div>
+                {GO.map(([k, , label]) => <div key={k}><dt><kbd>g</kbd> {t('then')} <kbd>{k}</kbd></dt><dd>{t(label)}</dd></div>)}
             </dl>
-            <div className="fb-actions"><button type="button" className="btn" onClick={() => dlg.current?.close()}>Close</button></div>
+            <div className="fb-actions"><button type="button" className="btn" onClick={() => dlg.current?.close()}>{t('Close')}</button></div>
         </dialog>
     );
 }
