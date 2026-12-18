@@ -7,9 +7,9 @@
 :root { --h: 215; --nh: 215; --font: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --ease: cubic-bezier(.2,.7,.2,1); --dur: 140ms; --side: 244px; --bar: 52px; }
 [data-theme='light'] { color-scheme: light; --bg: #eceded; --surface: #f8f8f9; --surface-2: #e1e2e4; --text: #17181b; --muted: #5d6068; --line: #d4d5d9; --line-2: #b9bbc2;
-  --accent: #39404d; --on-accent: #f4f5f6; --warm: #b85f12; --on-warm: #fff; --c-overview: #3b6fd4; --c-sales: #a34f0c; --c-projects: #7a4fd6; --c-finance: #1a7f46; --c-communication: #c2325f; --c-system: #0f7d8c; --good: #1a7f46; --bad: #b8321f; --warn: #8a5a00; --hot: #b8321f; --high: #b45309; --mid: #5b6b8a; }
+  --accent: #a8520d; --on-accent: #fff; --warm: #b85f12; --on-warm: #fff; --c-overview: #3b6fd4; --c-sales: #a34f0c; --c-projects: #7a4fd6; --c-finance: #1a7f46; --c-communication: #c2325f; --c-system: #0f7d8c; --good: #1a7f46; --bad: #b8321f; --warn: #8a5a00; --hot: #b8321f; --high: #b45309; --mid: #5b6b8a; }
 [data-theme='dark'] { color-scheme: dark; --bg: #09090b; --surface: #0f1013; --surface-2: #17181c; --text: #e9eaec; --muted: #8e929c; --line: #1e2025; --line-2: #2d3036;
-  --accent: #b4bccd; --on-accent: #0d0f12; --warm: #f0a050; --on-warm: #1a1206; --c-overview: #8fb4ff; --c-sales: #f0a050; --c-projects: #b79cff; --c-finance: #4cd48a; --c-communication: #ff8fb1; --c-system: #5cc8d6; --good: #4cd48a; --bad: #ff7b6b; --warn: #e3b341; --hot: #ff7b6b; --high: #f0a050; --mid: #8c9ab8; }
+  --accent: #f0a050; --on-accent: #1a1206; --warm: #f0a050; --on-warm: #1a1206; --c-overview: #8fb4ff; --c-sales: #f0a050; --c-projects: #b79cff; --c-finance: #4cd48a; --c-communication: #ff8fb1; --c-system: #5cc8d6; --good: #4cd48a; --bad: #ff7b6b; --warn: #e3b341; --hot: #ff7b6b; --high: #f0a050; --mid: #8c9ab8; }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -224,14 +224,14 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .btn.primary { box-shadow: 0 1px 0 rgb(255 255 255 / .18) inset, 0 1px 2px hsl(var(--h) 50% 12% / .3); }
 
 /* dashboard hero: one solid accent card carrying the single most important number */
-.hero { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 20px; padding: var(--s6) var(--s6) var(--s5); margin-bottom: var(--s5); align-items: stretch; box-shadow: var(--shadow); }
-.hero .cap, .hero .delta { color: color-mix(in srgb, var(--on-accent) 78%, transparent); }
+.hero { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); color: var(--text); border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line)); border-radius: 20px; padding: var(--s6) var(--s6) var(--s5); margin-bottom: var(--s5); align-items: stretch; box-shadow: var(--shadow); }
+.hero .cap, .hero .delta { color: var(--muted); }
 .hero .big { font-weight: 500; }
 .hero > div:first-child { display: flex; flex-direction: column; justify-content: space-between; }
-.hero .spark .b { color: color-mix(in srgb, var(--on-accent) 75%, transparent); }
-.hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--on-accent) 52%, transparent); opacity: 1; }
-.hero .spark .b.now i { background: var(--on-accent); }
-.hero p.muted { color: color-mix(in srgb, var(--on-accent) 78%, transparent); }
+.hero .spark .b { color: var(--muted); }
+.hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--accent) 55%, transparent); opacity: 1; }
+.hero .spark .b.now i { background: var(--accent); }
+.hero p.muted { color: var(--muted); }
 .groups { gap: var(--s4); padding: 0; border: 0; margin-bottom: var(--s5); }
 .groups > div, .today > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s5); box-shadow: var(--shadow); }
 .groups h2 { display: flex; align-items: center; gap: 8px; margin-bottom: var(--s3); }
@@ -517,10 +517,10 @@ dialog.fb::backdrop { background: color-mix(in srgb, var(--text) 38%, transparen
 .tag.good { color: color-mix(in srgb, var(--good) 72%, var(--text)); }
 .tag.bad { color: color-mix(in srgb, var(--bad) 72%, var(--text)); }
 .tag.warn { color: color-mix(in srgb, var(--warn) 72%, var(--text)); }
-.hero .cap, .hero .delta { color: color-mix(in srgb, var(--on-accent) 90%, transparent); }
+.hero .cap, .hero .delta { color: var(--muted); }
 .col > .h span { color: color-mix(in srgb, var(--text) 72%, var(--muted)); }
 
-.hero .spark .b { color: color-mix(in srgb, var(--on-accent) 90%, transparent); }
+.hero .spark .b { color: var(--muted); }
 
 .keys dl { margin: 0 0 var(--s4); display: grid; gap: 2px; }
 .keys dl > div { display: flex; justify-content: space-between; gap: var(--s4); padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -553,8 +553,9 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2);
 
 /* Theme control: a true circle, the icon fills it. */
 .picker .icon-btn { border-radius: 50%; }
-.corner-picker .picker { padding: 0; width: 38px; height: 38px; border-radius: 50%; justify-content: center; }
-.corner-picker .icon-btn { width: 100%; height: 100%; }
+.corner-picker .picker { padding: 2px; min-width: 38px; height: 38px; border-radius: 999px; justify-content: center; gap: 2px; }
+.corner-picker .icon-btn { width: 34px; height: 34px; }
+.corner-picker .icon-btn.lang-btn { width: auto; min-width: 34px; padding: 0 8px; }
 
 /* The one tooltip (see tooltip.ts). */
 .tip { position: fixed; z-index: 100; max-width: 260px; padding: 5px 9px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--surface-2); color: var(--text); font: 500 12px/1.4 var(--font); box-shadow: 0 6px 18px rgb(0 0 0 / .28); pointer-events: none; opacity: 0; transform: translateY(2px); transition: opacity 120ms var(--ease), transform 120ms var(--ease); }
@@ -600,8 +601,8 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2);
 .nav a .ico { box-sizing: content-box; padding: 4px; border-radius: 7px; background: color-mix(in srgb, var(--gc) 14%, transparent); opacity: 1; }
 .nav a.active .ico { background: color-mix(in srgb, var(--gc) 24%, transparent); }
 .spark .b:not(.now) i { background: color-mix(in srgb, var(--c-finance) 55%, var(--surface-2)); } .spark .b.now i { background: var(--c-finance); }
-.hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--on-accent) 52%, transparent); }
-.hero .spark .b.now i { background: var(--on-accent); }
+.hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.hero .spark .b.now i { background: var(--accent); }
 
 /* Discover: form controls share one baseline, and the page explains itself before the first search. */
 .check { flex: 0 0 auto !important; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 8px; color: var(--text); cursor: pointer; white-space: nowrap; }
@@ -691,7 +692,7 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
 
 /* Audit 2026-12-17: with one month of revenue the solid on-accent bar read as a hole in the hero. Rounded tops and a softer fill make it a bar again. */
 .hero .spark .b i { border-radius: 8px 8px 3px 3px; }
-.hero .spark .b.now i { background: color-mix(in srgb, var(--on-accent) 86%, var(--accent)); }
+.hero .spark .b.now i { background: var(--accent); }
 
 /* Audit 2026-12-17: values took the text colour everywhere; each group card now carries its own hue (same hue as its heading dot and sidebar group). */
 .groups > div:nth-child(1) .ledger li > span:last-child { color: var(--c-finance); }
@@ -757,3 +758,12 @@ img.avatar.photo { object-fit: cover; background: var(--surface-2, var(--line));
 /* Language switch: two letters instead of an icon, so the control reads as a language and not a theme. */
 .seg button.lang { width: 40px; font: 600 12px/1 inherit; letter-spacing: .04em; }
 .picker .icon-btn.lang-btn { width: auto; min-width: 36px; padding: 0 10px; border-radius: 999px; font: 600 12px/1 inherit; letter-spacing: .04em; color: var(--text); }
+
+/* Sign-in pitch: one worked example, so the empty half of the screen shows what the product does. */
+.pitch-flow { list-style: none; margin: var(--s6) 0 0; padding: 0; display: grid; gap: 10px; max-width: 420px; position: relative; }
+.pitch-flow li { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.pitch-flow li > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font: 600 13px/1 var(--mono); color: var(--on-c); background: color-mix(in srgb, var(--c) 22%, transparent); }
+.pitch-flow li[data-k='lead'] { --c: var(--c-sales); } .pitch-flow li[data-k='offer'] { --c: var(--c-projects); } .pitch-flow li[data-k='bill'] { --c: var(--c-finance); }
+.pitch-flow li > span { color: var(--c); }
+.pitch-flow b { display: block; font-size: 14px; font-weight: 600; } .pitch-flow small { display: block; color: var(--muted); font-size: 12.5px; }
+.pitch-flow .tag { font-style: normal; }

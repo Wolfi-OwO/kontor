@@ -148,6 +148,11 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
                             <li><b>{t('Offer')}</b> {t('with a proposal that follows the findings.')}</li>
                             <li><b>{t('Bill')}</b> {t('with Austrian invoices that cannot be edited after issue.')}</li>
                         </ul>
+                        <ol className="pitch-flow" aria-label={t('Example: one customer from lead to payment')}>
+                            <li data-k="lead"><span>1</span><div><b>Tischlerei Moser</b><small>{t('Lead')} · {t('Score')} 72</small></div><i className="tag warn">{t('Qualified')}</i></li>
+                            <li data-k="offer"><span>2</span><div><b>{t('Proposal')} · € 1.500,00</b><small>{t('Valid until')} 17.01.2027</small></div><i className="tag good">{t('Approved')}</i></li>
+                            <li data-k="bill"><span>3</span><div><b>RE-2026-000008</b><small>{t('Invoice')} · € 1.800,00</small></div><i className="tag good">{t('Paid')}</i></li>
+                        </ol>
                     </div>
                     <p className="small">{t('Private workspace. Nothing is sent to anyone without you.')}</p>
                 </aside>
