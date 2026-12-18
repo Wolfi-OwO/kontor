@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.26.1 - 2026-12-18
+- Design review round with rendered screens (dark and light, 1440 and 390 px). Fixed: the DE/EN switch on the sign-in, legal and demo pages was clipped by the round theme button; the primary action (Add lead, Search, Sign in, New invoice) was a washed-out grey-lavender and is now the brand orange, 5.4:1 against white text in light and well above AA in dark; the revenue tile on the dashboard is a tinted card instead of a solid slab so the orange stays an accent; the sign-in screen's empty left half now shows one worked example (lead, proposal, paid invoice) instead of a blank area.
+
 ## 0.26.0 - 2026-12-18
 - Proposals can be shared with the customer. On an approved, sent or accepted proposal, "Create customer link" makes a read-only page at `/p/<token>` plus a PDF download at `/p/<token>.pdf`. The page shows only what the customer needs (text, prices, terms, your company line), is never cached or indexed (`noindex`, `no-store`, no referrer), and follows the customer's light or dark setting. The token is 256 random bits, only its SHA-256 is stored, the owner sees the address once when it is made, and "Revoke link" or making a new link ends the old one at once. Anonymous requests are rate limited. Drafts cannot be shared.
 - The proposal PDF now carries an ACCEPTED, DECLINED or EXPIRED stamp (ANGENOMMEN, ABGELEHNT, ABGELAUFEN in German) next to the header, like the existing DRAFT one.
