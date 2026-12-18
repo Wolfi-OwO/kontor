@@ -1,6 +1,6 @@
 {
   "name": "@kontor/api",
-  "version": "0.23.3",
+  "version": "0.24.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "start": "tsx src/server.ts",
     "create-owner": "tsx scripts/create-owner.ts",
     "seed-demo": "tsx scripts/seed-demo.ts",
+    "demo-fixture": "tsx scripts/build-demo-fixture.ts",
     "migrate": "tsx src/database/migrate.ts",
     "test": "vitest run",
     "typecheck": "tsc -p ."

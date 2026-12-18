@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { api, setCsrf } from './api.ts';
-import { Icon, Mark, Palette, ProviderIcon, Skeleton, Toasts, type Command } from './ui.tsx';
+import { api, setCsrf, DEMO } from './api.ts';
+import { Icon, Mark, Palette, ProviderIcon, Skeleton, Toasts, toast, type Command } from './ui.tsx';
 import { useLocation } from 'react-router-dom';
 import { Footer } from './Footer.tsx';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
@@ -56,11 +56,16 @@ export function App() {
     const [user, setUser] = useState<{ email: string; role?: string; avatar?: number | null } | null | undefined>(undefined);
     const [open, setOpen] = useState(false);
     const loc = useLocation();
+    useEffect(() => {
+        if (!DEMO) return;
+        const block = (e: MouseEvent) => { const a = (e.target as Element | null)?.closest?.('a[href^="/api/"]'); if (a) { e.preventDefault(); toast('PDFs and downloads are not part of the static demo.', 'error'); } };
+        document.addEventListener('click', block); return () => document.removeEventListener('click', block);
+    }, []);
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
     // The same appearance control as inside the app, so the theme can be changed (and is visibly shared) on every page.
     if (loc.pathname === '/impressum') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Impressum /></Suspense></>;
     if (loc.pathname === '/privacy') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Privacy /></Suspense></>;
-    if (loc.pathname === '/demo' && user !== undefined) return <DemoEntry onDone={(u) => setUser(u)} signedIn={Boolean(user)} />;
+    if (!DEMO && loc.pathname === '/demo' && user !== undefined) return <DemoEntry onDone={(u) => setUser(u)} signedIn={Boolean(user)} />;
     if (user === undefined) return null;
     if (!user) return <Login onDone={(u) => setUser(u)} />;
     return (
@@ -160,6 +165,7 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
                         <button className="btn primary big" type="submit">Sign in</button>
                     </>)}
                     {err && <p className="err" role="alert">{err}</p>}
+                    {!demo && <p className="small">Just looking? <a href="/demo">Open the demo</a>, fictional data, nothing is saved.</p>}
                     {providers.length > 0 && (
                         <div className="oauth-row" role="group" aria-label="Sign in with another account">
                             <p className="or"><span>or continue with</span></p>
