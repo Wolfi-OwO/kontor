@@ -8,7 +8,7 @@ One quiet place for a single owner: a lead pipeline, proposals that follow a web
 **[kontor.woofi-developments.at](https://kontor.woofi-developments.at)** · a private instance, sign-in required
 
 [![CI](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfi-OwO/kontor/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v0.23.3-blue.svg)](https://github.com/Wolfi-OwO/kontor/releases/latest)
+[![Release](https://img.shields.io/badge/release-v0.24.0-blue.svg)](https://github.com/Wolfi-OwO/kontor/releases/latest)
 [![License: All rights reserved](https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey.svg)](#license)
 ![Visibility](https://img.shields.io/badge/repository-private-informational.svg)
 
@@ -67,7 +67,7 @@ Kontor was called Woofi Business OS until v0.4. It is built for a single owner, 
 - **Money as integers.** Amounts are whole cents, and `application/packages/shared` holds the only money and VAT code.
 - **Immutable invoices.** Triggers, not application code, refuse updates after issue, so a bug cannot rewrite the books.
 - **Deletes keep the books.** A lead with invoices or projects cannot be deleted, only marked Lost.
-- **Demo on its own database.** The demo never shares data with production and writes are refused by role, not by hiding buttons.
+- **The demo has no backend.** `/demo` runs the interface from a bundled snapshot of fictional data, so it can never touch production data; writes are refused in the client layer and the snapshot is regenerated with `npm run demo-fixture -w @kontor/api`.
 
 ## Tech stack
 TypeScript, Express 5, PostgreSQL 16 (plain SQL migrations), zod, pdfkit, React 19 + Vite, Radix (select, dialog), vitest. Run with tsx. Deployed as a container image to a VPS behind Caddy.
