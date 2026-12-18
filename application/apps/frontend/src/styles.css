@@ -27,7 +27,7 @@ a { color: inherit; text-decoration-color: var(--line-2); text-underline-offset:
 .shell { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); grid-template-rows: 1fr auto; min-height: 100%; }
 .shell > .side { grid-row: 1 / span 2; }
 .topbar, .backdrop { display: none; }
-.side { border-right: 1px solid var(--line); padding: var(--s4) var(--s3) var(--s3); position: sticky; top: 0; height: calc(100vh / var(--z, 1)); overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+.side { border-right: 1px solid var(--line); padding: var(--s4) var(--s3) var(--s3); position: sticky; top: 0; height: calc(100vh / var(--z, 1)); height: calc(100dvh / var(--z, 1)); overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px var(--s4); font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
 .brand span { font-weight: 400; color: var(--muted); font-size: 13px; }
 .searchbtn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; color: var(--muted); cursor: pointer; font-size: 13px; transition: border-color var(--dur) var(--ease); }
@@ -668,7 +668,7 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
 /* Footer: one bar across the full width, fixed to the bottom on desktop; the sidebar stops above it. */
 @media (min-width: 1024px) {
   .shell > .app-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; grid-column: auto; }
-  .shell > .side { height: calc(100vh / var(--z, 1) - 40px); }
+  .shell > .side { height: calc(100vh / var(--z, 1) - 40px); height: calc(100dvh / var(--z, 1) - 40px); }
   .main { padding-bottom: 72px; }
 }
 
@@ -730,3 +730,6 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
 
 /* Provider picture instead of initials: same box as the initials avatar, cropped round. */
 img.avatar.photo { object-fit: cover; background: var(--surface-2, var(--line)); }
+
+/* Three money tiles side by side overflow a 360 px phone (measured: Overdue tile ended 20 px past the edge). */
+@media (max-width: 480px) { .summary { grid-template-columns: 1fr; } }

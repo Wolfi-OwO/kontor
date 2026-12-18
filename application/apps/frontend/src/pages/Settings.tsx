@@ -55,7 +55,8 @@ export function SettingsPage({ readOnly = false }: { readOnly?: boolean }) {
                 <legend><div className="cap"><h2>Your data</h2><p>One JSON file with leads, projects, invoices and settings. Sign-in data and keys are left out.</p></div></legend>
                 <div className="fields">{readOnly ? <p className="muted">The demo holds fictional data only, so there is nothing to download.</p> : <a className="btn export-btn" href="/api/export.json" download>Download all data</a>}</div>
             </fieldset>
-            <SessionsCard />
+            {/* The session list is owner-only; asking for it as the demo viewer only produced a 403. */}
+            {!readOnly && <SessionsCard />}
         </>
     );
 }
