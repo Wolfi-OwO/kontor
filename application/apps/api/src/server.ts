@@ -37,6 +37,9 @@ app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60_000, limit: 10, standar
 app.use('/api/feedback', rateLimit({ windowMs: 60 * 60_000, limit: 8, skip: (r) => r.method !== 'POST', standardHeaders: true, legacyHeaders: false }));
 app.use('/api/auth/demo', rateLimit({ windowMs: 15 * 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }));
 app.use('/api/auth/oauth', rateLimit({ windowMs: 15 * 60_000, limit: 40, standardHeaders: true, legacyHeaders: false }));
+// Customer-facing proposal link. Anonymous, so it is throttled per address (kept in memory only) before any database work.
+import { publicView } from './handlers/share.handlers.ts';
+app.get('/p/:file', rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), (req, res, next) => void publicView(req, res).catch(next));
 app.use('/api', router);
 
 // In the container the built frontend sits next to the API; in development Vite serves it and proxies /api.
