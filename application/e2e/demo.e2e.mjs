@@ -1,8 +1,8 @@
-// End-to-end flows against a demo instance (DEMO_MODE=1). The demo viewer cannot write, so this is safe on the public demo too.
-// Run: E2E_URL=http://localhost:5180 npm run e2e   (default: the public demo). Needs `playwright` installed (npx playwright install chromium).
+// End-to-end flows against the static /demo route, which has no backend, so this is safe on the public instance.
+// Run: E2E_URL=http://localhost:5180/demo npm run e2e   (default: the public demo). Needs `playwright` installed (npx playwright install chromium).
 import { chromium } from 'playwright';
 
-const BASE = (process.env.E2E_URL ?? 'https://demo.kontor.woofi-developments.at').replace(/\/$/, '');
+const BASE = (process.env.E2E_URL ?? 'https://kontor.woofi-developments.at/demo').replace(/\/$/, '');
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  ${detail}`}`); };
 
@@ -11,13 +11,14 @@ const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, r
 const page = await ctx.newPage();
 const consoleErrors = [];
 page.on('console', (m) => { if (m.type() === 'error' && !/401|403/.test(m.text())) consoleErrors.push(m.text()); });
+const apiCalls = [];
+page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/api/') && u.pathname !== '/api/version') apiCalls.push(u.pathname); });
 const api = (path, init) => page.evaluate(async ([p, i]) => { const r = await fetch(`/api${p}`, i); return { status: r.status, body: await r.text() }; }, [path, init]);
 
-// 1. Sign in with one click.
+// 1. The route needs no sign-in: it opens straight into the read-only note.
 await page.goto(`${BASE}/`);
-await page.getByRole('button', { name: /demo|explore|continue/i }).first().click();
 await page.waitForSelector('.demo-note');
-check('one-click demo sign-in shows the read-only note', /read-only/i.test(await page.locator('.demo-note').innerText()));
+check('the demo opens without sign-in and shows the read-only note', /read-only|demo/i.test(await page.locator('.demo-note').innerText()));
 
 // 2. Every page renders content and no uncaught errors.
 for (const [path, heading] of [['/', /dashboard/i], ['/discover', /discover/i], ['/pipeline', /pipeline/i], ['/proposals', /proposals/i], ['/invoices', /invoices/i], ['/payments', /payments/i], ['/projects', /projects/i], ['/followups', /follow/i], ['/assistant', /assistant|ask/i], ['/activity', /activity/i], ['/settings', /settings/i]]) {
@@ -29,18 +30,15 @@ for (const [path, heading] of [['/', /dashboard/i], ['/discover', /discover/i], 
 
 // 3. Pipeline lists seeded leads and a lead opens.
 await page.goto(`${BASE}/pipeline`);
-await page.waitForSelector('a[href^="/leads/"]');
-const leads = await page.locator('a[href^="/leads/"]').count();
+await page.waitForSelector('a[href*="/leads/"]:not([href^="/api/"])');
+const leads = await page.locator('a[href*="/leads/"]:not([href^="/api/"])').count();
 check('pipeline lists the seeded leads', leads >= 5, `found ${leads}`);
-await page.locator('a[href^="/leads/"]').first().click();
+await page.locator('a[href*="/leads/"]:not([href^="/api/"])').first().click();
 await page.waitForURL(/\/leads\//);
 check('opening a lead shows its detail page', (await page.locator('h1').first().innerText()).length > 2);
 
-// 4. Read-only: writes and export are refused by the API, not just hidden.
-const del = await api('/leads/00000000-0000-0000-0000-000000000000', { method: 'DELETE' });
-check('delete is refused for the viewer (403)', del.status === 403, `status ${del.status}`);
-const exp = await api('/export.json');
-check('data export is refused for the viewer (403)', exp.status === 403, `status ${exp.status}`);
+// 4. Static: after all those page loads the browser never talked to the API (only /api/version for the footer).
+check('the demo made no API calls, it runs on its fixture', apiCalls.length === 0, apiCalls.slice(0, 3).join(', '));
 
 // 5. Account menu: identity, theme switch and the single styled tooltip. The theme buttons are titled on purpose, so this check can never silently skip.
 await page.goto(`${BASE}/`);

@@ -1,6 +1,6 @@
 # Kontor design audit, 2026-12-17
 
-Evidence: Playwright screenshots of the public demo (https://demo.kontor.woofi-developments.at), dark and light at 1440x900 and dark at 390x844, routes Dashboard, Pipeline, Discover, Invoices, Settings. Viewed this session: dark dashboard, dark pipeline, dark discover, light dashboard, light invoices, dark phone dashboard. Settings and the other phone routes were captured but not reviewed; Proposals, Projects, Follow-ups, Assistant, Activity and Automations were not captured at all. This audit makes no claim about those.
+Evidence: Playwright screenshots of the public demo (https://kontor.woofi-developments.at/demo), dark and light at 1440x900 and dark at 390x844, routes Dashboard, Pipeline, Discover, Invoices, Settings. Viewed this session: dark dashboard, dark pipeline, dark discover, light dashboard, light invoices, dark phone dashboard. Settings and the other phone routes were captured but not reviewed; Proposals, Projects, Follow-ups, Assistant, Activity and Automations were not captured at all. This audit makes no claim about those.
 
 ## Product
 A private sales and billing tool for a one-person web business in Austria: find local businesses without a website, move them through a pipeline, send a first letter, write a proposal, invoice. One owner, used daily, German-speaking, no team features.

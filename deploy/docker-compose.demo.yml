@@ -1,3 +1,4 @@
+# RETIRED 2026-12-18: the demo is now the static /demo route of the main app (no second stack). Kept only as a way back; the VPS stack is stopped, not deleted.
 # Lives at /opt/kontor-demo/docker-compose.yml. A second, fully separate Kontor: own container, own Postgres, fictional data only.
 # It never shares a database, volume or secret with the real instance. Every start migrates and then re-seeds, so a restart is the reset.
 # DEMO_MODE=1 turns sign-in into one click as a read-only viewer; seed-demo refuses to run unless the database name contains "demo".
