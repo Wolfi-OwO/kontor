@@ -1,6 +1,6 @@
 # CAOS-003: demo as a route of the main app, with static data
 
-Status: proposed, waiting for approval (2026-12-18)
+Status: approved 2026-12-18; built and released as v0.24.0, deployed; old demo host redirected and stack stopped 2026-12-18 (user: "stop it directly")
 
 ## Request
 "The demo application should also be deployed with the main application, just a route with static data."

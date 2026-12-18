@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.25.0 - 2026-12-18
+- Kontor now speaks German. A language switch (EN / DE) sits in the account menu and next to the theme button on the sign-in, legal and demo pages; the first visit follows the browser language and the choice is kept per browser. Every screen, toast, dialog, empty state and confirmation is translated into plain Austrian business German (Angebot, Rechnung, Nachfassen), dates and weekdays follow the language, and sentences the server builds (follow-up reasons, website findings, score reasons, automation rules, timeline lines) are translated on display.
+- A test fails the build if any text passed to `t()` has no German entry or a German entry changes its `{placeholders}`.
+- Not translated yet: the legal pages' body text (left as authored until reviewed), PDFs, and the assistant's answers. The language is stored in the browser, not on the user.
+
 ## 0.24.2 - 2026-12-18
 - Printing a page (Ctrl+P) used to produce the dark interface with sidebar, footer and buttons. There is now a print stylesheet: black on white, content only, no navigation, notices, buttons or forms, tables and cards kept whole across pages. Checked on an invoice and a proposal.
 

@@ -753,3 +753,7 @@ img.avatar.photo { object-fit: cover; background: var(--surface-2, var(--line));
   th { border-bottom: 1px solid #000 !important; }
   .tag, .pill, .badge { border: 1px solid #555 !important; }
 }
+
+/* Language switch: two letters instead of an icon, so the control reads as a language and not a theme. */
+.seg button.lang { width: 40px; font: 600 12px/1 inherit; letter-spacing: .04em; }
+.picker .icon-btn.lang-btn { width: auto; min-width: 36px; padding: 0 10px; border-radius: 999px; font: 600 12px/1 inherit; letter-spacing: .04em; color: var(--text); }

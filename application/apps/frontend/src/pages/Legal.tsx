@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom';
 import { Footer } from '../Footer.tsx';
 import { Mark } from '../ui.tsx';
+import { t } from '../i18n.ts';
 
 /** Public pages: reachable without signing in, as the Impressum must be. Drafts of facts about what the app does today, not legal advice. */
 function Shell({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
     return (
         <div className="legal-wrap">
-            <header className="legal-head"><Link to="/" className="brand"><Mark />Kontor</Link><Link to="/" className="btn">Back to the app</Link></header>
+            <header className="legal-head"><Link to="/" className="brand"><Mark />Kontor</Link><Link to="/" className="btn">{t('Back to the app')}</Link></header>
             <main className="legal">
                 <h1>{title}</h1>
-                <p className="muted small">Last reviewed {updated}. Compliance draft, not legal advice, not reviewed by a Rechtsanwalt.</p>
+                <p className="muted small">{t('Last reviewed {date}. Compliance draft, not legal advice, not reviewed by a Rechtsanwalt.', { date: updated })}</p>
                 {children}
             </main>
             <Footer />

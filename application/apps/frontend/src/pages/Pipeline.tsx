@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Skeleton, Select, Empty, ConfirmButton, toast } from '../ui.tsx';
 import { api, dateAT, STAGES } from '../api.ts';
+import { t, tr, dateLocale } from '../i18n.ts';
 
-const age = (iso?: string) => { if (!iso) return ''; const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000); return d <= 0 ? 'today' : `${d} d`; };
+const stageName = (k: string) => t(STAGES.find(([x]) => x === k)?.[1] ?? k);
+
+const age = (iso?: string) => { if (!iso) return ''; const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000); return d <= 0 ? t('today') : t('{n} d', { n: d }); };
 
 export function Pipeline() {
     const [leads, setLeads] = useState<any[] | null>(null);
@@ -21,7 +24,7 @@ export function Pipeline() {
     const bulk = async (what: string, run: (id: string) => Promise<unknown>) => {
         const ids = [...picked]; const res = await Promise.allSettled(ids.map(run));
         const failed = res.filter((r) => r.status === 'rejected').length;
-        toast(failed ? `${what}: ${ids.length - failed} done, ${failed} failed (${((res.find((r) => r.status === 'rejected') as PromiseRejectedResult).reason as Error).message})` : `${what}: ${ids.length} lead${ids.length === 1 ? '' : 's'}`, failed ? 'error' : 'ok');
+        toast(failed ? t('{what}: {done} done, {failed} failed ({reason})', { what, done: ids.length - failed, failed, reason: ((res.find((r) => r.status === 'rejected') as PromiseRejectedResult).reason as Error).message }) : t(ids.length === 1 ? '{what}: 1 lead' : '{what}: {n} leads', { what, n: ids.length }), failed ? 'error' : 'ok');
         stopPicking(); load();
     };
     const drop = async (stage: string, e: React.DragEvent) => {
@@ -30,49 +33,49 @@ export function Pipeline() {
         const id = e.dataTransfer.getData('text/plain');
         const pos = Math.max(0, ...leads.filter((l) => l.stage === stage).map((l) => l.stage_position)) + 1;
         setLeads(leads.map((l) => (l.id === id ? { ...l, stage, stage_position: pos } : l))); // optimistic, reloaded below
-        await api(`/leads/${id}/move`, { method: 'POST', body: { stage, position: pos } }).then(() => toast(`Moved to ${STAGES.find(([k]) => k === stage)?.[1] ?? stage}`), (x: Error) => toast(`Could not move the lead: ${x.message}`, 'error'));
+        await api(`/leads/${id}/move`, { method: 'POST', body: { stage, position: pos } }).then(() => toast(t('Moved to {stage}', { stage: stageName(stage) })), (x: Error) => toast(t('Could not move the lead: {message}', { message: x.message }), 'error'));
         load();
     };
     return (
         <>
-            <div className="top"><div><h1>Pipeline</h1><p className="sub">Drag a lead to another stage. Every move is written to the audit log.</p></div>
+            <div className="top"><div><h1>{t('Pipeline')}</h1><p className="sub">{t('Drag a lead to another stage. Every move is written to the audit log.')}</p></div>
                 <div className="actions">
-                    <button className={`btn${picking ? ' primary' : ''}`} aria-pressed={picking} onClick={() => (picking ? stopPicking() : setPicking(true))}>{picking ? 'Done selecting' : 'Select'}</button>
-                    <a className="btn" href="/api/leads/export.csv" download>Export CSV</a>
-                    <label className="btn">Import CSV<input type="file" accept=".csv,text/csv" hidden onChange={async (e) => {
+                    <button className={`btn${picking ? ' primary' : ''}`} aria-pressed={picking} onClick={() => (picking ? stopPicking() : setPicking(true))}>{picking ? t('Done selecting') : t('Select')}</button>
+                    <a className="btn" href="/api/leads/export.csv" download>{t('Export CSV')}</a>
+                    <label className="btn">{t('Import CSV')}<input type="file" accept=".csv,text/csv" hidden onChange={async (e) => {
                         const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
                         try {
                             const r = await api<{ added: number; duplicates: number; invalid: { row: number; problem: string }[] }>('/leads/import', { method: 'POST', body: { csv: await f.text() } });
-                            toast(`${r.added} added, ${r.duplicates} already there${r.invalid.length ? `, ${r.invalid.length} skipped (row ${r.invalid[0]!.row}: ${r.invalid[0]!.problem})` : ''}`, r.invalid.length ? 'error' : 'ok'); load();
+                            toast(t('{added} added, {dups} already there', { added: r.added, dups: r.duplicates }) + (r.invalid.length ? t(', {n} skipped (row {row}: {problem})', { n: r.invalid.length, row: r.invalid[0]!.row, problem: r.invalid[0]!.problem }) : ''), r.invalid.length ? 'error' : 'ok'); load();
                         } catch (x) { toast((x as Error).message, 'error'); }
                     }} /></label>
-                    <button className="btn primary" onClick={() => setAdding(!adding)}>Add lead</button></div></div>
+                    <button className="btn primary" onClick={() => setAdding(!adding)}>{t('Add lead')}</button></div></div>
             {adding && <AddLead onDone={() => { setAdding(false); load(); }} />}
             {picking && (
-                <div className="bulkbar" role="region" aria-label="Selected leads">
-                    <b>{picked.size} selected</b>
-                    {picked.size > 0 && <Select aria-label="Move selected leads to" value="" onChange={(e) => { const st = e.target.value; if (st) void bulk(`Moved to ${STAGES.find(([k]) => k === st)?.[1]}`, (id) => api(`/leads/${id}/move`, { method: 'POST', body: { stage: st, position: 0 } })); }}>
-                        <option value="">Move to…</option>{STAGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</Select>}
-                    {picked.size > 0 && <ConfirmButton label="Delete" title={`Delete ${picked.size} lead${picked.size === 1 ? '' : 's'}?`} body="They, their notes, findings and proposals are removed for good. Leads with invoices or projects are kept for your books." onConfirm={() => bulk('Deleted', (id) => api(`/leads/${id}`, { method: 'DELETE' }))} />}
+                <div className="bulkbar" role="region" aria-label={t('Selected leads')}>
+                    <b>{t('{n} selected', { n: picked.size })}</b>
+                    {picked.size > 0 && <Select aria-label={t('Move selected leads to')} value="" onChange={(e) => { const st = e.target.value; if (st) void bulk(t('Moved to {stage}', { stage: stageName(st) }), (id) => api(`/leads/${id}/move`, { method: 'POST', body: { stage: st, position: 0 } })); }}>
+                        <option value="">{t('Move to…')}</option>{STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}</Select>}
+                    {picked.size > 0 && <ConfirmButton label={t('Delete')} title={picked.size === 1 ? t('Delete 1 lead?') : t('Delete {n} leads?', { n: picked.size })} body={t('They, their notes, findings and proposals are removed for good. Leads with invoices or projects are kept for your books.')} onConfirm={() => bulk(t('Deleted'), (id) => api(`/leads/${id}`, { method: 'DELETE' }))} />}
                 </div>)}
-            {!leads ? <Skeleton rows={5} /> : leads.length === 0 && !adding ? <Empty>No leads yet. Use <Link to="/discover">Discover leads</Link> or add one by hand.</Empty> : (
+            {!leads ? <Skeleton rows={5} /> : leads.length === 0 && !adding ? <Empty>{t('No leads yet. Use')} <Link to="/discover">{t('Discover leads')}</Link> {t('or add one by hand.')}</Empty> : (
                 <div className={`board${dragging ? ' dragging' : ''}`}>
                     {STAGES.map(([key, label]) => {
                         const items = leads.filter((l) => l.stage === key);
                         return (
                             <div key={key} data-stage={key} className={`col${over === key ? ' over' : ''}${items.length === 0 ? ' rail' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(key); }} onDragLeave={() => setOver('')} onDrop={(e) => drop(key, e)}>
-                                <div className="h"><span>{label}</span><span className="mono">{items.length}</span></div>
+                                <div className="h"><span>{t(label)}</span><span className="mono">{items.length}</span></div>
                                 {items.map((l) => (
                                     <Link key={l.id} to={`/leads/${l.id}`} className={`card${picked.has(l.id) ? ' picked' : ''}`} aria-pressed={picking ? picked.has(l.id) : undefined} onClick={(e) => { if (picking) { e.preventDefault(); toggle(l.id); } }} draggable={!picking} onDragStart={(e) => { e.dataTransfer.setData('text/plain', l.id); setDragging(true); }} onDragEnd={() => setDragging(false)}>
                                         <b>{picking && <input type="checkbox" className="pick" checked={picked.has(l.id)} readOnly tabIndex={-1} aria-hidden />}{l.name}</b>
                                         <div className="small">{[l.industry, l.city].filter(Boolean).join(' · ')}</div>
                                         <div className="meta">
-                                            {l.effective_score !== null ? <span className={`score ${l.effective_score >= 80 ? 'hot' : l.effective_score >= 60 ? 'high' : l.effective_score < 30 ? 'low' : ''}`} title="Lead score, open the lead for the reasons">{l.effective_score}</span> : <span>not scored</span>}
+                                            {l.effective_score !== null ? <span className={`score ${l.effective_score >= 80 ? 'hot' : l.effective_score >= 60 ? 'high' : l.effective_score < 30 ? 'low' : ''}`} title={t('Lead score, open the lead for the reasons')}>{l.effective_score}</span> : <span>{t('not scored')}</span>}
                                             <span>{age(l.updated_at)}</span>
                                         </div>
-                                        <span onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}><Select className="mover" aria-label={`Move ${l.name} to another stage`} value={l.stage}
-                                            onChange={async (e) => { await api(`/leads/${l.id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }).then(() => toast(`Moved to ${STAGES.find(([k]) => k === e.target.value)?.[1]}`), (x: Error) => toast(`Could not move the lead: ${x.message}`, 'error')); load(); }}>
-                                            {STAGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                                        <span onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}><Select className="mover" aria-label={t('Move {name} to another stage', { name: l.name })} value={l.stage}
+                                            onChange={async (e) => { await api(`/leads/${l.id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }).then(() => toast(t('Moved to {stage}', { stage: stageName(e.target.value) })), (x: Error) => toast(t('Could not move the lead: {message}', { message: x.message }), 'error')); load(); }}>
+                                            {STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
                                         </Select></span>
                                     </Link>))}
                             </div>);
@@ -90,10 +93,10 @@ function AddLead({ onDone }: { onDone: () => void }) {
             const f = Object.fromEntries([...new FormData(e.currentTarget)].filter(([, v]) => v !== ''));
             try { await api('/leads', { method: 'POST', body: f }); onDone(); } catch (x) { setErr((x as Error).message); }
         }}>
-            <div className="row"><label className="f"><span>Business name</span><input name="name" required /></label><label className="f"><span>City</span><input name="city" /></label></div>
-            <div className="row"><label className="f"><span>Industry</span><input name="industry" /></label><label className="f"><span>Website</span><input name="website" type="url" placeholder="https://" /></label></div>
+            <div className="row"><label className="f"><span>{t('Business name')}</span><input name="name" required /></label><label className="f"><span>{t('City')}</span><input name="city" /></label></div>
+            <div className="row"><label className="f"><span>{t('Industry')}</span><input name="industry" /></label><label className="f"><span>{t('Website')}</span><input name="website" type="url" placeholder="https://" /></label></div>
             {err && <p className="err" role="alert">{err}</p>}
-            <div><button className="btn primary">Save lead</button></div>
+            <div><button className="btn primary">{t('Save lead')}</button></div>
         </form>
     );
 }
@@ -110,45 +113,45 @@ export function LeadDetail() {
     const analyse = async () => { setBusy(true); setErr(''); try { await api(`/leads/${id}/analyse`, { method: 'POST' }); await load(); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } };
     return (
         <>
-            <div className="top"><div><h1>{l.name}</h1><p className="sub">{[l.industry, l.city].filter(Boolean).join(' · ')} · <Link to="/pipeline">Pipeline</Link></p></div>
+            <div className="top"><div><h1>{l.name}</h1><p className="sub">{[l.industry, l.city].filter(Boolean).join(' · ')} · <Link to="/pipeline">{t('Pipeline')}</Link></p></div>
                 <div className="actions">
-                    <label className="f" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span>Stage</span>
-                        <Select value={l.stage} aria-label="Pipeline stage" onChange={async (e) => { await api(`/leads/${id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }); load(); }}>
-                            {STAGES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</Select></label>
-                    <button className="btn" disabled={busy || l.findings.length === 0 && Boolean(l.company.website)} title={l.findings.length === 0 && l.company.website ? 'Analyse the website first' : ''}
-                        onClick={async () => { setErr(''); try { const r = await api(`/leads/${id}/proposals`, { method: 'POST', body: {} }); nav(`/proposals/${r.id}`); } catch (x) { setErr((x as Error).message); } }}>Create proposal</button>
-                    <a className="btn" href={`/api/leads/${id}/letter.pdf`} target="_blank" rel="noreferrer">Letter (PDF)</a>
-                    {!['contacted', 'won', 'lost'].includes(l.stage) && <ConfirmButton label="Mark letter posted" confirmLabel="Mark posted" tone="neutral" title="Mark the letter as posted?" body="The lead moves to Contacted and a follow-up task is set for two weeks from now." done="Marked as posted"
+                    <label className="f" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span>{t('Stage')}</span>
+                        <Select value={l.stage} aria-label={t('Pipeline stage')} onChange={async (e) => { await api(`/leads/${id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }); load(); }}>
+                            {STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}</Select></label>
+                    <button className="btn" disabled={busy || l.findings.length === 0 && Boolean(l.company.website)} title={l.findings.length === 0 && l.company.website ? t('Analyse the website first') : ''}
+                        onClick={async () => { setErr(''); try { const r = await api(`/leads/${id}/proposals`, { method: 'POST', body: {} }); nav(`/proposals/${r.id}`); } catch (x) { setErr((x as Error).message); } }}>{t('Create proposal')}</button>
+                    <a className="btn" href={`/api/leads/${id}/letter.pdf`} target="_blank" rel="noreferrer">{t('Letter (PDF)')}</a>
+                    {!['contacted', 'won', 'lost'].includes(l.stage) && <ConfirmButton label={t('Mark letter posted')} confirmLabel="Mark posted" tone="neutral" title={t('Mark the letter as posted?')} body={t('The lead moves to Contacted and a follow-up task is set for two weeks from now.')} done={t('Marked as posted')}
                         onConfirm={async () => { await api(`/leads/${id}/letter-posted`, { method: 'POST' }); load(); }} />}
-                    <button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? 'Analysing' : 'Analyse website'}</button>
-                    <ConfirmButton label="Delete" title={`Delete ${l.name}?`} body="The lead, its notes, findings and proposals are removed for good. Leads with invoices or projects are kept for your books." done="Lead deleted" onConfirm={async () => { await api(`/leads/${id}`, { method: 'DELETE' }); nav('/pipeline'); }} /></div></div>
+                    <button className="btn primary" onClick={analyse} disabled={busy || !l.company.website}>{busy ? t('Analysing') : t('Analyse website')}</button>
+                    <ConfirmButton label={t('Delete')} title={t('Delete {name}?', { name: l.name })} body={t('The lead, its notes, findings and proposals are removed for good. Leads with invoices or projects are kept for your books.')} done={t('Lead deleted')} onConfirm={async () => { await api(`/leads/${id}`, { method: 'DELETE' }); nav('/pipeline'); }} /></div></div>
             {err && <p className="err" role="alert">{err}</p>}
-            {!l.outreachAllowed && !['won', 'lost'].includes(l.stage) && <div className="notice">Outreach basis: <b>{l.lawful_basis === 'none' ? 'none recorded' : l.lawful_basis}</b>. A first email to this business is blocked until a legal basis is set. Phone, letter or the site's contact form remain open.</div>}
+            {!l.outreachAllowed && !['won', 'lost'].includes(l.stage) && <div className="notice">{t('Outreach basis:')} <b>{l.lawful_basis === 'none' ? t('none recorded') : l.lawful_basis}</b>. {t("A first email to this business is blocked until a legal basis is set. Phone, letter or the site's contact form remain open.")}</div>}
             <div className="detail">
                 <div>
-                    <h2>Website findings</h2>
-                    {l.findings.length === 0 ? <Empty>{l.company.website ? 'Not analysed yet.' : 'This business has no website on record, which is itself the opportunity.'}</Empty> :
+                    <h2>{t('Website findings')}</h2>
+                    {l.findings.length === 0 ? <Empty>{l.company.website ? t('Not analysed yet.') : t('This business has no website on record, which is itself the opportunity.')}</Empty> :
                         <table><tbody>{[...l.findings].sort((a: any, b: any) => ['major', 'minor', 'info'].indexOf(a.severity) - ['major', 'minor', 'info'].indexOf(b.severity)).map((f: any) => (
-                            <tr key={f.id}><td style={{ width: 70 }}><span className={`tag ${f.severity === 'major' ? 'bad' : f.severity === 'minor' ? 'warn' : ''}`}>{f.severity}</span></td>
-                                <td>{f.message}<div className="small muted mono">{JSON.stringify(f.evidence)} · measured {dateAT(f.measured_at)}</div></td></tr>))}</tbody></table>}
+                            <tr key={f.id}><td style={{ width: 70 }}><span className={`tag ${f.severity === 'major' ? 'bad' : f.severity === 'minor' ? 'warn' : ''}`}>{t(f.severity)}</span></td>
+                                <td>{tr(f.message)}<div className="small muted mono">{JSON.stringify(f.evidence)} · {t('measured {date}', { date: dateAT(f.measured_at) })}</div></td></tr>))}</tbody></table>}
                 </div>
                 <div>
-                    <h2>Score {l.effective_score !== null && <span className="mono">{l.effective_score}/100</span>}</h2>
-                    {l.score_explanation.length === 0 ? <p className="muted small">No score yet.</p> :
-                        <table><tbody>{l.score_explanation.map((p: any, i: number) => <tr key={i}><td>{p.label}</td><td className="num">+{p.points}</td></tr>)}</tbody></table>}
-                    <h2 style={{ marginTop: 28 }}>Record</h2>
+                    <h2>{t('Score')} {l.effective_score !== null && <span className="mono">{l.effective_score}/100</span>}</h2>
+                    {l.score_explanation.length === 0 ? <p className="muted small">{t('No score yet.')}</p> :
+                        <table><tbody>{l.score_explanation.map((p: any, i: number) => <tr key={i}><td>{tr(p.label)}</td><td className="num">+{p.points}</td></tr>)}</tbody></table>}
+                    <h2 style={{ marginTop: 28 }}>{t('Record')}</h2>
                     <dl className="kv">
-                        <dt>Website</dt><dd>{l.company.website ? <a href={l.company.website} target="_blank" rel="noreferrer noopener">{l.company.website}</a> : '–'}</dd>
-                        <dt>Address</dt><dd>{l.company.street ? `${l.company.street}, ${l.company.postal_code ?? ''} ${l.company.city ?? ''}` : '–'}</dd>
-                        <dt>Email</dt><dd>{l.company.email ?? '–'}</dd><dt>Phone</dt><dd>{l.company.phone ?? '–'}</dd>
-                        <dt>Source</dt><dd className="mono small">{l.source} {l.source_ref ?? ''}<br />retrieved {dateAT(l.retrieved_at)}</dd>
-                        <dt>Outreach basis</dt><dd>{l.lawful_basis}</dd>
+                        <dt>{t('Website')}</dt><dd>{l.company.website ? <a href={l.company.website} target="_blank" rel="noreferrer noopener">{l.company.website}</a> : '–'}</dd>
+                        <dt>{t('Address')}</dt><dd>{l.company.street ? `${l.company.street}, ${l.company.postal_code ?? ''} ${l.company.city ?? ''}` : '–'}</dd>
+                        <dt>{t('Email')}</dt><dd>{l.company.email ?? '–'}</dd><dt>{t('Phone')}</dt><dd>{l.company.phone ?? '–'}</dd>
+                        <dt>{t('Source')}</dt><dd className="mono small">{l.source} {l.source_ref ?? ''}<br />{t('retrieved {date}', { date: dateAT(l.retrieved_at) })}</dd>
+                        <dt>{t('Outreach basis')}</dt><dd>{l.lawful_basis}</dd>
                     </dl>
                     <AddressForm company={l.company} onSaved={load} />
-                    <h2 style={{ marginTop: 28 }}>Activity</h2>
+                    <h2 style={{ marginTop: 28 }}>{t('Activity')}</h2>
                     <Timeline id={id!} stamp={l.updated_at} />
-                    <h2 style={{ marginTop: 28 }}>Tasks</h2>
-                    {l.tasks.length === 0 ? <p className="muted small">None.</p> : <table><tbody>{l.tasks.map((t: any) => <tr key={t.id}><td>{t.title}</td><td className="num">{dateAT(t.due_at)}</td><td className="row-actions"><ConfirmButton label="Delete" title="Delete this task?" body={t.title} done="Task deleted" onConfirm={async () => { await api(`/tasks/${t.id}`, { method: 'DELETE' }); load(); }} /></td></tr>)}</tbody></table>}
+                    <h2 style={{ marginTop: 28 }}>{t('Tasks')}</h2>
+                    {l.tasks.length === 0 ? <p className="muted small">{t('None.')}</p> : <table><tbody>{l.tasks.map((tk: any) => <tr key={tk.id}><td>{tk.title}</td><td className="num">{dateAT(tk.due_at)}</td><td className="row-actions"><ConfirmButton label={t('Delete')} title={t('Delete this task?')} body={tk.title} done={t('Task deleted')} onConfirm={async () => { await api(`/tasks/${tk.id}`, { method: 'DELETE' }); load(); }} /></td></tr>)}</tbody></table>}
                 </div>
             </div>
         </>
@@ -159,18 +162,18 @@ export function LeadDetail() {
 function AddressForm({ company, onSaved }: { company: any; onSaved: () => void }) {
     const [open, setOpen] = useState(false);
     const [err, setErr] = useState('');
-    if (!open) return <button className="btn small" style={{ marginTop: 8 }} onClick={() => setOpen(true)}>{company.street ? 'Edit address' : 'Add address'}</button>;
+    if (!open) return <button className="btn small" style={{ marginTop: 8 }} onClick={() => setOpen(true)}>{company.street ? t('Edit address') : t('Add address')}</button>;
     return (
         <form className="fields" style={{ marginTop: 12 }} onSubmit={async (e) => {
             e.preventDefault(); setErr('');
             const f = new FormData(e.currentTarget); const v = (k: string) => String(f.get(k) ?? '').trim() || null;
-            try { await api(`/companies/${company.id}`, { method: 'PATCH', body: { street: v('street'), postal_code: v('postal_code'), city: v('city') } }); setOpen(false); toast('Address saved'); onSaved(); }
+            try { await api(`/companies/${company.id}`, { method: 'PATCH', body: { street: v('street'), postal_code: v('postal_code'), city: v('city') } }); setOpen(false); toast(t('Address saved')); onSaved(); }
             catch (x) { setErr((x as Error).message); }
         }}>
-            <label className="f wide"><span>Street and number</span><input name="street" defaultValue={company.street ?? ''} autoComplete="off" /></label>
-            <label className="f"><span>Postcode</span><input name="postal_code" defaultValue={company.postal_code ?? ''} autoComplete="off" /></label>
-            <label className="f"><span>City</span><input name="city" defaultValue={company.city ?? ''} autoComplete="off" /></label>
-            <div className="savebar"><button className="btn primary">Save address</button><button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>{err && <p className="err" role="alert">{err}</p>}</div>
+            <label className="f wide"><span>{t('Street and number')}</span><input name="street" defaultValue={company.street ?? ''} autoComplete="off" /></label>
+            <label className="f"><span>{t('Postcode')}</span><input name="postal_code" defaultValue={company.postal_code ?? ''} autoComplete="off" /></label>
+            <label className="f"><span>{t('City')}</span><input name="city" defaultValue={company.city ?? ''} autoComplete="off" /></label>
+            <div className="savebar"><button className="btn primary">{t('Save address')}</button><button type="button" className="btn" onClick={() => setOpen(false)}>{t('Cancel')}</button>{err && <p className="err" role="alert">{err}</p>}</div>
         </form>
     );
 }
@@ -182,7 +185,7 @@ function Timeline({ id, stamp }: { id: string; stamp: string }) {
     if (!ev) return <Skeleton rows={3} />;
     return (
         <ol className="timeline">
-            {ev.map((e, i) => <li key={i}><span className="t mono">{new Date(e.at).toLocaleString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span><span>{e.text}</span></li>)}
+            {ev.map((e, i) => <li key={i}><span className="t mono">{new Date(e.at).toLocaleString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span><span>{tr(e.text)}</span></li>)}
         </ol>
     );
 }

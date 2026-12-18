@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import * as RSelect from '@radix-ui/react-select';
 import * as Alert from '@radix-ui/react-alert-dialog';
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { t } from './i18n.ts';
 
 /** 16px outline icons, one stroke weight, so the sidebar reads as one set. */
 const PATHS: Record<string, string> = {
@@ -43,7 +44,7 @@ export function Mark() {
 
 /** Placeholder with the shape of the content, shown instead of a blank page while data loads. */
 export function Skeleton({ rows = 4 }: { rows?: number }) {
-    return <div className="skel" aria-busy="true" aria-label="Loading">{Array.from({ length: rows }, (_, i) => <i key={i} style={{ width: `${92 - i * 11}%` }} />)}</div>;
+    return <div className="skel" aria-busy="true" aria-label={t('Loading')}>{Array.from({ length: rows }, (_, i) => <i key={i} style={{ width: `${92 - i * 11}%` }} />)}</div>;
 }
 
 /** Counts a euro amount up from zero once, so the headline figure arrives instead of just appearing. Skipped for reduced motion. */
@@ -87,15 +88,15 @@ export function Palette({ commands }: { commands: Command[] }) {
     const go = (c: Command | undefined) => { if (!c) return; setOpen(false); if (c.run) c.run(); else if (c.to) nav(c.to); };
     return (
         <div className="scrim" onMouseDown={() => setOpen(false)}>
-            <div className="palette" role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={(e) => e.stopPropagation()}>
-                <input ref={input} value={q} placeholder="Go to or do…" aria-label="Search commands" onChange={(e) => { setQ(e.target.value); setAt(0); }}
+            <div className="palette" role="dialog" aria-modal="true" aria-label={t('Command palette')} onMouseDown={(e) => e.stopPropagation()}>
+                <input ref={input} value={q} placeholder={t('Go to or do…')} aria-label={t('Search commands')} onChange={(e) => { setQ(e.target.value); setAt(0); }}
                     onKeyDown={(e) => {
                         if (e.key === 'ArrowDown') { e.preventDefault(); setAt(Math.min(at + 1, shown.length - 1)); }
                         if (e.key === 'ArrowUp') { e.preventDefault(); setAt(Math.max(at - 1, 0)); }
                         if (e.key === 'Enter') go(shown[at]);
                     }} />
                 <ul role="listbox">
-                    {shown.length === 0 && <li className="none">Nothing matches "{q}".</li>}
+                    {shown.length === 0 && <li className="none">{t('Nothing matches "{q}".', { q })}</li>}
                     {shown.map((c, i) => (
                         <li key={(c.to ?? 'run') + c.label} role="option" aria-selected={i === at} className={i === at ? 'on' : ''} onMouseEnter={() => setAt(i)} onClick={() => go(c)}>
                             <Icon name={c.icon} /><span>{c.label}</span>{c.hint && <em>{c.hint}</em>}</li>))}
@@ -118,7 +119,7 @@ export function Steps({ steps, current, label }: { steps: [string, string][]; cu
 /** Filter chips with live counts; the active chip is a real pressed button. */
 export function Chips({ options, value, onChange }: { options: [string, string, number][]; value: string; onChange: (v: string) => void }) {
     return (
-        <div className="chips" role="group" aria-label="Filter">
+        <div className="chips" role="group" aria-label={t('Filter')}>
             {options.map(([k, label, n]) => <button key={k} aria-pressed={value === k} className={value === k ? 'on' : ''} onClick={() => onChange(k)}>{label}<span className="mono">{n}</span></button>)}
         </div>
     );
@@ -194,9 +195,9 @@ export function ConfirmButton({ label, title, body, confirmLabel = 'Delete', ton
                     <Alert.Description className="dlg-body">{body}</Alert.Description>
                     {err && <p className="err" role="alert">{err}</p>}
                     <div className="dlg-actions">
-                        <Alert.Cancel asChild><button className="btn" type="button">Cancel</button></Alert.Cancel>
+                        <Alert.Cancel asChild><button className="btn" type="button">{t('Cancel')}</button></Alert.Cancel>
                         <button className={`btn primary ${tone === 'danger' ? 'danger-solid' : ''}`} type="button" disabled={busy}
-                            onClick={async () => { setBusy(true); setErr(''); try { await onConfirm(); setOpen(false); if (done) toast(done); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } }}>{busy ? 'Deleting' : confirmLabel}</button>
+                            onClick={async () => { setBusy(true); setErr(''); try { await onConfirm(); setOpen(false); if (done) toast(done); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } }}>{busy ? t('Deleting') : t(confirmLabel)}</button>
                     </div>
                 </Alert.Content>
             </Alert.Portal>
@@ -220,10 +221,10 @@ export function Toasts() {
     }, []);
     return (
         <div className="toasts" role="status" aria-live="polite">
-            {items.map((t) => (
-                <div key={t.id} className={`toast ${t.kind}`}>
-                    <span>{t.message}</span>
-                    <button type="button" aria-label="Dismiss" onClick={() => setItems((l) => l.filter((x) => x.id !== t.id))}><Icon name="close" /></button>
+            {items.map((it) => (
+                <div key={it.id} className={`toast ${it.kind}`}>
+                    <span>{it.message}</span>
+                    <button type="button" aria-label={t('Dismiss')} onClick={() => setItems((l) => l.filter((x) => x.id !== it.id))}><Icon name="close" /></button>
                 </div>
             ))}
         </div>

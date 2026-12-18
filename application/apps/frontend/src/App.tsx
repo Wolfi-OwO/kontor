@@ -8,6 +8,7 @@ import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { Shortcuts } from './Shortcuts.tsx';
 import { AccountMenu } from './AccountMenu.tsx';
 import { nextPref, setPref, usePref } from './theme.ts';
+import { t, getLocale, setLocale } from './i18n.ts';
 
 const Impressum = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Impressum })));
 const Privacy = lazy(() => import('./pages/Legal.tsx').then((m) => ({ default: m.Privacy })));
@@ -42,14 +43,14 @@ const NAV: { group: string; items: [string, string, string, string?][] }[] = [
     { group: 'System', items: [['/automations', 'Automations', 'bolt'], ['/settings', 'Settings', 'gear'], ['/feedback', 'Feedback', 'mail'], ['/audit', 'Audit log', 'shield']] },
 ];
 
-const COMMANDS: Command[] = [
-    { label: 'New invoice', to: '/invoices/new', icon: 'plus', hint: 'Action' },
-    { label: 'Add lead', to: '/pipeline?add=1', icon: 'plus', hint: 'Action' },
-    { label: 'Find leads nearby', to: '/discover', icon: 'search', hint: 'Action' },
-    ...NAV.flatMap((g) => g.items.filter((i) => !i[3]).map(([to, label, icon]) => ({ label, to, icon, hint: g.group }))),
-    { label: 'Toggle light or dark theme', icon: 'sun', hint: 'Appearance', run: () => dispatchEvent(new CustomEvent('bos-appearance', { detail: { toggle: true } })) },
-    { label: 'Keyboard shortcuts', icon: 'bolt', hint: 'Help', run: () => setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { key: '?' })), 0) },
-    { label: 'Send feedback', icon: 'mail', hint: 'Action', run: () => dispatchEvent(new Event('open-feedback')) },
+const commands = (): Command[] => [
+    { label: t('New invoice'), to: '/invoices/new', icon: 'plus', hint: t('Action') },
+    { label: t('Add lead'), to: '/pipeline?add=1', icon: 'plus', hint: t('Action') },
+    { label: t('Find leads nearby'), to: '/discover', icon: 'search', hint: t('Action') },
+    ...NAV.flatMap((g) => g.items.filter((i) => !i[3]).map(([to, label, icon]) => ({ label: t(label), to, icon, hint: t(g.group) }))),
+    { label: t('Toggle light or dark theme'), icon: 'sun', hint: t('Appearance'), run: () => dispatchEvent(new CustomEvent('bos-appearance', { detail: { toggle: true } })) },
+    { label: t('Keyboard shortcuts'), icon: 'bolt', hint: t('Help'), run: () => setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { key: '?' })), 0) },
+    { label: t('Send feedback'), icon: 'mail', hint: t('Action'), run: () => dispatchEvent(new Event('open-feedback')) },
 ];
 
 export function App() {
@@ -58,7 +59,7 @@ export function App() {
     const loc = useLocation();
     useEffect(() => {
         if (!DEMO) return;
-        const block = (e: MouseEvent) => { const a = (e.target as Element | null)?.closest?.('a[href^="/api/"]'); if (a) { e.preventDefault(); toast('PDFs and downloads are not part of the static demo.', 'error'); } };
+        const block = (e: MouseEvent) => { const a = (e.target as Element | null)?.closest?.('a[href^="/api/"]'); if (a) { e.preventDefault(); toast(t('PDFs and downloads are not part of the static demo.'), 'error'); } };
         document.addEventListener('click', block); return () => document.removeEventListener('click', block);
     }, []);
     useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
@@ -71,20 +72,20 @@ export function App() {
     return (
         <div className={`shell${open ? ' drawer' : ''}`}>
             <header className="topbar">
-                <button className="icon-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /></button>
+                <button className="icon-btn" aria-label={open ? t('Close menu') : t('Open menu')} aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /></button>
                 <span className="brand"><Mark />Kontor</span>
-                <button className="icon-btn" aria-label="Search and commands" onClick={() => dispatchEvent(new Event('open-palette'))}><Icon name="search" /></button>
+                <button className="icon-btn" aria-label={t('Search and commands')} onClick={() => dispatchEvent(new Event('open-palette'))}><Icon name="search" /></button>
             </header>
             <div className="backdrop" onClick={() => setOpen(false)} />
             <aside className="side" id="nav">
                 <div className="brand"><Mark />Kontor</div>
-                <button className="searchbtn" onClick={() => dispatchEvent(new Event('open-palette'))}><Icon name="search" /><span>Search</span><kbd>Ctrl K</kbd></button>
-                <nav className="nav" aria-label="Main" onClick={() => setOpen(false)}>
+                <button className="searchbtn" onClick={() => dispatchEvent(new Event('open-palette'))}><Icon name="search" /><span>{t('Search')}</span><kbd>Ctrl K</kbd></button>
+                <nav className="nav" aria-label={t('Main')} onClick={() => setOpen(false)}>
                     {NAV.map((g) => (
                         <div className={`nav-group g-${g.group.toLowerCase()}`} key={g.group}>
-                            <div className="small">{g.group}</div>
+                            <div className="small">{t(g.group)}</div>
                             {g.items.filter(([to]) => to !== '/feedback' || user.role !== 'viewer').map(([to, label, icon, soon]) => (
-                                <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} /><span>{label}</span>{soon && <span className="soon" title="Planned, see documentation/roadmap.md">{soon}</span>}</NavLink>
+                                <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} /><span>{t(label)}</span>{soon && <span className="soon" title={t('Planned, see documentation/roadmap.md')}>{soon}</span>}</NavLink>
                             ))}
                         </div>
                     ))}
@@ -92,7 +93,7 @@ export function App() {
             </aside>
             <AccountMenu email={user.email} role={user.role} picture={user.avatar} onSignOut={async () => { await api('/auth/logout', { method: 'POST' }); setUser(null); }} />
             <main className="main" key={loc.pathname}>
-                {user.role === 'viewer' && <p className="demo-note" role="note"><b>Demo.</b> Fictional data, read-only. Nothing you click is saved or sent.</p>}
+                {user.role === 'viewer' && <p className="demo-note" role="note"><b>{t('Demo.')}</b> {t('Fictional data, read-only. Nothing you click is saved or sent.')}</p>}
                 <ErrorBoundary resetKey={loc.pathname}><Suspense fallback={<Skeleton />}><Routes>
                     <Route path="/" element={<Dashboard />} />
                     <Route path="/discover" element={<Discover />} />
@@ -117,7 +118,7 @@ export function App() {
                 </Routes></Suspense></ErrorBoundary>
             </main>
             <Footer />
-            <Palette commands={COMMANDS} />
+            <Palette commands={commands()} />
             <Toasts />
             <Shortcuts />
         </div>
@@ -133,7 +134,7 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
     const [busy, setBusy] = useState(false);
     useEffect(() => { api('/auth/providers').then((r) => { setProviders(r.providers ?? []); setDemo(Boolean(r.demo)); }).catch(() => setProviders([])); }, []);
     const params = new URLSearchParams(location.search);
-    useEffect(() => { if (params.get('login_error')) setErr('That account is not allowed to sign in here.'); }, []);
+    useEffect(() => { if (params.get('login_error')) setErr(t('That account is not allowed to sign in here.')); }, []);
     return (
         <div className="login">
             <div className="corner-picker"><Picker /></div>
@@ -141,14 +142,14 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
                 <aside className="login-pitch" aria-hidden="false">
                     <div className="brand"><Mark />Kontor</div>
                     <div>
-                        <h2>From first lead to paid invoice, in one quiet place.</h2>
+                        <h2>{t('From first lead to paid invoice, in one quiet place.')}</h2>
                         <ul>
-                            <li><b>Find</b> local businesses and see what their website is missing.</li>
-                            <li><b>Offer</b> with a proposal that follows the findings.</li>
-                            <li><b>Bill</b> with Austrian invoices that cannot be edited after issue.</li>
+                            <li><b>{t('Find')}</b> {t('local businesses and see what their website is missing.')}</li>
+                            <li><b>{t('Offer')}</b> {t('with a proposal that follows the findings.')}</li>
+                            <li><b>{t('Bill')}</b> {t('with Austrian invoices that cannot be edited after issue.')}</li>
                         </ul>
                     </div>
-                    <p className="small">Private workspace. Nothing is sent to anyone without you.</p>
+                    <p className="small">{t('Private workspace. Nothing is sent to anyone without you.')}</p>
                 </aside>
                 <form className="login-card form" onSubmit={async (e) => {
                     e.preventDefault();
@@ -156,19 +157,19 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
                     try { const u = await api('/auth/login', { method: 'POST', body: { email: f.get('email'), password: f.get('password') } }); setCsrf(u.csrf); onDone(u); }
                     catch (x) { setErr((x as Error).message); }
                 }}>
-                    <div><h1>Sign in</h1><p className="sub">{demo ? 'This is a demo with fictional data.' : 'Welcome back.'}</p></div>
+                    <div><h1>{t('Sign in')}</h1><p className="sub">{demo ? t('This is a demo with fictional data.') : t('Welcome back.')}</p></div>
                     {demo ? (
-                        <button className="btn primary big" type="button" disabled={busy} onClick={async () => { setBusy(true); try { const u = await api('/auth/demo', { method: 'POST' }); setCsrf(u.csrf); onDone(u); } catch (x) { setErr((x as Error).message); setBusy(false); } }}>{busy ? 'Opening' : 'Open the demo'}</button>
+                        <button className="btn primary big" type="button" disabled={busy} onClick={async () => { setBusy(true); try { const u = await api('/auth/demo', { method: 'POST' }); setCsrf(u.csrf); onDone(u); } catch (x) { setErr((x as Error).message); setBusy(false); } }}>{busy ? t('Opening') : t('Open the demo')}</button>
                     ) : (<>
-                        <label className="f"><span>Email</span><input name="email" type="email" autoComplete="username" required autoFocus /></label>
-                        <label className="f"><span>Password</span><input name="password" type="password" autoComplete="current-password" required /></label>
-                        <button className="btn primary big" type="submit">Sign in</button>
+                        <label className="f"><span>{t('Email')}</span><input name="email" type="email" autoComplete="username" required autoFocus /></label>
+                        <label className="f"><span>{t('Password')}</span><input name="password" type="password" autoComplete="current-password" required /></label>
+                        <button className="btn primary big" type="submit">{t('Sign in')}</button>
                     </>)}
                     {err && <p className="err" role="alert">{err}</p>}
-                    {!demo && <p className="small">Just looking? <a href="/demo">Open the demo</a>, fictional data, nothing is saved.</p>}
+                    {!demo && <p className="small">{t('Just looking?')} <a href="/demo">{t('Open the demo')}</a>{t(', fictional data, nothing is saved.')}</p>}
                     {providers.length > 0 && (
-                        <div className="oauth-row" role="group" aria-label="Sign in with another account">
-                            <p className="or"><span>or continue with</span></p>
+                        <div className="oauth-row" role="group" aria-label={t('Sign in with another account')}>
+                            <p className="or"><span>{t('or continue with')}</span></p>
                             {providers.map((p) => <a key={p} className="btn" href={`/api/auth/oauth/${p}`}><ProviderIcon id={p} />{PROVIDER_LABEL[p] ?? p}</a>)}
                         </div>
                     )}
@@ -183,10 +184,11 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
 function Picker() {
     const pref = usePref();
     const icon = pref === 'light' ? 'sun' : pref === 'dark' ? 'moon' : 'monitor';
-    const label = pref === 'system' ? 'Device' : pref === 'light' ? 'Light' : 'Dark';
+    const label = pref === 'system' ? t('Device') : pref === 'light' ? t('Light') : t('Dark');
     return (
-        <div className="picker" role="group" aria-label="Appearance">
-            <button className="icon-btn" onClick={() => setPref(nextPref(pref))} aria-label={`Theme: ${label}. Switch theme`} title={`Theme: ${label}`}><Icon name={icon} /></button>
+        <div className="picker" role="group" aria-label={t('Appearance')}>
+            <button className="icon-btn" onClick={() => setPref(nextPref(pref))} aria-label={t('Theme: {label}. Switch theme', { label })} title={t('Theme: {label}', { label })}><Icon name={icon} /></button>
+            <button className="icon-btn lang-btn" onClick={() => setLocale(getLocale() === 'de' ? 'en' : 'de')} lang={getLocale() === 'de' ? 'en' : 'de'} aria-label={getLocale() === 'de' ? 'Switch to English' : 'Auf Deutsch umstellen'} title={getLocale() === 'de' ? 'English' : 'Deutsch'}>{getLocale() === 'de' ? 'EN' : 'DE'}</button>
         </div>
     );
 }
@@ -202,12 +204,12 @@ function DemoEntry({ onDone, signedIn }: { onDone: (u: { email: string; role?: s
         api('/auth/providers').then(async (r) => {
             if (r.demo) { const u = await api('/auth/demo', { method: 'POST' }); setCsrf(u.csrf); onDone(u); go('/', { replace: true }); }
             else if (r.demoUrl) location.replace(`${r.demoUrl}/demo`);
-            else setMsg('The public demo is not available on this address yet.');
-        }).catch(() => setMsg('The demo could not be reached. Try again in a moment.'));
+            else setMsg(t('The public demo is not available on this address yet.'));
+        }).catch(() => setMsg(t('The demo could not be reached. Try again in a moment.')));
     }, []);
     return (
         <div className="login"><div className="corner-picker"><Picker /></div>
-            <main className="login-split"><div className="login-card" role="status"><h1>Demo</h1><p className="sub">{msg || 'Opening the demo workspace…'}</p>
-                {msg && <a className="btn primary big" href="/">{signedIn ? 'Back to the app' : 'Go to sign in'}</a>}</div></main></div>
+            <main className="login-split"><div className="login-card" role="status"><h1>{t('Demo')}</h1><p className="sub">{msg || t('Opening the demo workspace…')}</p>
+                {msg && <a className="btn primary big" href="/">{signedIn ? t('Back to the app') : t('Go to sign in')}</a>}</div></main></div>
     );
 }
