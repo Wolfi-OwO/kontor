@@ -7,7 +7,7 @@
 :root { --h: 215; --nh: 215; --font: 'Schibsted Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --ease: cubic-bezier(.2,.7,.2,1); --dur: 140ms; --side: 244px; --bar: 52px; }
 [data-theme='light'] { color-scheme: light; --bg: #eceded; --surface: #f8f8f9; --surface-2: #e1e2e4; --text: #17181b; --muted: #5d6068; --line: #d4d5d9; --line-2: #b9bbc2;
-  --accent: #39404d; --on-accent: #f4f5f6; --warm: #b85f12; --on-warm: #fff; --c-overview: #3b6fd4; --c-sales: #b85f12; --c-projects: #7a4fd6; --c-finance: #1a7f46; --c-communication: #c2325f; --c-system: #0f7d8c; --good: #1a7f46; --bad: #b8321f; --warn: #8a5a00; --hot: #b8321f; --high: #b45309; --mid: #5b6b8a; }
+  --accent: #39404d; --on-accent: #f4f5f6; --warm: #b85f12; --on-warm: #fff; --c-overview: #3b6fd4; --c-sales: #a34f0c; --c-projects: #7a4fd6; --c-finance: #1a7f46; --c-communication: #c2325f; --c-system: #0f7d8c; --good: #1a7f46; --bad: #b8321f; --warn: #8a5a00; --hot: #b8321f; --high: #b45309; --mid: #5b6b8a; }
 [data-theme='dark'] { color-scheme: dark; --bg: #09090b; --surface: #0f1013; --surface-2: #17181c; --text: #e9eaec; --muted: #8e929c; --line: #1e2025; --line-2: #2d3036;
   --accent: #b4bccd; --on-accent: #0d0f12; --warm: #f0a050; --on-warm: #1a1206; --c-overview: #8fb4ff; --c-sales: #f0a050; --c-projects: #b79cff; --c-finance: #4cd48a; --c-communication: #ff8fb1; --c-system: #5cc8d6; --good: #4cd48a; --bad: #ff7b6b; --warn: #e3b341; --hot: #ff7b6b; --high: #f0a050; --mid: #8c9ab8; }
 
@@ -229,7 +229,7 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .hero .big { font-weight: 500; }
 .hero > div:first-child { display: flex; flex-direction: column; justify-content: space-between; }
 .hero .spark .b { color: color-mix(in srgb, var(--on-accent) 75%, transparent); }
-.hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--on-accent) 38%, transparent); opacity: 1; }
+.hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--on-accent) 52%, transparent); opacity: 1; }
 .hero .spark .b.now i { background: var(--on-accent); }
 .hero p.muted { color: color-mix(in srgb, var(--on-accent) 78%, transparent); }
 .groups { gap: var(--s4); padding: 0; border: 0; margin-bottom: var(--s5); }
@@ -600,7 +600,7 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2);
 .nav a .ico { box-sizing: content-box; padding: 4px; border-radius: 7px; background: color-mix(in srgb, var(--gc) 14%, transparent); opacity: 1; }
 .nav a.active .ico { background: color-mix(in srgb, var(--gc) 24%, transparent); }
 .spark .b:not(.now) i { background: color-mix(in srgb, var(--c-finance) 55%, var(--surface-2)); } .spark .b.now i { background: var(--c-finance); }
-.hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--on-accent) 38%, transparent); }
+.hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--on-accent) 52%, transparent); }
 .hero .spark .b.now i { background: var(--on-accent); }
 
 /* Discover: form controls share one baseline, and the page explains itself before the first search. */
