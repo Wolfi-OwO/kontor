@@ -26,5 +26,6 @@ Scope: single-owner app (documentation/security-and-compliance.md). There is no 
 - Publishing a GitHub release runs the Release workflow: tests, then builds and pushes `ghcr.io/wolfi-owo/kontor:<tag>`. It does not touch production.
 - Production changes only when the owner starts the Deploy workflow: `gh workflow run deploy.yml -f tag=vX.Y.Z` (or Actions > Deploy > Run workflow). The VPS script rolls back by itself if `/readyz` fails.
 - Rolling back by hand: run Deploy again with an older tag.
-- Why not a required-reviewers rule: GitHub does not offer it for a private repo on this plan (HTTP 422 when set), so the manual trigger is the gate.
+- Why not a required-reviewers rule: the manual trigger of the Deploy workflow is the gate; a second reviewer would only add a step for a one-person project.
+- The repository is public since 2026-12-18 (history was rewritten first to remove real business names from two old commits). `main` is protected by the ruleset "protect main": no deletion, no force-push, changes only through a pull request, and the checks test, Container scan, Dependency scan and Secret scan must pass. The repository admin can bypass the rule only by merging a pull request.
 - The Security workflow (gitleaks on the working tree, Trivy on the lockfile and on the built image) and Dependabot (npm, Actions, Docker) run on every push and weekly. CodeQL needs Advanced Security on a private repo and is not enabled.
