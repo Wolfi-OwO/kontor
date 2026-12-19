@@ -193,7 +193,7 @@ function Picker() {
     return (
         <div className="picker" role="group" aria-label={t('Appearance')}>
             <button className="icon-btn" onClick={() => setPref(nextPref(pref))} aria-label={t('Theme: {label}. Switch theme', { label })} title={t('Theme: {label}', { label })}><Icon name={icon} /></button>
-            <button className="icon-btn lang-btn" onClick={() => setLocale(getLocale() === 'de' ? 'en' : 'de')} lang={getLocale() === 'de' ? 'en' : 'de'} aria-label={getLocale() === 'de' ? 'Switch to English' : 'Auf Deutsch umstellen'} title={getLocale() === 'de' ? 'English' : 'Deutsch'}>{getLocale() === 'de' ? 'EN' : 'DE'}</button>
+            <button className="icon-btn lang-btn" onClick={() => setLocale(getLocale() === 'de' ? 'en' : 'de')} lang={getLocale() === 'de' ? 'en' : 'de'} aria-label={getLocale() === 'de' ? 'EN: Switch to English' : 'DE: Auf Deutsch umstellen'} title={getLocale() === 'de' ? 'English' : 'Deutsch'}>{getLocale() === 'de' ? 'EN' : 'DE'}</button>
         </div>
     );
 }
