@@ -770,3 +770,11 @@ img.avatar.photo { object-fit: cover; background: var(--surface-2, var(--line));
 
 /* The next-move block sits directly under the revenue tile now, so it needs the same gap the other blocks have. */
 .today { margin-bottom: var(--s5); }
+
+/* Phone footer: five links on one row (they wrapped, leaving "Contact" alone above the copyright), then a quiet copyright line. */
+@media (max-width: 639px) {
+  .app-footer { padding-top: var(--s2); padding-bottom: calc(var(--s3) + env(safe-area-inset-bottom)); border-top-color: var(--line); }
+  .footer-links { flex-wrap: nowrap; gap: 0 14px; font-size: 12px; }
+  .footer-link { min-height: 40px; gap: 6px; }
+  .footer-copy { font-size: 11px; padding: 0 0 var(--s1); opacity: .8; }
+}
