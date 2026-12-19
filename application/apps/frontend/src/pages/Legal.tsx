@@ -32,7 +32,7 @@ export function Impressum() {
                 <li>Tätigkeit: software development.</li>
             </ul>
             <h2>Zweck des Angebots</h2>
-            <p>Kontor is a private back office for the operator: leads, proposals, projects and invoices. It is not offered to the public and has no public registration; sign-in is limited to the operator&rsquo;s own accounts.</p>
+            <p>Kontor is a private back office for the operator: leads, proposals, projects and invoices. A read-only demo with fictional data is open to everyone; apart from that it is not offered to the public and has no public registration; sign-in is limited to the operator&rsquo;s own accounts.</p>
             <h2>Domain und Hosting</h2>
             <p><code>kontor.woofi-developments.at</code>, registrar GoDaddy. Hosted on a Contabo VPS.</p>
             <h2>Aufsichtsbehörde Datenschutz</h2>

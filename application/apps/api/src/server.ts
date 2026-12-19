@@ -46,7 +46,12 @@ app.use('/api', router);
 const webRoot = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
 if (existsSync(webRoot)) {
     app.use(express.static(webRoot, { index: false, maxAge: '1h' }));
-    app.get(/^\/(?!api\/).*/, (_req, res) => void res.sendFile(path.join(webRoot, 'index.html')));
+    // Only the landing page ("/") may be indexed. Every other route is the app, the demo or a login step, so it carries noindex as a header
+    // (the shell HTML is the same file for all of them, which is why this cannot live in a meta tag).
+    app.get(/^\/(?!api\/).*/, (req, res) => {
+        if (req.path !== '/') res.set('X-Robots-Tag', 'noindex');
+        res.sendFile(path.join(webRoot, 'index.html'));
+    });
 }
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
