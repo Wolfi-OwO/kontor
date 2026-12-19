@@ -566,10 +566,9 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2);
 .nav-group { --gc: var(--accent); }
 .nav-group.g-overview { --gc: var(--c-overview); } .nav-group.g-sales { --gc: var(--c-sales); } .nav-group.g-projects { --gc: var(--c-projects); }
 .nav-group.g-finance { --gc: var(--c-finance); } .nav-group.g-communication { --gc: var(--c-communication); } .nav-group.g-system { --gc: var(--c-system); }
-.nav a .ico { color: var(--gc); opacity: .8; transition: opacity var(--dur) var(--ease); }
-.nav a:hover .ico, .nav a.active .ico { color: var(--gc); opacity: 1; }
-.nav a.active { background: color-mix(in srgb, var(--gc) 14%, var(--surface)); }
-.nav a.active::before { background: var(--gc); }
+.nav a .ico { transition: opacity var(--dur) var(--ease); }
+.nav a.active { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.nav a.active::before { background: var(--accent); }
 .logo-bg { fill: var(--warm); } .logo-mark path { stroke: var(--on-warm); }
 .login-pitch ul b { color: var(--warm); }
 .small-link, .app-footer a:hover { color: var(--warm); }
@@ -597,9 +596,10 @@ kbd { font: 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2);
 .col.rail[data-stage] { border-top-width: 3px; }
 .stage-row[data-stage] i { background: var(--st); opacity: 1; }
 .card { border-left: 0; }
-/* Icon chips: the nav icon sits in a tinted rounded square of its group colour. */
-.nav a .ico { box-sizing: content-box; padding: 4px; border-radius: 7px; background: color-mix(in srgb, var(--gc) 14%, transparent); opacity: 1; }
-.nav a.active .ico { background: color-mix(in srgb, var(--gc) 24%, transparent); }
+/* Nav icons are plain strokes of one set: muted at rest, the signature amber when open. No coloured boxes, no hue per group. */
+.nav a .ico { color: inherit; opacity: .75; }
+.nav a:hover .ico { opacity: 1; }
+.nav a.active .ico { color: var(--accent); opacity: 1; }
 .spark .b:not(.now) i { background: color-mix(in srgb, var(--c-finance) 55%, var(--surface-2)); } .spark .b.now i { background: var(--c-finance); }
 .hero .spark .b i, .hero .spark .b:not(.now) i { background: color-mix(in srgb, var(--accent) 55%, transparent); }
 .hero .spark .b.now i { background: var(--accent); }
