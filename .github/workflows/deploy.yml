@@ -1,24 +1,32 @@
 name: Deploy
-# Manual on purpose: the owner decides when a released image goes live. Start it with
-#   gh workflow run deploy.yml -f tag=vX.Y.Z      (or Actions > Deploy > Run workflow)
-# The VPS script rolls back by itself when the new version fails its health check. Rolling back by hand = run this again with an older tag.
+# Reusable: the release workflow calls it once for `staging` and once for `production`. It can also be started by hand, which is how you
+# roll back (run it with an older tag):
+#   gh workflow run deploy.yml -f tag=vX.Y.Z -f environment=production
+# Each environment has its own required reviewer, its own SSH key and its own forced command on the VPS:
+#   staging     /opt/business-os-staging/deploy.sh   throwaway stack, smoke test, torn down again
+#   production  /opt/business-os/deploy.sh           pulls the tag, restarts, waits for /readyz, rolls back by itself on failure
 on:
+  workflow_call:
+    inputs:
+      tag: { type: string, required: true }
+      environment: { type: string, required: true }
   workflow_dispatch:
     inputs:
-      tag: { description: "Released tag to put live, e.g. v0.21.4", required: true }
+      tag: { description: "Released tag, e.g. v0.21.4", required: true }
+      environment: { description: "Target", type: choice, options: [production, staging], default: production }
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy
+  group: deploy-${{ inputs.environment }}
   cancel-in-progress: false
 
 jobs:
-  deploy-production:
-    name: Deploy to production
+  deploy:
+    name: ${{ inputs.environment }} · ${{ inputs.tag }}
     runs-on: ubuntu-24.04
-    environment: production
+    environment: ${{ inputs.environment }}
     steps:
       - name: Check the tag is a release
         run: |
@@ -34,7 +42,8 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key -o UserKnownHostsFile=~/.ssh/known_hosts -o StrictHostKeyChecking=yes \
             "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}" "deploy ${{ inputs.tag }}"
-      - name: Verify
+      - name: Verify the live version
+        if: inputs.environment == 'production'
         run: |
           sleep 15
-          curl -fsS https://kontor.woofi-developments.at/api/version
+          curl -fsS https://kontor.woofi-developments.at/api/version | tee /dev/stderr | grep -q '"version":"${{ inputs.tag }}"'
