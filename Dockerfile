@@ -17,11 +17,12 @@ FROM ${NODE_IMAGE}
 WORKDIR /app
 ARG BUILD_REVISION=dev
 ARG BUILD_DATE=
+ARG BUILD_VERSION=
 # The base image lags Alpine's security repository: Trivy flagged busybox (HIGH, fixed in 1.38.0-r12) while the base still shipped -r9.
 RUN apk upgrade --no-cache
 # npm is only a build tool. Its bundled tar, cross-spawn and brace-expansion carried 37 HIGH/CRITICAL CVEs (Trivy) into the running image and a newer npm still ships the old tar, so the runtime starts tsx directly and npm is removed.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
-ENV NODE_ENV=production BUILD_REVISION=${BUILD_REVISION} BUILD_DATE=${BUILD_DATE}
+ENV NODE_ENV=production BUILD_REVISION=${BUILD_REVISION} BUILD_DATE=${BUILD_DATE} BUILD_VERSION=${BUILD_VERSION}
 COPY --from=build /app /app
 USER node
 EXPOSE 8080
