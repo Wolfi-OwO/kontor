@@ -22,7 +22,7 @@ const T = {
         sol: 'Eine neue Website, die auf dem Handy funktioniert, Ihre Kontaktdaten sofort zeigt und die Punkte oben behebt. Gebaut so, dass Sie Texte und Bilder selbst ändern können.',
         solBooking: ' Dazu eine einfache Online-Reservierung, damit Anfragen nicht nur per Telefon eingehen.',
         scopeText: 'Der genaue Umfang und die Positionen stehen in der Preisübersicht. Alles, was dort nicht steht, ist nicht enthalten.',
-        time: 'Der Zeitplan wird nach Freigabe des Umfangs gemeinsam festgelegt.',
+        time: 'Eine Website dauert in der Regel zwei bis vier Wochen ab Freigabe des Umfangs. Sie zahlen die Hälfte als Anzahlung zum Start und den Rest bei der Übergabe. Nach dem Start gibt es 14 Tage für Änderungswünsche, die im Preis enthalten sind. Zusätzliche Arbeit außerhalb des Umfangs kostet 30 Euro pro Stunde.',
         nextText: 'Wenn das passt, antworten Sie kurz. Wir klären offene Punkte in einem Telefonat von zehn Minuten und ich passe das Angebot an.',
     },
     en: {
@@ -33,7 +33,7 @@ const T = {
         sol: 'A new website that works on a phone, shows your contact details immediately and fixes the points above. Built so you can change text and images yourself.',
         solBooking: ' Plus a simple online reservation so enquiries do not depend on the phone.',
         scopeText: 'The exact scope and line items are in the price overview. Anything not listed there is not included.',
-        time: 'The schedule is agreed together once the scope is approved.',
+        time: 'A website usually takes two to four weeks from the day the scope is approved. You pay half as a deposit at the start and the rest on handover. After launch there are 14 days for change requests, included in the price. Work outside the scope costs 30 euros per hour.',
         nextText: 'If this fits, reply briefly. We clear open points in a ten minute call and I adjust the proposal.',
     },
 } as const;
