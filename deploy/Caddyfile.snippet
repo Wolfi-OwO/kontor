@@ -4,8 +4,7 @@ kontor.woofi-developments.at {
     header {
         -Server
         >Permissions-Policy "camera=(), microphone=(), geolocation=()"
-        # A private back office: never indexed.
-        >X-Robots-Tag "noindex, nofollow"
+        # No X-Robots-Tag here: the app sends noindex itself on every route except the landing page "/".
     }
     reverse_proxy business-os:8080
 }
