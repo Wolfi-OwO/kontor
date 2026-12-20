@@ -101,6 +101,14 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .spark .b.now i { opacity: 1; } .spark .b:not(.now) i { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); }
 .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7); padding: var(--s6) 0; border-bottom: 1px solid var(--line); }
 .groups h2 { margin-bottom: var(--s2); }
+.start { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: var(--s4) var(--s5); margin-bottom: var(--s5); }
+.start-head { display: flex; align-items: center; gap: var(--s3); } .start-head h2 { margin: 0; } .start-head .mono { color: var(--muted); font-size: 13px; } .start-head .btn { margin-left: auto; }
+.start ol { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: var(--s3); }
+.start li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; }
+.start li i { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; font-size: 12px; font-style: normal; color: var(--on-accent); margin-top: 1px; }
+.start li.done i { background: var(--good); border-color: var(--good); }
+.start li a { font-weight: 600; } .start li.done a { color: var(--muted); text-decoration: line-through; }
+.start li span { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
 .today { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s7); padding-top: var(--s6); }
 .today h2 { margin-bottom: var(--s3); }
 .todo { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; } .todo:hover b { text-decoration: underline; }

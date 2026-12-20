@@ -10,6 +10,7 @@ export function Dashboard() {
     const [d, setD] = useState<any>(null);
     const [follow, setFollow] = useState<any[]>([]);
     const [leads, setLeads] = useState<any[]>([]);
+    const [dismissed, setDismissed] = useState(() => localStorage.getItem('kontor-start-dismissed') === '1');
     useEffect(() => { api('/dashboard').then(setD); api('/followups').then(setFollow, () => setFollow([])); api('/leads').then(setLeads, () => setLeads([])); }, []);
     if (!d) return <><div className="top"><div><h1>{t('Dashboard')}</h1></div></div><Skeleton rows={6} /></>;
     const k = d.kpis;
@@ -29,10 +30,27 @@ export function Dashboard() {
     // An empty "needs you" panel is the moment to point at the next move, not to say nothing.
     const waiting: number = d.pipeline.find((p: any) => p.stage === 'discovered')?.count ?? 0;
 
+    // Each step ticks itself from the records, so the card never claims progress the owner did not make.
+    const steps: [boolean, string, string, string][] = [
+        [leads.length > 0, 'Find your first leads', 'Search a town and trade for businesses without a website.', '/discover'],
+        [d.pipeline.some((p: any) => p.count > 0 && !['discovered', 'analyzed'].includes(p.stage)), 'Qualify one lead', 'Move a lead past the first look once you have checked its website.', '/pipeline'],
+        [d.revenueByMonth.length > 0, 'Record your first payment', 'Issue an invoice and mark it paid; the revenue chart starts here.', '/invoices/new'],
+    ];
+    const showStart = !dismissed && steps.some((x) => !x[0]);
+    const dismissStart = () => { localStorage.setItem('kontor-start-dismissed', '1'); setDismissed(true); };
+
     return (
         <>
             <div className="top"><div><h1>{t('Dashboard')}</h1><p className="sub">{t('Every figure is computed from your records.')}</p></div>
                 <div className="actions"><Link className="btn" to="/discover">{t('Find leads')}</Link><Link className="btn primary" to="/invoices/new">{t('New invoice')}</Link></div></div>
+
+            {showStart && <section className="start" aria-label={t('Getting started')}>
+                <div className="start-head"><h2>{t('Getting started')}</h2><span className="mono">{t('{a} of {b}', { a: steps.filter((x) => x[0]).length, b: steps.length })}</span>
+                    <button type="button" className="btn ghost" onClick={dismissStart}>{t('Hide')}</button></div>
+                <ol>{steps.map(([done, title, hint, to]) => <li key={title} className={done ? 'done' : ''}>
+                    <i aria-hidden="true">{done ? '✓' : ''}</i>
+                    <div><Link to={to}>{t(title)}</Link><span>{t(hint)}</span></div></li>)}</ol>
+            </section>}
 
             <section className={`hero${d.revenueByMonth.length === 0 ? ' quiet' : ''}`} aria-label={t('Revenue')}>
                 <div>
