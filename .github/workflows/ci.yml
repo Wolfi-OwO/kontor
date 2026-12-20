@@ -32,3 +32,41 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build --build-arg NODE_IMAGE=public.ecr.aws/docker/library/node:22-alpine -t kontor:ci .
+  # The "testing" environment: the image that was just built is started against a real Postgres and answers real
+  # requests. Unit tests above never boot the packaged app, so a broken Dockerfile or a failed migration would
+  # otherwise first show up on staging.
+  testing:
+    needs: image
+    runs-on: ubuntu-latest
+    environment: testing
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build --build-arg NODE_IMAGE=public.ecr.aws/docker/library/node:22-alpine -t kontor:ci .
+      - name: Start Postgres and the app
+        run: |
+          docker network create testing
+          docker run -d --name db --network testing -e POSTGRES_USER=bos -e POSTGRES_PASSWORD=ci_only -e POSTGRES_DB=bos \
+            --tmpfs /var/lib/postgresql/data public.ecr.aws/docker/library/postgres:16-alpine
+          for i in $(seq 1 30); do docker exec db pg_isready -U bos && break; sleep 2; done
+          docker run -d --name app --network testing -p 8080:8080 \
+            -e DATABASE_URL=postgres://bos:ci_only@db:5432/bos -e PUBLIC_URL=http://localhost:8080 \
+            -e APP_ENCRYPTION_KEY=0000000000000000000000000000000000000000000000000000000000000000 \
+            -e OAUTH_ALLOWED_EMAILS=ci@example.invalid kontor:ci
+      - name: Wait for readiness
+        run: |
+          for i in $(seq 1 40); do
+            curl -fsS http://localhost:8080/readyz && exit 0
+            sleep 2
+          done
+          docker logs app
+          exit 1
+      - name: Smoke test the running app
+        run: |
+          curl -fsS http://localhost:8080/livez
+          curl -fsS -o /dev/null -w "landing %{http_code}\n" http://localhost:8080/
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/leads)" = "401"
+      - name: App log on failure
+        if: failure()
+        run: docker logs app
+
