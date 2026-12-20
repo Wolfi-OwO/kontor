@@ -54,7 +54,7 @@ export async function patch(key: string, raw: unknown, actor: string) {
 }
 
 /** Runs every enabled rule once and returns how many tasks each created. */
-export async function run(actor: string): Promise<{ key: string; created: number }[]> {
+export async function run(_actor: string): Promise<{ key: string; created: number }[]> {
     const rules = (await pool.query<Rule>('SELECT key, params FROM automation_rules WHERE enabled')).rows;
     const out: { key: string; created: number }[] = [];
     for (const rule of rules) {

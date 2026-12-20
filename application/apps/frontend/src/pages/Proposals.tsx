@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, dateAT, eur } from '../api.ts';
 import { Chips, Skeleton, Steps, Empty, ConfirmButton, toast } from '../ui.tsx';
-import { t, tr } from '../i18n.ts';
+import { t } from '../i18n.ts';
 
 const STEPS: [string, string][] = [['draft', 'Draft'], ['approved', 'Approved'], ['sent', 'Sent'], ['accepted', 'Accepted']];
 

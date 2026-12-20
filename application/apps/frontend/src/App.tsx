@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { api, setCsrf, DEMO } from './api.ts';
 import { Icon, Mark, Palette, ProviderIcon, Skeleton, Toasts, toast, type Command } from './ui.tsx';

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Skeleton, Select, Empty, ConfirmButton, toast } from '../ui.tsx';
 import { api, dateAT, STAGES } from '../api.ts';
-import { t, tr, dateLocale } from '../i18n.ts';
+import { t, tr } from '../i18n.ts';
 
 const stageName = (k: string) => t(STAGES.find(([x]) => x === k)?.[1] ?? k);
 
