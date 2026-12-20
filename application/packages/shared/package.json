@@ -1,6 +1,17 @@
 {
-  "name": "@kontor/shared", "version": "0.1.0", "private": true, "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "test": "vitest run", "typecheck": "tsc -p ." },
-  "devDependencies": { "typescript": "^5.7.0", "vitest": "^5.1.2" }
+  "name": "@kontor/shared",
+  "version": "0.28.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.2"
+  }
 }
