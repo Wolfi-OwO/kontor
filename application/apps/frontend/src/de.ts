@@ -139,6 +139,8 @@ export const de: Record<string, string> = {
  "Open the pipeline": "Pipeline öffnen",
  "Getting started": "Erste Schritte",
  "Hide": "Ausblenden",
+ "Complete your business profile": "Firmenprofil vervollständigen",
+ "Company name, address and VAT regime are printed on every invoice; invoicing stays blocked until they are set.": "Firmenname, Adresse und Umsatzsteuerregelung stehen auf jeder Rechnung; ohne sie bleibt die Rechnungsstellung gesperrt.",
  "Find your first leads": "Erste Interessenten finden",
  "Search a town and trade for businesses without a website.": "Suche nach Betrieben ohne Website in einem Ort und einer Branche.",
  "Qualify one lead": "Einen Interessenten qualifizieren",
