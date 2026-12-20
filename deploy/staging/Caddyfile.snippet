@@ -1,0 +1,6 @@
+# Add to /opt/portfolio/Caddyfile (then restart the caddy container, see memory note caddy-reload-502). DNS: A record
+# staging.kontor.woofi-developments.at -> 167.86.115.79.
+staging.kontor.woofi-developments.at {
+    header >X-Robots-Tag "noindex, nofollow"
+    reverse_proxy kontor-staging:8080
+}
