@@ -9,7 +9,8 @@ const monthName = (key: string) => new Date(`${key}-01T12:00:00`).toLocaleDateSt
 export function Dashboard() {
     const [d, setD] = useState<any>(null);
     const [follow, setFollow] = useState<any[]>([]);
-    useEffect(() => { api('/dashboard').then(setD); api('/followups').then(setFollow, () => setFollow([])); }, []);
+    const [leads, setLeads] = useState<any[]>([]);
+    useEffect(() => { api('/dashboard').then(setD); api('/followups').then(setFollow, () => setFollow([])); api('/leads').then(setLeads, () => setLeads([])); }, []);
     if (!d) return <><div className="top"><div><h1>{t('Dashboard')}</h1></div></div><Skeleton rows={6} /></>;
     const k = d.kpis;
 
@@ -65,6 +66,9 @@ export function Dashboard() {
                             const n = d.pipeline.find((p: any) => p.stage === key).count;
                             return <div className="stage-row" data-stage={key} key={key}><span>{t(label)}</span><i style={{ width: `${(n / widest) * 100}%` }} /><span className="mono">{n}</span></div>;
                         })}</div>)}
+                    {leads.some((l: any) => l.stage === 'discovered') && <ul className="ledger" aria-label={t('Waiting for a first look')}>
+                        {leads.filter((l: any) => l.stage === 'discovered').slice(0, 5).map((l: any) => <li key={l.id}><Link to={`/leads/${l.id}`}>{l.name}</Link><span>{t('Discovered')}</span></li>)}
+                    </ul>}
                     <h2 style={{ margin: '32px 0 8px' }}>{t('Lead sources')}</h2>
                     {d.sources.length === 0 ? <Empty>{t('No leads yet.')}</Empty> : <ul className="ledger">{d.sources.map((s: any) => <li key={s.source}><span>{s.source}</span><span>{s.count}</span></li>)}</ul>}
                 </div>
