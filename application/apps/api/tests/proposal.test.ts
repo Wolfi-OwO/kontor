@@ -48,6 +48,8 @@ describe('proposal lifecycle', () => {
         const p = await get(id);
         expect(p.status).toBe('draft');
         expect(p.body.provider).toBe('template');
+        expect(p.body.terms).toMatch(/50 Prozent Anzahlung/); // the owner's standing conditions arrive pre-filled
+        expect(p.body.items).toHaveLength(0); // prices stay the owner's to set
         expect(p.body.sections.length).toBeGreaterThan(4);
     });
     it('cannot be approved without prices', async () => {
