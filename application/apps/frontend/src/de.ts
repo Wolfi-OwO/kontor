@@ -134,6 +134,8 @@ export const de: Record<string, string> = {
  "Tasks due": "Fällige Aufgaben",
  "Follow-ups": "Nachfassen",
  "Needs you today": "Braucht dich heute",
+ "{n} discovered leads are waiting for a first look.": "{n} entdeckte Leads warten auf eine erste Prüfung.",
+ "Open the pipeline": "Pipeline öffnen",
  "Nothing needs a nudge.": "Nichts muss nachgefasst werden.",
  "lists what it checks.": "zeigt, was geprüft wird.",
  "All {n} follow-ups": "Alle {n} Erinnerungen",
