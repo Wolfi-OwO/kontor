@@ -73,7 +73,7 @@ export function Discover() {
                 <Outcome res={res} sel={sel.size} onImport={imp} />
                 <table className="stack"><thead><tr><th /><th>{t('Name')}</th><th>{t('Address')}</th><th>{t('Website')}</th><th>{t('Phone')}</th><th>{t('Source')}</th></tr></thead><tbody>
                     {res.map((c) => <tr key={c.sourceRef}>
-                        <td><input type="checkbox" disabled={c.alreadyKnown} checked={sel.has(c.sourceRef)} style={{ width: 16, height: 16 }} onChange={() => { const n = new Set(sel); n.has(c.sourceRef) ? n.delete(c.sourceRef) : n.add(c.sourceRef); setSel(n); }} aria-label={t('Select {name}', { name: c.name })} /></td>
+                        <td><input type="checkbox" disabled={c.alreadyKnown} checked={sel.has(c.sourceRef)} style={{ width: 16, height: 16 }} onChange={() => { const n = new Set(sel); if (n.has(c.sourceRef)) n.delete(c.sourceRef); else n.add(c.sourceRef); setSel(n); }} aria-label={t('Select {name}', { name: c.name })} /></td>
                         <td className="primary">{c.name} {c.alreadyKnown && <span className="tag">{t('known')}</span>}</td><td className="muted" data-label={t('Address')}>{c.street ?? ''} {c.city}</td>
                         <td data-label={t('Website')}>{c.website ? <a href={c.website} target="_blank" rel="noreferrer noopener">{c.website.replace(/^https?:\/\//, '')}</a> : <span className="tag warn">{t('none listed')}</span>}</td>
                         <td className="mono small" data-label={t('Phone')}>{c.phone ?? ''}</td><td className="mono small muted" data-label={t('Source')}>{c.sourceRef}</td></tr>)}

@@ -632,5 +632,5 @@ export const dePatterns: [RegExp, string][] = [
  [/^(.+) has not answered in (\d+) days?\.$/, "$1 hat seit $2 Tagen nicht geantwortet."],
  [/^Offer expires in (\d+) days?\.$/, "Das Angebot läuft in $1 Tagen ab."],
  [/^Task is (\d+) days? late\.$/, "Die Aufgabe ist $1 Tage überfällig."],
- [/^Stage \"(.+)\" unchanged for (\d+) days?\.$/, "Stufe „$1“ seit $2 Tagen unverändert."],
+ [/^Stage "(.+)" unchanged for (\d+) days?\.$/, "Stufe „$1“ seit $2 Tagen unverändert."],
 ];
