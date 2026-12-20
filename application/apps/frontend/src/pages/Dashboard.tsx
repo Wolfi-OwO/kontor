@@ -10,8 +10,9 @@ export function Dashboard() {
     const [d, setD] = useState<any>(null);
     const [follow, setFollow] = useState<any[]>([]);
     const [leads, setLeads] = useState<any[]>([]);
+    const [blocked, setBlocked] = useState<string[] | null>(null);
     const [dismissed, setDismissed] = useState(() => localStorage.getItem('kontor-start-dismissed') === '1');
-    useEffect(() => { api('/dashboard').then(setD); api('/followups').then(setFollow, () => setFollow([])); api('/leads').then(setLeads, () => setLeads([])); }, []);
+    useEffect(() => { api('/dashboard').then(setD); api('/followups').then(setFollow, () => setFollow([])); api('/leads').then(setLeads, () => setLeads([])); api('/settings').then((x) => setBlocked(x.invoicingBlockedBy ?? []), () => setBlocked(null)); }, []);
     if (!d) return <><div className="top"><div><h1>{t('Dashboard')}</h1></div></div><Skeleton rows={6} /></>;
     const k = d.kpis;
 
@@ -34,6 +35,7 @@ export function Dashboard() {
     const steps: [boolean, string, string, string][] = [
         [leads.length > 0, 'Find your first leads', 'Search a town and trade for businesses without a website.', '/discover'],
         [d.pipeline.some((p: any) => p.count > 0 && !['discovered', 'analyzed'].includes(p.stage)), 'Qualify one lead', 'Move a lead past the first look once you have checked its website.', '/pipeline'],
+        [blocked !== null && blocked.length === 0, 'Complete your business profile', 'Company name, address and VAT regime are printed on every invoice; invoicing stays blocked until they are set.', '/settings'],
         [d.revenueByMonth.length > 0, 'Record your first payment', 'Issue an invoice and mark it paid; the revenue chart starts here.', '/invoices/new'],
     ];
     const showStart = !dismissed && steps.some((x) => !x[0]);
