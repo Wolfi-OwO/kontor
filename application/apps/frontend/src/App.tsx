@@ -62,7 +62,7 @@ export function App() {
         const block = (e: MouseEvent) => { const a = (e.target as Element | null)?.closest?.('a[href^="/api/"]'); if (a) { e.preventDefault(); toast(t('PDFs and downloads are not part of the static demo.'), 'error'); } };
         document.addEventListener('click', block); return () => document.removeEventListener('click', block);
     }, []);
-    useEffect(() => { api('/auth/me').then((u) => { setCsrf(u.csrf); setUser(u); }, () => setUser(null)); }, []);
+    useEffect(() => { api('/auth/me').then((u) => { if (u) setCsrf(u.csrf); setUser(u ?? null); }, () => setUser(null)); }, []);
     // The same appearance control as inside the app, so the theme can be changed (and is visibly shared) on every page.
     if (loc.pathname === '/impressum') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Impressum /></Suspense></>;
     if (loc.pathname === '/privacy') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Privacy /></Suspense></>;
