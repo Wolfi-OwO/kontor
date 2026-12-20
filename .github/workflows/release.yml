@@ -67,7 +67,19 @@ jobs:
       - name: Build and push
         run: |
           IMAGE="ghcr.io/wolfi-owo/kontor:${{ github.event.release.tag_name }}"
-          docker build --build-arg BUILD_VERSION="${{ github.event.release.tag_name }}" --build-arg BUILD_REVISION="${GITHUB_SHA::7}" --build-arg BUILD_DATE="$(date -u +%F)" --build-arg NODE_IMAGE=public.ecr.aws/docker/library/node:22-alpine -t "$IMAGE" .
+          LABELS=(
+            --label "org.opencontainers.image.title=Kontor"
+            --label "org.opencontainers.image.description=A private back office for one person, from first lead to paid invoice"
+            --label "org.opencontainers.image.url=https://kontor.woofi-developments.at"
+            --label "org.opencontainers.image.documentation=https://github.com/Wolfi-OwO/kontor#readme"
+            --label "org.opencontainers.image.source=https://github.com/Wolfi-OwO/kontor"
+            --label "org.opencontainers.image.vendor=Woofi Developments"
+            --label "org.opencontainers.image.authors=Wolfi-OwO"
+            --label "org.opencontainers.image.version=${{ github.event.release.tag_name }}"
+            --label "org.opencontainers.image.revision=${{ github.sha }}"
+            --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          )
+          docker build "${LABELS[@]}" --build-arg BUILD_VERSION="${{ github.event.release.tag_name }}" --build-arg BUILD_REVISION="${GITHUB_SHA::7}" --build-arg BUILD_DATE="$(date -u +%F)" --build-arg NODE_IMAGE=public.ecr.aws/docker/library/node:22-alpine -t "$IMAGE" .
           docker push "$IMAGE"
 
   staging:
