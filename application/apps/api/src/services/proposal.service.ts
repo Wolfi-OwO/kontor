@@ -29,6 +29,12 @@ export function guessLanguage(stored: string | null, website: string | null): La
 
 const totalOf = (items: z.infer<typeof itemSchema>[]) => computeTotals(items.filter((i) => !i.optional).map((i) => ({ quantityMilli: i.quantityMilli, unitNetCents: i.unitNetCents, vatRateBp: 0 }))).netCents;
 
+/** The owner's standing conditions, put into every new draft so they are reviewed rather than retyped. Prices stay empty on purpose. */
+const TERMS = {
+    de: 'Zahlung: 50 Prozent Anzahlung bei Beauftragung, der Rest bei Übergabe. Nach dem Start gibt es 14 Tage für Änderungswünsche, die im Preis enthalten sind. Zusätzliche Arbeit außerhalb des Umfangs wird mit 30 Euro pro Stunde abgerechnet.',
+    en: 'Payment: 50 percent deposit on order, the rest on handover. After launch there are 14 days for change requests, included in the price. Work outside the scope is billed at 30 euros per hour.',
+} as const;
+
 export async function createForLead(leadId: string, language: string | undefined, actor: string, doFetch?: typeof fetch) {
     const lead = await crm.getLead(leadId);
     if (!lead) throw new ApiError(404, 'Lead not found');
@@ -37,7 +43,7 @@ export async function createForLead(leadId: string, language: string | undefined
     const { sections, provider } = await writeSections({ language: lang, company: { name: lead.name, industry: lead.industry, city: lead.city, website: lead.company.website },
         findings: lead.findings.map((f: any) => ({ category: f.category, severity: f.severity, message: f.message, evidence: f.evidence })) }, doFetch);
     const title = lang === 'en' ? `Website proposal for ${lead.name}` : `Angebot Website für ${lead.name}`;
-    const body = { sections, items: [], terms: '', provider };
+    const body = { sections, items: [], terms: lang === 'en' ? TERMS.en : lang === 'de' || lang === 'de-AT' ? TERMS.de : TERMS.en, provider };
     const valid = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
     return withTransaction(async (db) => {
         const id = (await db.query<{ id: string }>('INSERT INTO proposals (lead_id, language, title, body, valid_until) VALUES ($1,$2,$3,$4,$5) RETURNING id', [leadId, lang, title, JSON.stringify(body), valid])).rows[0]!.id;
