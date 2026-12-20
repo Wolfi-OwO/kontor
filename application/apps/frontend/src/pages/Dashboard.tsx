@@ -25,6 +25,8 @@ export function Dashboard() {
     const max = Math.max(1, ...months.map((m) => m.cents));
     const stages = STAGES.filter(([key]) => (d.pipeline.find((p: any) => p.stage === key)?.count ?? 0) > 0);
     const widest = Math.max(1, ...d.pipeline.map((p: any) => p.count));
+    // An empty "needs you" panel is the moment to point at the next move, not to say nothing.
+    const waiting: number = d.pipeline.find((p: any) => p.stage === 'discovered')?.count ?? 0;
 
     return (
         <>
@@ -48,7 +50,9 @@ export function Dashboard() {
             <div className="today">
                 <div>
                     <h2>{t('Needs you today')}</h2>
-                    {follow.length === 0 ? <Empty>{t('Nothing needs a nudge.')} <Link to="/followups">{t('Follow-ups')}</Link> {t('lists what it checks.')}</Empty> : (<>
+                    {follow.length === 0 ? (waiting > 0
+                        ? <Empty>{t('{n} discovered leads are waiting for a first look.', { n: waiting })} <Link to="/pipeline">{t('Open the pipeline')}</Link></Empty>
+                        : <Empty>{t('Nothing needs a nudge.')} <Link to="/followups">{t('Follow-ups')}</Link> {t('lists what it checks.')}</Empty>) : (<>
                         {follow.slice(0, 6).map((f, i) => <Link className="todo" to={f.href} key={i}><i className={`dot ${f.priority}`} /><b>{tr(f.title)}</b><span>{tr(f.reason)}</span></Link>)}
                         {follow.length > 6 && <p className="small" style={{ marginTop: 12 }}><Link to="/followups">{t('All {n} follow-ups', { n: follow.length })}</Link></p>}</>)}
                     <h2 style={{ margin: '32px 0 12px' }}>{t('Tasks')}</h2>
