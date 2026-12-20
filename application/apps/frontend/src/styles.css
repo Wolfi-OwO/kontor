@@ -783,3 +783,8 @@ img.avatar.photo { object-fit: cover; background: var(--surface-2, var(--line));
   .footer-link { min-height: 40px; gap: 6px; }
   .footer-copy { font-size: 12px; padding: 0 0 var(--s1); }
 }
+
+/* Before the first payment the revenue tile is one calm row, not a tall card around a zero and an empty chart. */
+.hero.quiet { align-items: center; padding-block: var(--s4); }
+.hero.quiet .big { font-size: 28px; margin-top: var(--s1); }
+.hero.quiet .delta { margin-top: var(--s1); }

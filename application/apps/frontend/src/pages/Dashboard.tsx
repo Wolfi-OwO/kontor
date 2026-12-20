@@ -33,7 +33,7 @@ export function Dashboard() {
             <div className="top"><div><h1>{t('Dashboard')}</h1><p className="sub">{t('Every figure is computed from your records.')}</p></div>
                 <div className="actions"><Link className="btn" to="/discover">{t('Find leads')}</Link><Link className="btn primary" to="/invoices/new">{t('New invoice')}</Link></div></div>
 
-            <section className="hero" aria-label={t('Revenue')}>
+            <section className={`hero${d.revenueByMonth.length === 0 ? ' quiet' : ''}`} aria-label={t('Revenue')}>
                 <div>
                     <div className="cap">{t('Revenue received')}</div>
                     <div className="big"><CountUp cents={k.revenueCents} format={eur} /></div>
