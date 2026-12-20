@@ -1,0 +1,27 @@
+# Lives at /opt/kontor-staging/docker-compose.yml. The persistent staging stack: it stays up between deployments so it can be opened
+# at https://staging.kontor.woofi-developments.at and looked at. Own container, own Postgres, fictional demo data only, never the
+# production database, volume or secrets. Every deployment migrates and re-seeds, so a deployment is also the reset.
+# DEMO_MODE=1 turns sign-in into one click as a read-only viewer; seed-demo refuses to run unless the database name contains "demo".
+services:
+  app:
+    image: ghcr.io/wolfi-owo/kontor:${STAGING_TAG:?set by deploy.sh}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DEMO_MODE: "1"
+      PUBLIC_URL: https://staging.kontor.woofi-developments.at
+      DATABASE_URL: postgres://staging:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/kontor_demo_staging
+    command: ["sh", "-c", "/app/node_modules/.bin/tsx src/database/migrate.ts && /app/node_modules/.bin/tsx scripts/seed-demo.ts && /app/node_modules/.bin/tsx src/server.ts"]
+    depends_on: { postgres: { condition: service_healthy } }
+    networks:
+      default: {}
+      edge-net: { aliases: [kontor-staging] }
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: staging, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: kontor_demo_staging }
+    volumes: ["staging-pg:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U staging -d kontor_demo_staging"], interval: 5s, retries: 10 }
+volumes: { staging-pg: {} }
+networks:
+  edge-net: { external: true }
