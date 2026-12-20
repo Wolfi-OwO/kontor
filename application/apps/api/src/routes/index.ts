@@ -1,7 +1,7 @@
 import * as feedback from '../handlers/feedback.handlers.ts';
 import { config } from '../config/index.ts';
 import { Router } from 'express';
-import { requireAuth } from '../middlewares/auth.ts';
+import { requireAuth, optionalAuth } from '../middlewares/auth.ts';
 import * as auth from '../handlers/auth.handlers.ts';
 import * as app from '../handlers/app.handlers.ts';
 
@@ -16,7 +16,7 @@ router.post('/auth/sessions/revoke-others', requireAuth, auth.revokeOthers);
 router.get('/auth/providers', auth.providers);
 router.get('/auth/oauth/:provider', auth.oauthStart);
 router.get('/auth/oauth/:provider/callback', auth.oauthCallback);
-router.get('/auth/me', requireAuth, auth.me);
+router.get('/auth/me', optionalAuth, auth.me);
 router.get('/auth/avatar', requireAuth, auth.avatar);
 router.get('/dashboard', requireAuth, app.getDashboard);
 router.get('/settings', requireAuth, app.getSettings);

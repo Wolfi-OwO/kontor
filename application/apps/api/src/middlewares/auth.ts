@@ -10,6 +10,20 @@ declare module 'express-serve-static-core' {
     }
 }
 
+/**
+ * Like requireAuth for a GET, but nobody signed in is not an error: the page asks "who am I" on every load, also
+ * for visitors without a session, and a 401 there is a red console error on the public pages.
+ */
+export async function optionalAuth(req: Request, res: Response, next: NextFunction) {
+    const token = req.cookies?.[COOKIE];
+    const session = token ? await findSession(token) : undefined;
+    if (!session) {
+        res.json(null);
+        return;
+    }
+    await requireAuth(req, res, next);
+}
+
 /** Loads the session, and on state-changing methods requires the matching CSRF header. */
 export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
     const token = req.cookies?.[COOKIE];
