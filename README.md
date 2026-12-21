@@ -27,9 +27,9 @@ One quiet place for a single owner: a lead pipeline, proposals that follow a web
 
 </div>
 
-![Walkthrough of the demo: dashboard, pipeline, proposals, invoices and projects](docs/demo.gif)
+![Walkthrough of the demo with a visible mouse pointer: dashboard, pipeline, a lead, proposals, a new invoice and projects](docs/demo.gif)
 
-[Watch as MP4](docs/demo.mp4)
+[Watch as MP4 (1920x1200, 60 fps)](docs/demo.mp4)
 
 </div>
 
