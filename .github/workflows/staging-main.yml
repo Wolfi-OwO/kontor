@@ -1,10 +1,12 @@
 name: Staging from main
-# A commit on main goes to the persistent staging stack when the pull request that landed it carried the label `deploy-staging`,
-# or when this workflow is started by hand for any commit. Nothing else on main is deployed. Production only ever comes from a
-# release (release.yml). Inert until the repository variable STAGING_FROM_MAIN is `true`; set it after deploy/staging is installed
-# on the VPS (see deploy/staging/README.md).
+# GitLab-flow lineup: pull request -> merge to main -> CI (every check plus the `testing` environment) -> this workflow deploys
+# that exact commit to the persistent staging stack -> a release publishes it to production (release.yml, owner gate).
+# Runs only when CI finished green for a push to main, so staging never gets a commit that failed its tests.
 on:
-  push: { branches: [main] }
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       sha: { description: "Commit on main to deploy (default: the branch head)", required: false }
@@ -18,34 +20,22 @@ concurrency:
 jobs:
   decide:
     name: Decide
-    if: ${{ vars.STAGING_FROM_MAIN == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
     runs-on: ubuntu-24.04
     outputs:
-      deploy: ${{ steps.d.outputs.deploy }}
       sha: ${{ steps.d.outputs.sha }}
       tag: ${{ steps.d.outputs.tag }}
     steps:
       - id: d
         env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ inputs.sha || github.sha }}
-          EVENT: ${{ github.event_name }}
+          SHA: ${{ inputs.sha || github.event.workflow_run.head_sha || github.sha }}
         run: |
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "tag=main-${SHA::7}" >> "$GITHUB_OUTPUT"
-          if [ "$EVENT" = "workflow_dispatch" ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          LABELS="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/pulls" --jq '.[].labels[].name' || true)"
-          if printf '%s\n' "$LABELS" | grep -qx 'deploy-staging'; then
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "No deploy-staging label on the merged pull request."
-          fi
 
   package:
     name: Build image
     needs: decide
-    if: ${{ needs.decide.outputs.deploy == 'true' }}
     runs-on: ubuntu-24.04
     permissions: { contents: read, packages: write }
     steps:
@@ -59,11 +49,8 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           IMAGE="ghcr.io/wolfi-owo/kontor:${TAG}"
           docker build \
-            --label "org.opencontainers.image.title=Kontor" \
-            --label "org.opencontainers.image.source=https://github.com/Wolfi-OwO/kontor" \
-            --label "org.opencontainers.image.revision=${SHA}" \
-            --label "org.opencontainers.image.version=${TAG}" \
-            --build-arg BUILD_VERSION="${TAG}" --build-arg BUILD_REVISION="${SHA::7}" -t "$IMAGE" .
+            --build-arg BUILD_VERSION="${TAG}" --build-arg BUILD_REVISION="${SHA}" \
+            --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" -t "$IMAGE" .
           docker image push "$IMAGE"
 
   staging:

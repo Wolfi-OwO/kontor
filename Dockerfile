@@ -18,6 +18,14 @@ WORKDIR /app
 ARG BUILD_REVISION=dev
 ARG BUILD_DATE=
 ARG BUILD_VERSION=
+ARG VCS_URL=https://github.com/Wolfi-OwO/kontor
+# The six labels every image of this project carries, so `docker inspect` answers what it is and where it came from.
+LABEL org.opencontainers.image.version="${BUILD_VERSION}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
+      org.opencontainers.image.revision="${BUILD_REVISION}" \
+      org.opencontainers.image.source="${VCS_URL}" \
+      org.opencontainers.image.title="Kontor" \
+      org.opencontainers.image.description="A private back office for one person, from first lead to paid invoice"
 # The base image lags Alpine's security repository: Trivy flagged busybox (HIGH, fixed in 1.38.0-r12) while the base still shipped -r9.
 RUN apk upgrade --no-cache
 # npm is only a build tool. Its bundled tar, cross-spawn and brace-expansion carried 37 HIGH/CRITICAL CVEs (Trivy) into the running image and a newer npm still ships the old tar, so the runtime starts tsx directly and npm is removed.
