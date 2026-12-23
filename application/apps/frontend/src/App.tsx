@@ -142,7 +142,7 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
                 <aside className="login-pitch" aria-hidden="false">
                     <div className="brand"><Mark />Kontor</div>
                     <div>
-                        <h2>{t('From first lead to paid invoice, in one quiet place.')}</h2>
+                        <h1>{t('From first lead to paid invoice, in one quiet place.')}</h1>
                         <ul>
                             <li><b>{t('Find')}</b> {t('local businesses and see what their website is missing.')}</li>
                             <li><b>{t('Offer')}</b> {t('with a proposal that follows the findings.')}</li>
@@ -162,7 +162,7 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
                     try { const u = await api('/auth/login', { method: 'POST', body: { email: f.get('email'), password: f.get('password') } }); setCsrf(u.csrf); onDone(u); }
                     catch (x) { setErr((x as Error).message); }
                 }}>
-                    <div><h1>{t('Sign in')}</h1><p className="sub">{demo ? t('This is a demo with fictional data.') : t('Welcome back.')}</p></div>
+                    <div><h2>{t('Sign in')}</h2><p className="sub">{demo ? t('This is a demo with fictional data.') : t('Welcome back.')}</p></div>
                     {demo ? (
                         <button className="btn primary big" type="button" disabled={busy} onClick={async () => { setBusy(true); try { const u = await api('/auth/demo', { method: 'POST' }); setCsrf(u.csrf); onDone(u); } catch (x) { setErr((x as Error).message); setBusy(false); } }}>{busy ? t('Opening') : t('Open the demo')}</button>
                     ) : (<>
