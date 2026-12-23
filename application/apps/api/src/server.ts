@@ -59,6 +59,14 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof ApiError) return void res.status(err.status).json({ error: err.message });
     // Database trigger refusals (immutable invoices etc.) are the caller's mistake, not a crash.
     if ((err as { code?: string }).code === 'P0001') return void res.status(409).json({ error: (err as Error).message });
+    // body-parser rejects an oversized or malformed body with an http-errors object. Pen test 2026-12-23:
+    // both answered 500 and filled the error log with a client's mistake.
+    const parserStatus = (err as { status?: unknown } | null)?.status;
+    if (typeof parserStatus === 'number' && parserStatus >= 400 && parserStatus < 500) {
+        return void res
+            .status(parserStatus === 413 ? 413 : 400)
+            .json({ error: parserStatus === 413 ? 'Request body too large' : 'Request body could not be read' });
+    }
     console.error(err);
     res.status(500).json({ error: 'Internal error' });
 });
