@@ -7,6 +7,15 @@
 set -euo pipefail
 cd /opt/kontor-staging
 CMD="${SSH_ORIGINAL_COMMAND:-${*:-}}"
+
+# `stop` frees the RAM once production runs the release; `start` brings the same build back. Data volumes stay.
+case "$CMD" in
+    stop|start)
+        ids=$(docker ps -a -q --filter "label=com.docker.compose.project=kontor-staging")
+        [ -n "$ids" ] && docker "$CMD" $ids >/dev/null
+        echo "STAGING ${CMD^^} OK"
+        exit 0 ;;
+esac
 TAG="${CMD#deploy }"
 [[ "$CMD" == deploy\ * && ( "$TAG" =~ ^v[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$ || "$TAG" =~ ^main-[0-9a-f]{7}$ ) ]] \
     || { echo "refusing: '${CMD}' is not 'deploy vX.Y.Z' or 'deploy main-<sha>'" >&2; exit 64; }
