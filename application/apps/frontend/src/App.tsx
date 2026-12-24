@@ -49,7 +49,7 @@ const commands = (): Command[] => [
     { label: t('Find leads nearby'), to: '/discover', icon: 'search', hint: t('Action') },
     ...NAV.flatMap((g) => g.items.filter((i) => !i[3]).map(([to, label, icon]) => ({ label: t(label), to, icon, hint: t(g.group) }))),
     { label: t('Toggle light or dark theme'), icon: 'sun', hint: t('Appearance'), run: () => dispatchEvent(new CustomEvent('bos-appearance', { detail: { toggle: true } })) },
-    { label: t('Keyboard shortcuts'), icon: 'bolt', hint: t('Help'), run: () => setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { key: '?' })), 0) },
+    ...(matchMedia('(hover: none)').matches ? [] : [{ label: t('Keyboard shortcuts'), icon: 'bolt', hint: t('Help'), run: () => setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { key: '?' })), 0) }]),
     { label: t('Send feedback'), icon: 'mail', hint: t('Action'), run: () => dispatchEvent(new Event('open-feedback')) },
 ];
 

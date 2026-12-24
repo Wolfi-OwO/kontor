@@ -1,6 +1,7 @@
+import { flushSync } from 'react-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Skeleton, Select, Empty, ConfirmButton, toast } from '../ui.tsx';
+import { Skeleton, Select, Empty, ConfirmButton, toast, travel } from '../ui.tsx';
 import { api, dateAT, STAGES } from '../api.ts';
 import { t, tr } from '../i18n.ts';
 
@@ -10,6 +11,7 @@ const age = (iso?: string) => { if (!iso) return ''; const d = Math.floor((Date.
 
 export function Pipeline() {
     const [leads, setLeads] = useState<any[] | null>(null);
+    const [moving, setMoving] = useState('');
     const [over, setOver] = useState('');
     const [dragging, setDragging] = useState(false);
     const [picking, setPicking] = useState(false);
@@ -27,18 +29,23 @@ export function Pipeline() {
         toast(failed ? t('{what}: {done} done, {failed} failed ({reason})', { what, done: ids.length - failed, failed, reason: ((res.find((r) => r.status === 'rejected') as PromiseRejectedResult).reason as Error).message }) : t(ids.length === 1 ? '{what}: 1 lead' : '{what}: {n} leads', { what, n: ids.length }), failed ? 'error' : 'ok');
         stopPicking(); load();
     };
+    /** Shows a lead in its new column at once, travelling there from the old one. */
+    const shift = (id: string, stage: string, pos: number) => {
+        flushSync(() => setMoving(id));
+        travel(() => setLeads((all) => all && all.map((l) => (l.id === id ? { ...l, stage, stage_position: pos } : l))), () => setMoving(''));
+    };
     const drop = async (stage: string, e: React.DragEvent) => {
         e.preventDefault(); setOver(''); setDragging(false);
         if (!leads) return;
         const id = e.dataTransfer.getData('text/plain');
         const pos = Math.max(0, ...leads.filter((l) => l.stage === stage).map((l) => l.stage_position)) + 1;
-        setLeads(leads.map((l) => (l.id === id ? { ...l, stage, stage_position: pos } : l))); // optimistic, reloaded below
+        shift(id, stage, pos); // optimistic, reloaded below
         await api(`/leads/${id}/move`, { method: 'POST', body: { stage, position: pos } }).then(() => toast(t('Moved to {stage}', { stage: stageName(stage) })), (x: Error) => toast(t('Could not move the lead: {message}', { message: x.message }), 'error'));
         load();
     };
     return (
         <>
-            <div className="top"><div><h1>{t('Pipeline')}</h1><p className="sub">{t('Drag a lead to another stage. Every move is written to the audit log.')}</p></div>
+            <div className="top"><div><h1>{t('Pipeline')}</h1><p className="sub"><span className="on-hover">{t('Drag a lead to another stage.')}</span><span className="on-touch">{t('Change a lead’s stage from its card.')}</span> {t('Every move is written to the audit log.')}</p></div>
                 <div className="actions">
                     <button className={`btn${picking ? ' primary' : ''}`} aria-pressed={picking} onClick={() => (picking ? stopPicking() : setPicking(true))}>{picking ? t('Done selecting') : t('Select')}</button>
                     <a className="btn" href="/api/leads/export.csv" download>{t('Export CSV')}</a>
@@ -59,6 +66,10 @@ export function Pipeline() {
                     {picked.size > 0 && <ConfirmButton label={t('Delete')} title={picked.size === 1 ? t('Delete 1 lead?') : t('Delete {n} leads?', { n: picked.size })} body={t('They, their notes, findings and proposals are removed for good. Leads with invoices or projects are kept for your books.')} onConfirm={() => bulk(t('Deleted'), (id) => api(`/leads/${id}`, { method: 'DELETE' }))} />}
                 </div>)}
             {!leads ? <Skeleton rows={5} /> : leads.length === 0 && !adding ? <Empty>{t('No leads yet. Use')} <Link to="/discover">{t('Discover leads')}</Link> {t('or add one by hand.')}</Empty> : (
+                <><nav className="stage-jump" aria-label={t('Jump to a stage')}>
+                    {STAGES.filter(([key]) => leads.some((l) => l.stage === key)).map(([key, label]) => (
+                        <button type="button" key={key} data-stage={key} onClick={() => document.querySelector(`.col[data-stage="${key}"]`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>{t(label)}<span className="mono">{leads.filter((l) => l.stage === key).length}</span></button>))}
+                </nav>
                 <div className={`board${dragging ? ' dragging' : ''}`}>
                     {STAGES.map(([key, label]) => {
                         const items = leads.filter((l) => l.stage === key);
@@ -66,7 +77,7 @@ export function Pipeline() {
                             <div key={key} data-stage={key} className={`col${over === key ? ' over' : ''}${items.length === 0 ? ' rail' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(key); }} onDragLeave={() => setOver('')} onDrop={(e) => drop(key, e)}>
                                 <div className="h"><span>{t(label)}</span><span className="mono">{items.length}</span></div>
                                 {items.map((l) => (
-                                    <Link key={l.id} to={`/leads/${l.id}`} className={`card${picked.has(l.id) ? ' picked' : ''}`} aria-pressed={picking ? picked.has(l.id) : undefined} onClick={(e) => { if (picking) { e.preventDefault(); toggle(l.id); } }} draggable={!picking} onDragStart={(e) => { e.dataTransfer.setData('text/plain', l.id); setDragging(true); }} onDragEnd={() => setDragging(false)}>
+                                    <Link key={l.id} to={`/leads/${l.id}`} className={`card${picked.has(l.id) ? ' picked' : ''}`} aria-pressed={picking ? picked.has(l.id) : undefined} onClick={(e) => { if (picking) { e.preventDefault(); toggle(l.id); } }} style={l.id === moving ? { viewTransitionName: 'lead-moving' } : undefined} draggable={!picking} onDragStart={(e) => { e.dataTransfer.setData('text/plain', l.id); setDragging(true); }} onDragEnd={() => setDragging(false)}>
                                         <b>{picking && <input type="checkbox" className="pick" checked={picked.has(l.id)} readOnly tabIndex={-1} aria-hidden />}{l.name}</b>
                                         <div className="small">{[l.industry, l.city].filter(Boolean).join(' · ')}</div>
                                         <div className="meta">
@@ -74,13 +85,13 @@ export function Pipeline() {
                                             <span>{age(l.updated_at)}</span>
                                         </div>
                                         <span onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}><Select className="mover" aria-label={t('Move {name} to another stage', { name: l.name })} value={l.stage}
-                                            onChange={async (e) => { await api(`/leads/${l.id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }).then(() => toast(t('Moved to {stage}', { stage: stageName(e.target.value) })), (x: Error) => toast(t('Could not move the lead: {message}', { message: x.message }), 'error')); load(); }}>
+                                            onChange={async (e) => { shift(l.id, e.target.value, 0); await api(`/leads/${l.id}/move`, { method: 'POST', body: { stage: e.target.value, position: 0 } }).then(() => toast(t('Moved to {stage}', { stage: stageName(e.target.value) })), (x: Error) => toast(t('Could not move the lead: {message}', { message: x.message }), 'error')); load(); }}>
                                             {STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
                                         </Select></span>
                                     </Link>))}
                             </div>);
                     })}
-                </div>)}
+                </div></>)}
         </>
     );
 }
