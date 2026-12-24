@@ -895,8 +895,6 @@ dialog.fb[open] { animation: fb-in 220ms var(--ease-out); }
   table.logrows td:not(.num):not(.mono):not(.row-actions) { order: -1; flex-basis: 100%; overflow-wrap: anywhere; }
 }
 @media (max-width: 359px) {
-  .app-footer { padding-left: 8px; padding-right: 8px; }
-  .footer-links { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; column-gap: 22px; }
   .summary { grid-template-columns: minmax(0, 1fr); }
 }
 /* The theme and language picker floats in the top right corner: the legal header keeps clear of it. */
@@ -924,4 +922,11 @@ dialog.fb[open] { animation: fb-in 220ms var(--ease-out); }
   .main table th, .main table td { padding-left: 8px; padding-right: 8px; overflow-wrap: normal; }
   .main table td:first-child, .main table td:first-child a { white-space: normal; }
   .main table th, .main table td { font-size: 12px; letter-spacing: 0; }
+}
+/* Below 430px the five German labels do not fit on one row and the outer two were cut off at the screen edges, so they sit three over two. */
+@media (max-width: 429px) {
+  .app-footer { padding-left: 8px; padding-right: 8px; }
+  .footer-links { flex-wrap: wrap; gap: 0 22px; }
+  .footer-links::before { content: ""; order: 1; flex-basis: 100%; }
+  .footer-links li:nth-child(n+4) { order: 2; }
 }
