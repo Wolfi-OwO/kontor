@@ -930,3 +930,29 @@ dialog.fb[open] { animation: fb-in 220ms var(--ease-out); }
   .footer-links::before { content: ""; order: 1; flex-basis: 100%; }
   .footer-links li:nth-child(n+4) { order: 2; }
 }
+/* Sign-in on a portrait phone fits one screen, providers and error message included: the space is taken out of padding and gaps, never out of content. */
+@media (max-width: 500px) and (orientation: portrait) {
+  .login-split { padding: 54px 12px 8px; }
+  .login-card { width: 100%; max-width: 400px; padding: 14px 16px; gap: 10px; }
+  .login-card h2 { font-size: 22px; margin: 0; }
+  .login-card .sub, .login-card .small, .login-card .err { margin: 0; }
+  .login-card .f { gap: 4px; margin: 0; }
+  .oauth-row { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
+  .oauth-row .or { grid-column: 1 / -1; margin: 0; }
+  .oauth-row .btn { flex-direction: column; gap: 4px; padding: 6px 2px; min-height: 52px; font-size: 12px; }
+  .login > .app-footer .footer-link { min-height: 36px; }
+}
+@media (max-width: 500px) and (max-height: 700px) and (orientation: portrait) {
+  /* No separate band for the theme and language switch: it sits in the empty right half of the card's heading. */
+  .login:has(input) .corner-picker { position: absolute; top: 16px; right: 22px; }
+  .login:has(input) .login-split { align-items: start; }
+  .login-split { padding: 6px 12px 4px; }
+  .login-card { padding: 10px 14px; gap: 8px; }
+  .login:has(input) .login-card > div:first-child { padding-right: 104px; min-height: 48px; }
+  .oauth-row { gap: 6px; }
+  .oauth-row .btn { min-height: 44px; padding-block: 4px; gap: 2px; }
+  .login > .app-footer { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+}
+/* In three narrow columns a German label and its amount do not share a line; the amount moves under it instead of leaving the card. */
+.groups .ledger li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--s3); }
+.groups .ledger li > span:last-child { margin-left: auto; }
