@@ -250,7 +250,7 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 
 /* tables and tags */
 .main table { border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }
-.main th { color: color-mix(in srgb, var(--text) 70%, var(--muted)); background: var(--surface-2); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.main th { color: color-mix(in srgb, var(--text) 70%, var(--muted)); background: var(--surface-2); font-size: 12px; font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .main td { padding: 12px 14px; }
 .main tbody tr:last-child td { border-bottom: 0; }
 .today table, .panel table { box-shadow: none; border: 0; }
@@ -716,7 +716,7 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
 .groups > div:nth-child(3) .ledger li > span:last-child { color: var(--c-projects); }
 .groups > div .ledger li.warn > span:last-child { color: var(--bad); }
 /* Pipeline cards read their stage at a glance; the column already sets --st0. */
-.col .card { box-shadow: inset 3px 0 0 var(--st0, transparent), var(--shadow); }
+.col .card { box-shadow: var(--shadow); }
 
 /* Account menu (2026-12-17): the e-mail and the theme button no longer sit at the bottom of the sidebar. A floating pill top right opens identity, theme (light, dark, device) and sign out. */
 .account { position: fixed; top: 12px; right: 20px; z-index: 22; }
@@ -869,3 +869,13 @@ dialog.fb[open] { animation: fb-in 220ms var(--ease-out); }
 /* With no conversation yet there is nothing to dock over: the composer would cover the last suggestion. */
 @media (max-width: 760px) { .assist-hero ~ .composer, .main:has(.assist-hero) .composer { position: static; margin-top: var(--s3); } }
 @media (max-width: 400px) { .finder > * { grid-column: 1 / -1; } }
+
+/* ---- Desktop use of space ---- */
+@media (min-width: 761px) { .board { min-height: calc(100vh / var(--z, 1) - 232px); } }
+.today { align-items: start; }
+.funnel + .ledger { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); }
+/* Something overdue reads as a card with its urgency, not as one more row. */
+.todo:has(.dot.high), .todo:has(.dot.medium) { --u: var(--high); margin-bottom: var(--s2); padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--u) 38%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--u) 10%, var(--surface)); }
+.todo:has(.dot.high) { --u: var(--hot); }
+/* Tablet: the three footer rows share one centre line. */
+@media (min-width: 640px) and (max-width: 1023px) { .app-footer-grid { grid-template-columns: 1fr; justify-items: center; } .app-footer-grid > * { grid-column: 1; justify-content: center; justify-self: center; } }
