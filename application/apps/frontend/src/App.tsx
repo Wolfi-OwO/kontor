@@ -171,7 +171,7 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
                         <button className="btn primary big" type="submit">{t('Sign in')}</button>
                     </>)}
                     {err && <p className="err" role="alert">{err}</p>}
-                    {!demo && <p className="small">{t('Just looking?')} <a href="/demo">{t('Open the demo')}</a>{t(', fictional data, nothing is saved.')}</p>}
+                    {!demo && <p className="small">{t('Just looking?')} <a className="demo-link" href="/demo">{t('Open the demo')}</a>{t('. It has made-up data and saves nothing.')}</p>}
                     {providers.length > 0 && (
                         <div className="oauth-row" role="group" aria-label={t('Sign in with another account')}>
                             <p className="or"><span>{t('or continue with')}</span></p>

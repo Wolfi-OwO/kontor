@@ -55,7 +55,7 @@ export const de: Record<string, string> = {
  "Email": "E-Mail",
  "Password": "Passwort",
  "Just looking?": "Nur umschauen?",
- ", fictional data, nothing is saved.": ", erfundene Daten, nichts wird gespeichert.",
+ ". It has made-up data and saves nothing.": ". Sie enthält erfundene Daten und speichert nichts.",
  "Sign in with another account": "Mit anderem Konto anmelden",
  "or continue with": "oder weiter mit",
  "Device": "Gerät",
