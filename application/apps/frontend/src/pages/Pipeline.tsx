@@ -162,7 +162,7 @@ export function LeadDetail() {
                     <h2 style={{ marginTop: 28 }}>{t('Activity')}</h2>
                     <Timeline id={id!} stamp={l.updated_at} />
                     <h2 style={{ marginTop: 28 }}>{t('Tasks')}</h2>
-                    {l.tasks.length === 0 ? <p className="muted small">{t('None.')}</p> : <table><tbody>{l.tasks.map((tk: any) => <tr key={tk.id}><td>{tk.title}</td><td className="num">{dateAT(tk.due_at)}</td><td className="row-actions"><ConfirmButton label={t('Delete')} title={t('Delete this task?')} body={tk.title} done={t('Task deleted')} onConfirm={async () => { await api(`/tasks/${tk.id}`, { method: 'DELETE' }); load(); }} /></td></tr>)}</tbody></table>}
+                    {l.tasks.length === 0 ? <p className="muted small">{t('None.')}</p> : <table className="logrows"><tbody>{l.tasks.map((tk: any) => <tr key={tk.id}><td>{tk.title}</td><td className="num">{dateAT(tk.due_at)}</td><td className="row-actions"><ConfirmButton label={t('Delete')} title={t('Delete this task?')} body={tk.title} done={t('Task deleted')} onConfirm={async () => { await api(`/tasks/${tk.id}`, { method: 'DELETE' }); load(); }} /></td></tr>)}</tbody></table>}
                 </div>
             </div>
         </>
