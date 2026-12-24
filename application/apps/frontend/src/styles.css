@@ -868,3 +868,4 @@ dialog.fb[open] { animation: fb-in 220ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .btn:active, .icon-btn:active { transform: none; } }
 /* With no conversation yet there is nothing to dock over: the composer would cover the last suggestion. */
 @media (max-width: 760px) { .assist-hero ~ .composer, .main:has(.assist-hero) .composer { position: static; margin-top: var(--s3); } }
+@media (max-width: 400px) { .finder > * { grid-column: 1 / -1; } }
