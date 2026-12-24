@@ -8,6 +8,8 @@ const tone = (s: string, overdue?: boolean) => (overdue ? 'bad' : s === 'paid' ?
 const STEPS: [string, string][] = [['draft', 'Draft'], ['issued', 'Issued'], ['sent', 'Sent'], ['paid', 'Paid']];
 const stepOf = (s: string) => (s === 'partially_paid' ? 'sent' : s === 'cancelled' ? 'draft' : s);
 
+const methodName = (m: string) => ({ bank_transfer: t('Bank transfer'), cash: t('Cash'), card: t('Card'), other: t('Other') })[m] ?? m;
+
 export function Invoices() {
     const nav = useNavigate();
     const [rows, setRows] = useState<any[] | null>(null);
@@ -128,7 +130,7 @@ export function InvoiceDetail() {
                 </div>
                 <aside className="rail">
                     <div className="panel"><h2>{t('Payments')}</h2>
-                        {inv.payments.length === 0 ? <p className="muted small">{t('None recorded.')}</p> : <ul className="ledger" style={{ margin: '8px 0' }}>{inv.payments.map((p: any, i: number) => <li key={p.id} className={fresh && i === inv.payments.length - 1 ? 'fresh' : undefined}><span>{dateAT(p.paid_on)} · {p.method}</span><span>{eur(Number(p.amount_cents))}</span></li>)}</ul>}
+                        {inv.payments.length === 0 ? <p className="muted small">{t('None recorded.')}</p> : <ul className="ledger" style={{ margin: '8px 0' }}>{inv.payments.map((p: any, i: number) => <li key={p.id} className={fresh && i === inv.payments.length - 1 ? 'fresh' : undefined}><span>{dateAT(p.paid_on)} · {methodName(p.method)}</span><span>{eur(Number(p.amount_cents))}</span></li>)}</ul>}
                         {inv.payments.filter((p: any) => !p.receipt_number).map((p: any) => <button key={p.id} className="btn" style={{ marginBottom: 6 }} onClick={() => run(() => api(`/payments/${p.id}/receipt`, { method: 'POST' }))}>{t('Create receipt for {date}', { date: dateAT(p.paid_on) })}</button>)}
                         {inv.payments.filter((p: any) => p.receipt_number).map((p: any) => <p className="small" key={p.id}><a href={`/api/payments/${p.id}/receipt.pdf`} target="_blank" rel="noreferrer">{t('Receipt {number}', { number: p.receipt_number })}</a></p>)}
                         {live && open > 0 && <form style={{ display: 'grid', gap: 8, marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); run(async () => { await api(`/invoices/${id}/payments`, { method: 'POST', body: { amountCents: Math.round(Number(pay.replace(',', '.')) * 100), paidOn: new Date().toISOString().slice(0, 10) } }); setPay(''); setFresh(true); }); }}>

@@ -675,7 +675,7 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
 .assist .bubble.me { align-self: flex-end; flex-direction: row-reverse; background: var(--accent); color: var(--on-accent); padding: 10px 16px; border-radius: 16px 16px 4px 16px; }
 .assist .bubble.ai { align-self: flex-start; padding: 12px 16px 12px 12px; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; background: var(--surface); }
 .assist .bubble .ask-ico { width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--tc, var(--warm)) 18%, transparent); color: var(--tc, var(--warm)); }
-.composer { position: sticky; bottom: 56px; display: flex; gap: var(--s2); padding: 8px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
+.composer { position: sticky; bottom: 8px; display: flex; gap: var(--s2); padding: 8px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
 .composer input { flex: 1; border: 0; background: none; padding: 0 16px; min-height: 40px; font-size: 15px; } .composer input:focus { outline: none; }
 .composer:focus-within { border-color: var(--warm); }
 .composer .send { border-radius: 999px; padding-inline: 22px; height: 40px; }
@@ -686,6 +686,8 @@ form.row .f input:not([type=checkbox]), form.row .select-trigger, form.row .btn 
   .shell > .app-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; grid-column: auto; }
   .shell > .side { height: calc(100vh / var(--z, 1) - 40px); height: calc(100dvh / var(--z, 1) - 40px); }
   .main { padding-bottom: 72px; }
+  .savebar { bottom: 40px; }
+  .composer { bottom: 56px; }
 }
 
 /* Revenue bars grow from the baseline once when the dashboard opens; the stagger follows the month order. */
@@ -864,3 +866,5 @@ dialog.fb[open] { animation: fb-in 220ms var(--ease-out); }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes sheet-out { to { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .btn:active, .icon-btn:active { transform: none; } }
+/* With no conversation yet there is nothing to dock over: the composer would cover the last suggestion. */
+@media (max-width: 760px) { .assist-hero ~ .composer, .main:has(.assist-hero) .composer { position: static; margin-top: var(--s3); } }

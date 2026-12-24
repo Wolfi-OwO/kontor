@@ -63,7 +63,7 @@ export function CountUp({ cents, format, play }: { cents: number; format: (c: nu
         const step = (t: number) => { const k = Math.min(1, (t - t0) / ms); setV(Math.round(cents * (1 - Math.pow(1 - k, 2)))); if (k < 1) raf = requestAnimationFrame(step); };
         raf = requestAnimationFrame(step);
         return () => cancelAnimationFrame(raf);
-    }, [cents]);
+    }, [cents, play]);
     return <span aria-label={format(cents)}>{format(v)}</span>;
 }
 
