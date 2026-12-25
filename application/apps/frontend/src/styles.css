@@ -961,3 +961,9 @@ dialog.fb[open] { animation: fb-in 220ms var(--ease-out); }
 /* In three narrow columns a German label and its amount do not share a line; the amount moves under it instead of leaving the card. */
 .groups .ledger li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--s3); }
 .groups .ledger li > span:last-child { margin-left: auto; }
+/* The board is the one page that needs width: held to the normal column it cut its last stage off with empty space on both sides. */
+@media (min-width: 1920px) {
+  .main:has(.board) { max-width: none; }
+  /* All twelve stages fit here, so they share the width instead of keeping a fixed one. */
+  .board .col:not(.rail) { flex: 1 1 0; min-width: 160px; max-width: none; }
+}
