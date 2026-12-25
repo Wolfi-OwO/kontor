@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as RSelect from '@radix-ui/react-select';
@@ -47,16 +48,22 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
     return <div className="skel" aria-busy="true" aria-label={t('Loading')}>{Array.from({ length: rows }, (_, i) => <i key={i} style={{ width: `${92 - i * 11}%` }} />)}</div>;
 }
 
-/** Counts a euro amount up from zero once, so the headline figure arrives instead of just appearing. Skipped for reduced motion. */
-export function CountUp({ cents, format }: { cents: number; format: (c: number) => string }) {
-    const [v, setV] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? cents : 0));
+const stillPlease = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Runs a DOM change as a view transition, so an element named for it travels to its new place. */
+export function travel(update: () => void, done: () => void) {
+    if (!document.startViewTransition || stillPlease()) { update(); done(); return; }
+    void document.startViewTransition(() => flushSync(update)).finished.finally(done);
+}
+/** Counts a euro amount up once, when `play` is set. Every later visit shows the figure at once: money that reads wrong for a second is worse than no motion. */
+export function CountUp({ cents, format, play }: { cents: number; format: (c: number) => string; play: boolean }) {
+    const [v, setV] = useState(() => (!play || stillPlease() ? cents : 0));
     useEffect(() => {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(cents); return; }
-        const t0 = performance.now(), ms = 1100; let raf = 0;
+        if (!play || stillPlease()) { setV(cents); return; }
+        const t0 = performance.now(), ms = 700; let raf = 0;
         const step = (t: number) => { const k = Math.min(1, (t - t0) / ms); setV(Math.round(cents * (1 - Math.pow(1 - k, 2)))); if (k < 1) raf = requestAnimationFrame(step); };
         raf = requestAnimationFrame(step);
         return () => cancelAnimationFrame(raf);
-    }, [cents]);
+    }, [cents, play]);
     return <span aria-label={format(cents)}>{format(v)}</span>;
 }
 
@@ -209,20 +216,22 @@ export function ConfirmButton({ label, title, body, confirmLabel = 'Delete', ton
 export const toast = (message: string, kind: 'ok' | 'error' = 'ok') => dispatchEvent(new CustomEvent('bos-toast', { detail: { message, kind } }));
 
 export function Toasts() {
-    const [items, setItems] = useState<{ id: number; message: string; kind: string }[]>([]);
+    const [items, setItems] = useState<{ id: number; message: string; kind: string; leaving?: boolean }[]>([]);
     useEffect(() => {
         let n = 0;
         const on = (e: Event) => {
             const { message, kind } = (e as CustomEvent).detail; const id = ++n;
             setItems((l) => [...l.slice(-3), { id, message, kind }]);
-            setTimeout(() => setItems((l) => l.filter((t) => t.id !== id)), kind === 'error' ? 6000 : 3600);
+            const after = kind === 'error' ? 6000 : 3600;
+            setTimeout(() => setItems((l) => l.map((t) => (t.id === id ? { ...t, leaving: true } : t))), after - 160);
+            setTimeout(() => setItems((l) => l.filter((t) => t.id !== id)), after);
         };
         addEventListener('bos-toast', on); return () => removeEventListener('bos-toast', on);
     }, []);
     return (
         <div className="toasts" role="status" aria-live="polite">
             {items.map((it) => (
-                <div key={it.id} className={`toast ${it.kind}`}>
+                <div key={it.id} className={`toast ${it.kind}${it.leaving ? ' leaving' : ''}`}>
                     <span>{it.message}</span>
                     <button type="button" aria-label={t('Dismiss')} onClick={() => setItems((l) => l.filter((x) => x.id !== it.id))}><Icon name="close" /></button>
                 </div>

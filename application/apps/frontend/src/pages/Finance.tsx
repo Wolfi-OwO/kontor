@@ -8,6 +8,8 @@ const tone = (s: string, overdue?: boolean) => (overdue ? 'bad' : s === 'paid' ?
 const STEPS: [string, string][] = [['draft', 'Draft'], ['issued', 'Issued'], ['sent', 'Sent'], ['paid', 'Paid']];
 const stepOf = (s: string) => (s === 'partially_paid' ? 'sent' : s === 'cancelled' ? 'draft' : s);
 
+const methodName = (m: string) => ({ bank_transfer: t('Bank transfer'), cash: t('Cash'), card: t('Card'), other: t('Other') })[m] ?? m;
+
 export function Invoices() {
     const nav = useNavigate();
     const [rows, setRows] = useState<any[] | null>(null);
@@ -94,6 +96,7 @@ export function InvoiceDetail() {
     const [inv, setInv] = useState<any>(null);
     const [err, setErr] = useState('');
     const [pay, setPay] = useState('');
+    const [fresh, setFresh] = useState(false); // money just arrived or the invoice was just issued
     const load = useCallback(() => api(`/invoices/${id}`).then(setInv), [id]);
     useEffect(() => { load(); }, [load]);
     if (!inv) return <Skeleton rows={6} />;
@@ -103,9 +106,9 @@ export function InvoiceDetail() {
     const live = ['issued', 'sent', 'partially_paid'].includes(inv.status) && inv.kind === 'invoice';
     return (
         <>
-            <div className="top"><div><h1 className="mono">{inv.number ?? t('Draft')}</h1><p className="sub">{inv.company_name} · <span className={`tag ${tone(inv.status)}`}>{t(inv.status.replace('_', ' '))}</span> · <Link to="/invoices">{t('All invoices')}</Link></p></div>
+            <div className="top"><div><h1 className="mono">{inv.number ?? t('Draft')}</h1><p className="sub">{inv.company_name} · <span key={inv.status} className={`tag ${tone(inv.status)}${fresh ? ' stamped' : ''}`}>{t(inv.status.replace('_', ' '))}</span> · <Link to="/invoices">{t('All invoices')}</Link></p></div>
                 <div className="actions">
-                    {inv.status === 'draft' && <button className="btn primary" onClick={() => run(() => api(`/invoices/${id}/issue`, { method: 'POST' }))}>{t('Issue invoice')}</button>}
+                    {inv.status === 'draft' && <button className="btn primary" onClick={() => run(async () => { await api(`/invoices/${id}/issue`, { method: 'POST' }); setFresh(true); })}>{t('Issue invoice')}</button>}
                     {inv.status !== 'draft' && <a className="btn" href={`/api/invoices/${id}/pdf`} target="_blank" rel="noreferrer">{t('Open PDF')}</a>}
                     {inv.status === 'issued' && <button className="btn" onClick={() => run(() => api(`/invoices/${id}/mark-sent`, { method: 'POST' }))}>{t('Mark as sent')}</button>}
                     {live && inv.payments.length === 0 && <ConfirmButton label={t('Credit note')} confirmLabel="Create credit note" title={t('Cancel with a credit note?')} body={t('The invoice stays on record and a credit note for the full amount is created.')}
@@ -127,10 +130,10 @@ export function InvoiceDetail() {
                 </div>
                 <aside className="rail">
                     <div className="panel"><h2>{t('Payments')}</h2>
-                        {inv.payments.length === 0 ? <p className="muted small">{t('None recorded.')}</p> : <ul className="ledger" style={{ margin: '8px 0' }}>{inv.payments.map((p: any) => <li key={p.id}><span>{dateAT(p.paid_on)} · {p.method}</span><span>{eur(Number(p.amount_cents))}</span></li>)}</ul>}
+                        {inv.payments.length === 0 ? <p className="muted small">{t('None recorded.')}</p> : <ul className="ledger" style={{ margin: '8px 0' }}>{inv.payments.map((p: any, i: number) => <li key={p.id} className={fresh && i === inv.payments.length - 1 ? 'fresh' : undefined}><span>{dateAT(p.paid_on)} · {methodName(p.method)}</span><span>{eur(Number(p.amount_cents))}</span></li>)}</ul>}
                         {inv.payments.filter((p: any) => !p.receipt_number).map((p: any) => <button key={p.id} className="btn" style={{ marginBottom: 6 }} onClick={() => run(() => api(`/payments/${p.id}/receipt`, { method: 'POST' }))}>{t('Create receipt for {date}', { date: dateAT(p.paid_on) })}</button>)}
                         {inv.payments.filter((p: any) => p.receipt_number).map((p: any) => <p className="small" key={p.id}><a href={`/api/payments/${p.id}/receipt.pdf`} target="_blank" rel="noreferrer">{t('Receipt {number}', { number: p.receipt_number })}</a></p>)}
-                        {live && open > 0 && <form style={{ display: 'grid', gap: 8, marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); run(async () => { await api(`/invoices/${id}/payments`, { method: 'POST', body: { amountCents: Math.round(Number(pay.replace(',', '.')) * 100), paidOn: new Date().toISOString().slice(0, 10) } }); setPay(''); }); }}>
+                        {live && open > 0 && <form style={{ display: 'grid', gap: 8, marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); run(async () => { await api(`/invoices/${id}/payments`, { method: 'POST', body: { amountCents: Math.round(Number(pay.replace(',', '.')) * 100), paidOn: new Date().toISOString().slice(0, 10) } }); setPay(''); setFresh(true); }); }}>
                             <label className="f"><span>{t('Payment received today, EUR')}</span><input value={pay} onChange={(e) => setPay(e.target.value)} inputMode="decimal" placeholder={(open / 100).toFixed(2)} required /></label><button className="btn primary">{t('Record payment')}</button></form>}
                     </div>
                     <div className="panel"><h2>{t('Dates')}</h2><dl className="kv" style={{ gridTemplateColumns: '90px 1fr', marginTop: 8 }}>

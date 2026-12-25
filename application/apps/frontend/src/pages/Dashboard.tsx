@@ -4,10 +4,14 @@ import { api, eur, dateAT, STAGES } from '../api.ts';
 import { Skeleton, Empty, CountUp } from '../ui.tsx';
 import { t, tr, dateLocale } from '../i18n.ts';
 
+/** The chart and the headline figure play their entrance once per app load. */
+let played = false;
 const monthName = (key: string) => new Date(`${key}-01T12:00:00`).toLocaleDateString(dateLocale(), { month: 'short' });
 
 export function Dashboard() {
     const [d, setD] = useState<any>(null);
+    const [play] = useState(() => !played);
+    useEffect(() => { if (d) played = true; }, [d]);
     const [follow, setFollow] = useState<any[]>([]);
     const [leads, setLeads] = useState<any[]>([]);
     const [blocked, setBlocked] = useState<string[] | null>(null);
@@ -54,10 +58,10 @@ export function Dashboard() {
                     <div><Link to={to}>{t(title)}</Link><span>{t(hint)}</span></div></li>)}</ol>
             </section>}
 
-            <section className={`hero${d.revenueByMonth.length === 0 ? ' quiet' : ''}`} aria-label={t('Revenue')}>
+            <section className={`hero${d.revenueByMonth.length === 0 ? ' quiet' : ''}${play ? ' play' : ''}`} aria-label={t('Revenue')}>
                 <div>
                     <div className="cap">{t('Revenue received')}</div>
-                    <div className="big"><CountUp cents={k.revenueCents} format={eur} /></div>
+                    <div className="big"><CountUp cents={k.revenueCents} format={eur} play={play} /></div>
                     <div className="delta">{t('{a} this month · {b} still outstanding', { a: eur(k.revenueMonthCents), b: eur(k.outstandingCents) })}</div>
                 </div>
                 <div>

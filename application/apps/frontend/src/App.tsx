@@ -49,7 +49,7 @@ const commands = (): Command[] => [
     { label: t('Find leads nearby'), to: '/discover', icon: 'search', hint: t('Action') },
     ...NAV.flatMap((g) => g.items.filter((i) => !i[3]).map(([to, label, icon]) => ({ label: t(label), to, icon, hint: t(g.group) }))),
     { label: t('Toggle light or dark theme'), icon: 'sun', hint: t('Appearance'), run: () => dispatchEvent(new CustomEvent('bos-appearance', { detail: { toggle: true } })) },
-    { label: t('Keyboard shortcuts'), icon: 'bolt', hint: t('Help'), run: () => setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { key: '?' })), 0) },
+    ...(matchMedia('(hover: none)').matches ? [] : [{ label: t('Keyboard shortcuts'), icon: 'bolt', hint: t('Help'), run: () => setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { key: '?' })), 0) }]),
     { label: t('Send feedback'), icon: 'mail', hint: t('Action'), run: () => dispatchEvent(new Event('open-feedback')) },
 ];
 
@@ -171,7 +171,7 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
                         <button className="btn primary big" type="submit">{t('Sign in')}</button>
                     </>)}
                     {err && <p className="err" role="alert">{err}</p>}
-                    {!demo && <p className="small">{t('Just looking?')} <a href="/demo">{t('Open the demo')}</a>{t(', fictional data, nothing is saved.')}</p>}
+                    {!demo && <p className="small">{t('Just looking?')} <a className="demo-link" href="/demo">{t('Open the demo')}</a>{t('. It has made-up data and saves nothing.')}</p>}
                     {providers.length > 0 && (
                         <div className="oauth-row" role="group" aria-label={t('Sign in with another account')}>
                             <p className="or"><span>{t('or continue with')}</span></p>
