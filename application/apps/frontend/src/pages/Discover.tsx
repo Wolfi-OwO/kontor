@@ -46,7 +46,7 @@ export function Discover() {
     return (
         <>
             <div className="top"><div><h1>{t('Discover leads')}</h1><p className="sub">{t('OpenStreetMap is free. Results carry their source and retrieval date. Nothing is contacted from here.')}</p></div></div>
-            <form className="row" style={{ alignItems: 'end', marginBottom: 24 }} onSubmit={search}>
+            <form className="row finder" style={{ alignItems: 'end', marginBottom: 24 }} onSubmit={search}>
                 <label className="f"><span>{t('City')}</span><input value={q.city} onChange={(e) => setQ({ ...q, city: e.target.value })} required /></label>
                 <label className="f"><span>{t('Industry')}</span><Select value={q.industry} onChange={(e) => setQ({ ...q, industry: e.target.value })}>{inds.map((i) => <option key={i.key} value={i.key}>{tr(i.label)}</option>)}</Select></label>
                 <label className="f"><span>{t('Source')}</span><Select value={q.source} onChange={(e) => setQ({ ...q, source: e.target.value })}><option value="osm">{t('OpenStreetMap (free)')}</option><option value="google_places">{t('Google Places (paid, needs key)')}</option></Select></label>
