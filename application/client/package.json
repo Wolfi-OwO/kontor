@@ -17,6 +17,7 @@
     "@radix-ui/react-alert-dialog": "^1.2.5",
     "@radix-ui/react-popover": "^1.4.0",
     "@radix-ui/react-select": "^2.5.0",
+    "helmet": "^9.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0"
