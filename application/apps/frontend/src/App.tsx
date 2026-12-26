@@ -25,6 +25,7 @@ const Payments = lazy(() => import('./pages/Finance.tsx').then((m) => ({ default
 const SettingsPage = lazy(() => import('./pages/Settings.tsx').then((m) => ({ default: m.SettingsPage })));
 const Soon = lazy(() => import('./pages/Soon.tsx').then((m) => ({ default: m.Soon })));
 const Assistant = lazy(() => import('./pages/Assistant.tsx').then((m) => ({ default: m.Assistant })));
+const Briefings = lazy(() => import('./pages/Briefings.tsx').then((m) => ({ default: m.Briefings })));
 const Activity = lazy(() => import('./pages/System.tsx').then((m) => ({ default: m.Activity })));
 const AuditLog = lazy(() => import('./pages/System.tsx').then((m) => ({ default: m.AuditLog })));
 const Automations = lazy(() => import('./pages/System.tsx').then((m) => ({ default: m.Automations })));
@@ -35,7 +36,7 @@ const ProjectDetail = lazy(() => import('./pages/Projects.tsx').then((m) => ({ d
 const Projects = lazy(() => import('./pages/Projects.tsx').then((m) => ({ default: m.Projects })));
 
 const NAV: { group: string; items: [string, string, string, string?][] }[] = [
-    { group: 'Overview', items: [['/', 'Dashboard', 'home'], ['/assistant', 'AI Assistant', 'spark'], ['/activity', 'Activity', 'pulse']] },
+    { group: 'Overview', items: [['/', 'Dashboard', 'home'], ['/assistant', 'AI Assistant', 'spark'], ['/briefings', 'Briefings', 'brief'], ['/activity', 'Activity', 'pulse']] },
     { group: 'Sales', items: [['/discover', 'Discover leads', 'search'], ['/pipeline', 'Pipeline & CRM', 'board'], ['/proposals', 'Proposals', 'doc']] },
     { group: 'Projects', items: [['/projects', 'Projects & time', 'folder']] },
     { group: 'Finance', items: [['/invoices', 'Invoices', 'invoice'], ['/payments', 'Payments & receipts', 'coin']] },
@@ -84,7 +85,7 @@ export function App() {
                     {NAV.map((g) => (
                         <div className={`nav-group g-${g.group.toLowerCase()}`} key={g.group}>
                             <div className="small">{t(g.group)}</div>
-                            {g.items.filter(([to]) => to !== '/feedback' || user.role !== 'viewer').map(([to, label, icon, soon]) => (
+                            {g.items.filter(([to]) => (to !== '/feedback' || user.role !== 'viewer') && (to !== '/briefings' || user.role === 'owner' || DEMO)).map(([to, label, icon, soon]) => (
                                 <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} /><span>{t(label)}</span>{soon && <span className="soon" title={t('Planned, see documentation/roadmap.md')}>{soon}</span>}</NavLink>
                             ))}
                         </div>
@@ -111,6 +112,7 @@ export function App() {
                     <Route path="/assistant" element={<Assistant />} />
                     <Route path="/feedback" element={<FeedbackPage />} />
                     <Route path="/audit" element={<AuditLog />} />
+                    <Route path="/briefings" element={<Briefings />} />
                     <Route path="/activity" element={<Activity />} />
                     <Route path="/automations" element={<Automations />} />
                     <Route path="/settings" element={<SettingsPage readOnly={user.role === 'viewer'} />} />
