@@ -3,6 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { app } from '../src/server.ts';
 import { disconnectDatabase, pool } from '../src/database/connection.ts';
 import { createToken, purge, revokeToken } from '../src/repository/agent.repository.ts';
+import { createUser } from '../src/repository/auth.repository.ts';
+import { hashPassword } from '../src/lib/password.ts';
 import { resetDatabase } from './helpers.ts';
 
 const tokens = { briefing: '', research: '', laptop: '' };
@@ -83,5 +85,25 @@ describe('reports', () => {
         await pool.query(`UPDATE agent_reports SET created_at = now() - interval '91 days'`);
         await purge();
         expect((await get('/api/agent/reports', tokens.laptop)).body).toEqual([]);
+    });
+});
+
+describe('owner page and objections', () => {
+    it('shows reports to the signed-in owner only', async () => {
+        const password = 'correct horse battery';
+        await createUser('o@example.test', await hashPassword(password));
+        const owner = request.agent(app);
+        await owner.post('/api/auth/login').send({ email: 'o@example.test', password });
+        await post('/api/agent/reports', tokens.briefing, { kind: 'morning', items: [item('own-1')] });
+        expect((await owner.get('/api/reports')).body[0].kind).toBe('morning');
+        await pool.query(`UPDATE users SET role = 'viewer'`);
+        expect((await owner.get('/api/reports')).status).toBe(403);
+        expect((await request(app).get('/api/reports')).status).toBe(401);
+        expect((await get('/api/reports', tokens.laptop)).status).toBe(401);
+    });
+    it('refuses an address on the suppression list', async () => {
+        await pool.query(`DELETE FROM leads WHERE source = 'web_search'`);
+        await pool.query(`INSERT INTO suppression_list (email, reason) VALUES ('no@example.test', 'objected')`);
+        expect((await post('/api/agent/leads', tokens.research, { name: 'Quiet', city: 'Villach', email: 'NO@example.test' })).status).toBe(409);
     });
 });

@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import * as svc from '../services/agent.service.ts';
 import * as repo from '../repository/agent.repository.ts';
+import { ApiError } from '../lib/types.ts';
 import * as followups from '../services/followup.service.ts';
 
 const actor = (req: Request) => `token:${req.agent!.name}`;
@@ -19,4 +20,9 @@ export const addTask = async (req: Request, res: Response) => {
 export const addReport = async (req: Request, res: Response) => void res.status(201).json(await svc.addReport(req.body, req.agent!.scopes));
 export const reports = async (req: Request, res: Response) =>
     void res.json(await repo.reportsAfter(z.coerce.number().int().min(0).default(0).parse(req.query.after)));
+/** The signed-in owner only: reports summarise private mail, and the demo signs strangers in as viewers. */
+export const ownerReports = async (req: Request, res: Response) => {
+    if (req.user!.role !== 'owner') throw new ApiError(403, 'Owner only');
+    res.json(await repo.recentReports());
+};
 export const state = async (_req: Request, res: Response) => void res.json({ now: new Date().toISOString(), lastRuns: await repo.lastRuns() });
