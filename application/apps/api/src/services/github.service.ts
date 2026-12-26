@@ -20,7 +20,8 @@ async function get<T>(path: string, token: string): Promise<T> {
         headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'kontor', 'x-github-api-version': '2022-11-28' },
         signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) throw new Error(`GitHub ${res.status}`);
+    // The message is what tells "switched off for this repository" apart from "the token may not".
+    if (!res.ok) throw new Error(`GitHub ${res.status}: ${(await res.json().catch(() => ({})) as { message?: string }).message?.slice(0, 120) ?? 'no message'}`);
     return await res.json() as T;
 }
 
@@ -34,7 +35,14 @@ export async function snapshot(token = config.githubReadToken): Promise<Snapshot
         out.errors.push(`repository list: ${(e as Error).message}`);
         return out;
     }
-    const part = async (label: string, run: () => Promise<void>) => { try { await run(); } catch (e) { out.errors.push(`${label}: ${(e as Error).message}`); } };
+    const part = async (label: string, run: () => Promise<void>) => {
+        try {
+            await run();
+        } catch (e) {
+            const { message } = e as Error;
+            if (!/(are|is) disabled|has been disabled/i.test(message)) out.errors.push(`${label}: ${message}`); // a feature that is off is not a failure
+        }
+    };
 
     for (let at = 0; at < repos.length; at += 5) {
         await Promise.all(repos.slice(at, at + 5).flatMap((r) => [
