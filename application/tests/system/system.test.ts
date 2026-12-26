@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { disconnectDatabase, pool } from '../src/database/connection.ts';
-import { audit } from '../src/repository/audit.repository.ts';
-import * as auditSvc from '../src/services/audit.service.ts';
-import * as auto from '../src/services/automation.service.ts';
-import { resetDatabase } from './helpers.ts';
+import { disconnectDatabase, pool } from '../../src/database/connection.ts';
+import { audit } from '../../src/repository/audit.repository.ts';
+import * as auditSvc from '../../src/services/audit.service.ts';
+import * as auto from '../../src/services/automation.service.ts';
+import { resetDatabase } from '../common.ts';
 
 beforeAll(resetDatabase);
 afterAll(disconnectDatabase);

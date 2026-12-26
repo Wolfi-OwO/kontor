@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { resetDatabase } from './helpers.ts';
-import { createUser, createSession, deleteOtherSessions, findSession, listSessions } from '../src/repository/auth.repository.ts';
+import { resetDatabase } from '../common.ts';
+import { createUser, createSession, deleteOtherSessions, findSession, listSessions } from '../../src/repository/auth.repository.ts';
 
 beforeAll(resetDatabase);
 

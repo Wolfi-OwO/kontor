@@ -1,10 +1,10 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { app } from '../src/server.ts';
-import { disconnectDatabase, pool } from '../src/database/connection.ts';
-import { hashPassword } from '../src/lib/password.ts';
-import { bindOAuth, createUser, saveAvatar } from '../src/repository/auth.repository.ts';
-import { resetDatabase } from './helpers.ts';
+import { app } from '../../src/server.ts';
+import { disconnectDatabase, pool } from '../../src/database/connection.ts';
+import { hashPassword } from '../../src/lib/password.ts';
+import { bindOAuth, createUser, saveAvatar } from '../../src/repository/auth.repository.ts';
+import { resetDatabase } from '../common.ts';
 
 const agent = request.agent(app);
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);

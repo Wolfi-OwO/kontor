@@ -1,11 +1,11 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { app } from '../src/server.ts';
-import { disconnectDatabase, pool } from '../src/database/connection.ts';
-import { createToken, purge, revokeToken } from '../src/repository/agent.repository.ts';
-import { createUser } from '../src/repository/auth.repository.ts';
-import { hashPassword } from '../src/lib/password.ts';
-import { resetDatabase } from './helpers.ts';
+import { app } from '../../src/server.ts';
+import { disconnectDatabase, pool } from '../../src/database/connection.ts';
+import { createToken, purge, revokeToken } from '../../src/repository/agent.repository.ts';
+import { createUser } from '../../src/repository/auth.repository.ts';
+import { hashPassword } from '../../src/lib/password.ts';
+import { resetDatabase } from '../common.ts';
 
 const tokens = { briefing: '', research: '', laptop: '' };
 const get = (path: string, token: string) => request(app).get(path).set('authorization', `Bearer ${token}`);

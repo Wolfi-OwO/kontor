@@ -1,3 +1,4 @@
+name: kontor
 # Local Postgres only. Port 55440 so it does not clash with the other projects' containers.
 services:
   postgres:

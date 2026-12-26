@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { resetDatabase } from './helpers.ts';
-import { pool } from '../src/database/connection.ts';
-import { snoozeTask } from '../src/repository/crm.repository.ts';
-import { list } from '../src/services/followup.service.ts';
+import { resetDatabase } from '../common.ts';
+import { pool } from '../../src/database/connection.ts';
+import { snoozeTask } from '../../src/repository/crm.repository.ts';
+import { list } from '../../src/services/followup.service.ts';
 
 beforeAll(resetDatabase);
 

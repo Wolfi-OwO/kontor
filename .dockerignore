@@ -1,5 +1,7 @@
 **/node_modules
 **/dist
 .git
-documentation
+organizational
+e2e
+**/.env
 *.pdf

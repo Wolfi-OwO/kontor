@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { disconnectDatabase, pool } from '../src/database/connection.ts';
-import { ask, buildContext, templateAnswer } from '../src/services/assistant.service.ts';
-import { resetDatabase } from './helpers.ts';
+import { disconnectDatabase, pool } from '../../src/database/connection.ts';
+import { ask, buildContext, templateAnswer } from '../../src/services/assistant.service.ts';
+import { resetDatabase } from '../common.ts';
 
 beforeAll(resetDatabase);
 afterAll(disconnectDatabase);

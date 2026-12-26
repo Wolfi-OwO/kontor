@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { pool } from '../src/database/connection.ts';
-import { deleteLead } from '../src/handlers/crm.handlers.ts';
+import { pool } from '../../src/database/connection.ts';
+import { deleteLead } from '../../src/handlers/crm.handlers.ts';
 
 const run = async (id: string) => {
     let status = 0, err: any;

@@ -46,7 +46,7 @@ app.use('/api/agent', rateLimit({ windowMs: 15 * 60_000, limit: config.isProduct
 app.use('/api', router);
 
 // In the container the built frontend sits next to the API; in development Vite serves it and proxies /api.
-const webRoot = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
+const webRoot = fileURLToPath(new URL('../client/dist', import.meta.url));
 if (existsSync(webRoot)) {
     app.use(express.static(webRoot, { index: false, maxAge: '1h' }));
     // Only the landing page ("/") may be indexed. Every other route is the app, the demo or a login step, so it carries noindex as a header

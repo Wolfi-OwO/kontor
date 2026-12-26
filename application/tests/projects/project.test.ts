@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { disconnectDatabase, pool } from '../src/database/connection.ts';
-import { addTime, get, invoiceFromHours, patch } from '../src/services/project.service.ts';
-import { resetDatabase } from './helpers.ts';
+import { disconnectDatabase, pool } from '../../src/database/connection.ts';
+import { addTime, get, invoiceFromHours, patch } from '../../src/services/project.service.ts';
+import { resetDatabase } from '../common.ts';
 
 let id = '';
 beforeAll(async () => {

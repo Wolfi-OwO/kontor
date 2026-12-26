@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { disconnectDatabase, pool } from '../src/database/connection.ts';
-import { createLead } from '../src/repository/crm.repository.ts';
-import { createLink, findShared, revokeLink } from '../src/services/share.service.ts';
-import { app } from '../src/server.ts';
-import { resetDatabase } from './helpers.ts';
+import { disconnectDatabase, pool } from '../../src/database/connection.ts';
+import { createLead } from '../../src/repository/crm.repository.ts';
+import { createLink, findShared, revokeLink } from '../../src/services/share.service.ts';
+import { app } from '../../src/server.ts';
+import { resetDatabase } from '../common.ts';
 
 let draftId = '', liveId = '';
 const body = { sections: [{ key: 'a', title: 'Ausgangslage', text: 'Ihre Seite hat <b>kein</b> Impressum.' }], items: [{ description: 'Neue Website', quantityMilli: 1000, unitNetCents: 150000 }], terms: 'Zahlbar in 14 Tagen.' };

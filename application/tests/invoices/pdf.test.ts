@@ -1,11 +1,11 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { app } from '../src/server.ts';
-import { disconnectDatabase, pool } from '../src/database/connection.ts';
-import { hashPassword } from '../src/lib/password.ts';
-import { createUser } from '../src/repository/auth.repository.ts';
-import { resetDatabase } from './helpers.ts';
+import { app } from '../../src/server.ts';
+import { disconnectDatabase, pool } from '../../src/database/connection.ts';
+import { hashPassword } from '../../src/lib/password.ts';
+import { createUser } from '../../src/repository/auth.repository.ts';
+import { resetDatabase } from '../common.ts';
 
 const agent = request.agent(app);
 let csrf = '';

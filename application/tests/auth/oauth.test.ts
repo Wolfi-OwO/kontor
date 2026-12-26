@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeAuthorization, decide, enabledProviders, redirectUri, startAuthorization } from '../src/services/oauth.service.ts';
+import { completeAuthorization, decide, enabledProviders, redirectUri, startAuthorization } from '../../src/services/oauth.service.ts';
 
 const client = { id: 'cid', secret: 'sec' };
 const PUBLIC = 'https://os.example.test';

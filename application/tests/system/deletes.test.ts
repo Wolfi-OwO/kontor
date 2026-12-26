@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { resetDatabase } from './helpers.ts';
-import { pool } from '../src/database/connection.ts';
-import { deleteTask } from '../src/handlers/crm.handlers.ts';
-import { removeDraft } from '../src/handlers/finance.handlers.ts';
-import { removeTime } from '../src/services/project.service.ts';
+import { resetDatabase } from '../common.ts';
+import { pool } from '../../src/database/connection.ts';
+import { deleteTask } from '../../src/handlers/crm.handlers.ts';
+import { removeDraft } from '../../src/handlers/finance.handlers.ts';
+import { removeTime } from '../../src/services/project.service.ts';
 
 beforeAll(resetDatabase);
 const call = async (fn: any, id: string, user: string) => {

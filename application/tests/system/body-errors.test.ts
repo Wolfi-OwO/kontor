@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { disconnectDatabase } from '../src/database/connection.ts';
-import { app } from '../src/server.ts';
+import { disconnectDatabase } from '../../src/database/connection.ts';
+import { app } from '../../src/server.ts';
 
 afterAll(disconnectDatabase);
 

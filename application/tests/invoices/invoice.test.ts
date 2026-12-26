@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { disconnectDatabase, pool } from '../src/database/connection.ts';
-import { createCreditNote, createDraft, issue, issueReceipt, recordPayment } from '../src/services/invoice.service.ts';
-import { resetDatabase } from './helpers.ts';
+import { disconnectDatabase, pool } from '../../src/database/connection.ts';
+import { createCreditNote, createDraft, issue, issueReceipt, recordPayment } from '../../src/services/invoice.service.ts';
+import { resetDatabase } from '../common.ts';
 
 let customer = '';
 const seller = (regime: string) => pool.query(
@@ -104,7 +104,7 @@ describe('revenue reflects payments', () => {
         const id = await draft();
         await issue(id, 't');
         await recordPayment(id, { amountCents: 4000, paidOn: new Date().toISOString().slice(0, 10) }, 't');
-        const { kpis } = await import('../src/repository/dashboard.repository.ts');
+        const { kpis } = await import('../../src/repository/dashboard.repository.ts');
         const k = await kpis();
         expect([k.revenueCents, k.outstandingCents]).toEqual([4000, 8000]);
     });

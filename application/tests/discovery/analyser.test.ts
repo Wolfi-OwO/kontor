@@ -1,8 +1,8 @@
 import http from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { analyseWebsite, inspectHtml, robotsAllows } from '../src/services/website-analyser.ts';
-import { isPrivateAddress, safeFetch, FetchRefused } from '../src/lib/safe-fetch.ts';
-import { scoreLead } from '../src/services/scoring.ts';
+import { analyseWebsite, inspectHtml, robotsAllows } from '../../src/services/website-analyser.ts';
+import { isPrivateAddress, safeFetch, FetchRefused } from '../../src/lib/safe-fetch.ts';
+import { scoreLead } from '../../src/services/scoring.ts';
 
 const OLD = '<html><head></head><body><center><font>Willkommen</font></center><img src=a.jpg><img src=b.jpg><p>© 2012 Gasthof</p></body></html>';
 const GOOD = '<!doctype html><html><head><title>Gasthof Alpenblick in Villach</title><meta name="viewport" content="width=device-width"><meta name="description" content="x"></head><body><h1>Hallo</h1><a href="tel:+43">Anrufen</a><a href="/t">Tisch reservieren</a><img src=a alt="Stube"></body></html>';

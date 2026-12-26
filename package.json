@@ -5,7 +5,8 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "application",
+    "application/client"
   ],
   "engines": {
     "node": ">=22"
@@ -15,7 +16,6 @@
     "migrate": "npm run migrate -w @kontor/api",
     "test": "npm test -ws --if-present",
     "typecheck": "npm run typecheck -ws --if-present",
-    "e2e": "node e2e/demo.e2e.mjs",
     "lint": "eslint . --max-warnings=200"
   },
   "devDependencies": {

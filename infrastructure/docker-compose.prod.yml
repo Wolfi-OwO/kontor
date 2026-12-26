@@ -1,8 +1,9 @@
+name: kontor
 # Production shape: the app and its own Postgres. Put Caddy (or any TLS proxy) in front, same as the other stacks.
 services:
   app:
     image: ${BOS_IMAGE:-kontor:latest}
-    build: { context: ., dockerfile: Dockerfile }
+    build: { context: .., dockerfile: infrastructure/Dockerfile }
     restart: unless-stopped
     environment:
       NODE_ENV: production

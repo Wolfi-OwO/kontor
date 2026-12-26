@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Forced command for the staging key (installed as /opt/kontor-staging/deploy.sh, see deploy/staging/README.md):
+# Forced command for the staging key (installed as /opt/kontor-staging/deploy.sh):
 #   command="/opt/kontor-staging/deploy.sh",restrict ssh-ed25519 AAAA...
 # Contract: `deploy <tag>` where <tag> is a release (vX.Y.Z) or a main build (main-<7 hex characters>). It pulls that image, restarts the
 # persistent staging stack on it, waits for /readyz and smoke-tests the pages. Exit 0 = the build is fit to look at and to release.

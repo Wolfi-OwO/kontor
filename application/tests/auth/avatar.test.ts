@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fetchAvatar } from '../src/services/oauth.service.js';
+import { fetchAvatar } from '../../src/services/oauth.service.js';
 
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 const reply = (body: Buffer, type = 'image/png', ok = true) => (async () => new Response(new Uint8Array(body), { status: ok ? 200 : 404, headers: { 'content-type': type } })) as unknown as typeof fetch;

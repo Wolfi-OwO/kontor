@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { resetDatabase } from './helpers.ts';
-import { pool } from '../src/database/connection.ts';
-import { list, submit } from '../src/handlers/feedback.handlers.ts';
+import { resetDatabase } from '../common.ts';
+import { pool } from '../../src/database/connection.ts';
+import { list, submit } from '../../src/handlers/feedback.handlers.ts';
 
 const post = async (body: unknown) => {
     let status = 0, err: any;

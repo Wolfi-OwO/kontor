@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { disconnectDatabase, pool } from '../src/database/connection.ts';
-import { accept, approve, createForLead, decline, get, guessLanguage, patch } from '../src/services/proposal.service.ts';
-import { templateSections } from '../src/services/proposal-writer.ts';
-import { createLead } from '../src/repository/crm.repository.ts';
-import { renderProposal } from '../src/pdf/proposal-pdf.ts';
-import { resetDatabase } from './helpers.ts';
+import { disconnectDatabase, pool } from '../../src/database/connection.ts';
+import { accept, approve, createForLead, decline, get, guessLanguage, patch } from '../../src/services/proposal.service.ts';
+import { templateSections } from '../../src/services/proposal-writer.ts';
+import { createLead } from '../../src/repository/crm.repository.ts';
+import { renderProposal } from '../../src/pdf/proposal-pdf.ts';
+import { resetDatabase } from '../common.ts';
 
 let leadId = '';
 const findings = [

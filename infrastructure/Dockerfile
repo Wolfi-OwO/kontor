@@ -3,12 +3,13 @@
 ARG NODE_IMAGE=node:22-alpine
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
-COPY application/package*.json application/tsconfig.base.json ./
-COPY application/packages/shared/package.json packages/shared/
-COPY application/apps/api/package.json apps/api/
-COPY application/apps/frontend/package.json apps/frontend/
+COPY package*.json tsconfig.base.json ./
+COPY packages/shared/package.json packages/shared/
+COPY application/package.json application/
+COPY application/client/package.json application/client/
 RUN npm ci
-COPY application/ .
+COPY packages/ packages/
+COPY application/ application/
 RUN npm run build -w @kontor/frontend
 # Test tooling (vitest, jsdom, playwright, the type packages) has no business in the running image and carried CVEs into it.
 RUN npm prune --omit=dev
@@ -36,5 +37,5 @@ USER node
 EXPOSE 8080
 HEALTHCHECK CMD wget -qO- http://127.0.0.1:8080/livez || exit 1
 # Migrations are idempotent and run on every start; the API only listens once they succeeded.
-WORKDIR /app/apps/api
+WORKDIR /app/application
 CMD ["sh", "-c", "/app/node_modules/.bin/tsx src/database/migrate.ts && /app/node_modules/.bin/tsx src/server.ts"]

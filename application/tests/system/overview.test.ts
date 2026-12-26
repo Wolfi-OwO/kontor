@@ -1,12 +1,12 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { app } from '../src/server.ts';
-import { disconnectDatabase, pool } from '../src/database/connection.ts';
-import { insertReport } from '../src/repository/agent.repository.ts';
-import { createUser } from '../src/repository/auth.repository.ts';
-import { hashPassword } from '../src/lib/password.ts';
-import { rows } from '../src/services/overview.service.ts';
-import { resetDatabase } from './helpers.ts';
+import { app } from '../../src/server.ts';
+import { disconnectDatabase, pool } from '../../src/database/connection.ts';
+import { insertReport } from '../../src/repository/agent.repository.ts';
+import { createUser } from '../../src/repository/auth.repository.ts';
+import { hashPassword } from '../../src/lib/password.ts';
+import { rows } from '../../src/services/overview.service.ts';
+import { resetDatabase } from '../common.ts';
 
 const now = Date.parse('2026-12-27T12:00:00Z');
 const quiet = { configured: true, failing: [], pulls: [], issues: [], alerts: [], errors: [] };

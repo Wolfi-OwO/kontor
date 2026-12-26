@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { scoreLead } from '../src/services/scoring.ts';
+import { scoreLead } from '../../src/services/scoring.ts';
 
 describe('industry fit covers the trades the lead search offers', () => {
     it('counts painters and electricians like carpenters and plumbers', () => {

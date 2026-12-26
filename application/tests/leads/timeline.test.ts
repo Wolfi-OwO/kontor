@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { resetDatabase } from './helpers.ts';
-import { pool } from '../src/database/connection.ts';
-import { leadTimeline } from '../src/repository/crm.repository.ts';
+import { resetDatabase } from '../common.ts';
+import { pool } from '../../src/database/connection.ts';
+import { leadTimeline } from '../../src/repository/crm.repository.ts';
 
 beforeAll(resetDatabase);
 

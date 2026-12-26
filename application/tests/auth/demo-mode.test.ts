@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { config } from '../src/config/index.ts';
-import { demoStart, signIn } from '../src/handlers/auth.handlers.ts';
+import { config } from '../../src/config/index.ts';
+import { demoStart, signIn } from '../../src/handlers/auth.handlers.ts';
 
 const call = async (fn: (req: any, res: any) => unknown, body: unknown = {}) => {
     let err: any;

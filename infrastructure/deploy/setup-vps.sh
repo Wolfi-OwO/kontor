@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-time setup of /opt/business-os on the VPS. Run it ON the VPS as `deploy`; it reads the secrets from stdin as
 # KEY=VALUE lines (never from argv, so they stay out of `ps` and shell history) and writes them only to /opt/business-os/.env (0600).
-#   ssh deploy@VPS 'bash -s' < deploy/setup-vps.sh   with the env lines prepended by the caller.
+#   ssh deploy@VPS 'bash -s' < infrastructure/deploy/setup-vps.sh   with the env lines prepended by the caller.
 set -euo pipefail
 umask 077
 D=/opt/business-os

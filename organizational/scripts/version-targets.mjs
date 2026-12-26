@@ -1,10 +1,9 @@
-// The one list of files that record the version, shared by set-version and check-version-sync.
+// Every file that records the version. The root package.json is the source.
 export const PACKAGES = [
+  'package.json',
   'application/package.json',
-  'application/apps/api/package.json',
-  'application/apps/frontend/package.json',
-  'application/packages/shared/package.json',
+  'application/client/package.json',
+  'packages/shared/package.json',
 ]
-export const LOCK = 'application/package-lock.json'
-// Workspace entries inside the lockfile ('' is the root package).
-export const LOCK_ENTRIES = ['', 'apps/api', 'apps/frontend', 'packages/shared']
+export const LOCK = 'package-lock.json'
+export const LOCK_ENTRIES = ['', 'application', 'application/client', 'packages/shared']

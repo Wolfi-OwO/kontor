@@ -6,17 +6,17 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default tseslint.config(
-    { ignores: ['**/dist/**', '**/node_modules/**', 'e2e/**', '**/*.mjs', 'apps/frontend/public/**'] },
+    { ignores: ['**/dist/**', '**/node_modules/**', 'e2e/**', '**/*.mjs', 'application/client/public/**'] },
     js.configs.recommended,
     ...tseslint.configs.recommended,
     {
-        files: ['apps/frontend/**/*.{ts,tsx}'],
+        files: ['application/client/**/*.{ts,tsx}'],
         plugins: { 'react-hooks': reactHooks },
         languageOptions: { globals: globals.browser },
         rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'warn' },
     },
     {
-        files: ['apps/api/**/*.ts', 'packages/**/*.ts'],
+        files: ['application/{src,tests,scripts}/**/*.ts', 'application/*.ts', 'packages/**/*.ts'],
         languageOptions: { globals: globals.node },
     },
     {

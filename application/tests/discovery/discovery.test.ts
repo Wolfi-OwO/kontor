@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { disconnectDatabase } from '../src/database/connection.ts';
-import { importCandidates, overpassQuery, search, searchInput } from '../src/services/discovery.service.ts';
-import { resetDatabase } from './helpers.ts';
+import { disconnectDatabase } from '../../src/database/connection.ts';
+import { importCandidates, overpassQuery, search, searchInput } from '../../src/services/discovery.service.ts';
+import { resetDatabase } from '../common.ts';
 
 const fake = (elements: object[]) => (async () => new Response(JSON.stringify({ elements }))) as unknown as typeof fetch;
 const els = [
