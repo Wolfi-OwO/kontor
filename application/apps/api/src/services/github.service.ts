@@ -8,8 +8,8 @@ import { config } from '../config/index.ts';
 export interface Snapshot {
     configured: boolean;
     failing: { repo: string; workflow: string; url: string; at: string }[];
-    pulls: { repo: string; title: string; url: string; at: string }[];
-    issues: { repo: string; title: string; url: string; at: string }[];
+    pulls: { repo: string; title: string; url: string; at: string; created?: string }[];
+    issues: { repo: string; title: string; url: string; at: string; created?: string }[];
     alerts: { repo: string; severity: string; summary: string; url: string }[];
     /** What could not be read, so a quiet report is never mistaken for a healthy one. */
     errors: string[];
@@ -25,12 +25,12 @@ async function get<T>(path: string, token: string): Promise<T> {
     return await res.json() as T;
 }
 
-export async function snapshot(token = config.githubReadToken): Promise<Snapshot> {
+export async function snapshot(token = config.githubReadToken, ignored = config.githubIgnoredRepos): Promise<Snapshot> {
     const out: Snapshot = { configured: !!token, failing: [], pulls: [], issues: [], alerts: [], errors: [] };
     if (!token) return out;
     let repos: any[];
     try {
-        repos = (await get<any[]>('/user/repos?affiliation=owner&sort=pushed&per_page=100', token)).filter((r) => !r.archived && !r.fork);
+        repos = (await get<any[]>('/user/repos?affiliation=owner&sort=pushed&per_page=100', token)).filter((r) => !r.archived && !r.fork && !ignored.includes(String(r.name).toLowerCase()));
     } catch (e) {
         out.errors.push(`repository list: ${(e as Error).message}`);
         return out;
@@ -57,7 +57,7 @@ export async function snapshot(token = config.githubReadToken): Promise<Snapshot
             }),
             part(`${r.name} issues`, async () => {
                 for (const i of await get<any[]>(`/repos/${r.full_name}/issues?state=open&per_page=20`, token)) {
-                    (i.pull_request ? out.pulls : out.issues).push({ repo: r.name, title: String(i.title).slice(0, 200), url: i.html_url, at: i.updated_at });
+                    (i.pull_request ? out.pulls : out.issues).push({ repo: r.name, title: String(i.title).slice(0, 200), url: i.html_url, at: i.updated_at, created: i.created_at });
                 }
             }),
             part(`${r.name} alerts`, async () => {
