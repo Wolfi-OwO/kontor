@@ -30,7 +30,7 @@ export const contact = z.object({ name: z.string().trim().min(1).max(200), role:
 
 export const companyPatch = z.object({
     name: z.string().trim().min(1).max(200), industry: z.string().max(200).nullable(), street: z.string().max(200).nullable(),
-    postal_code: z.string().max(20).nullable(), city: z.string().max(200).nullable(), website: z.url().nullable(),
+    postal_code: z.string().max(20).nullable(), city: z.string().max(200).nullable(), website: z.url({ protocol: /^https?$/ }).nullable(),
     email: z.email().nullable(), phone: z.string().max(60).nullable(), vat_id: z.string().max(20).nullable(),
     language: z.enum(['de', 'de-AT', 'en', 'it', 'sl']), tags: z.array(z.string().trim().min(1).max(40)).max(20),
     notes: z.string().max(20000),
