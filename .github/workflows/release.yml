@@ -111,7 +111,7 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16-alpine
+        image: mirror.gcr.io/library/postgres:16-alpine
         env: { POSTGRES_USER: bos, POSTGRES_PASSWORD: ci_only, POSTGRES_DB: bos_test }
         ports: ["5432:5432"]
         options: >-
@@ -155,7 +155,7 @@ jobs:
             --label "org.opencontainers.image.revision=${{ github.sha }}"
             --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           )
-          docker build "${LABELS[@]}" --build-arg BUILD_VERSION="${{ github.event.release.tag_name }}" --build-arg BUILD_REVISION="${GITHUB_SHA::7}" --build-arg BUILD_DATE="$(date -u +%F)" --build-arg NODE_IMAGE=public.ecr.aws/docker/library/node:22-alpine -t "$IMAGE" .
+          docker build "${LABELS[@]}" --build-arg BUILD_VERSION="${{ github.event.release.tag_name }}" --build-arg BUILD_REVISION="${GITHUB_SHA::7}" --build-arg BUILD_DATE="$(date -u +%F)" --build-arg NODE_IMAGE=mirror.gcr.io/library/node:22-alpine -t "$IMAGE" .
           docker push "$IMAGE"
 
   production:
