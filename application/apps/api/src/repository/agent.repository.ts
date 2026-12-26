@@ -73,6 +73,21 @@ export async function reportsAfter(after: number) {
 }
 
 /** Newest first, for the owner's page. */
+export async function weekReports() {
+    return (await pool.query(`SELECT kind, status, note, items, created_at FROM agent_reports
+        WHERE created_at > now() - interval '7 days' ORDER BY id DESC`)).rows;
+}
+
+export async function handled() {
+    return (await pool.query('SELECT key, state, handled_at FROM agent_handled')).rows;
+}
+
+export async function setHandled(key: string, state: string | null) {
+    if (!state) await pool.query('DELETE FROM agent_handled WHERE key = $1', [key]);
+    else await pool.query(`INSERT INTO agent_handled (key, state) VALUES ($1, $2)
+        ON CONFLICT (key) DO UPDATE SET state = excluded.state, handled_at = now()`, [key, state]);
+}
+
 export async function recentReports() {
     return (await pool.query('SELECT id::int, kind, status, note, items, created_at FROM agent_reports ORDER BY id DESC LIMIT 60')).rows;
 }
@@ -84,5 +99,6 @@ export async function lastRuns() {
 /** Retention chosen by the owner: 90 days. Database backups keep older rows until they expire themselves. */
 export async function purge() {
     await pool.query(`DELETE FROM agent_reports WHERE created_at < now() - interval '90 days'`);
+    await pool.query(`DELETE FROM agent_handled WHERE handled_at < now() - interval '90 days'`);
     await pool.query(`DELETE FROM agent_seen WHERE first_seen < now() - interval '90 days'`);
 }

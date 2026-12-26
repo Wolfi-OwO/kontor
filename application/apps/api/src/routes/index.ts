@@ -20,6 +20,8 @@ router.get('/auth/oauth/:provider/callback', auth.oauthCallback);
 router.get('/auth/me', optionalAuth, auth.me);
 router.get('/auth/avatar', requireAuth, auth.avatar);
 router.get('/reports', requireAuth, agent.ownerReports);
+router.get('/overview', requireAuth, agent.overview);
+router.post('/overview/handled', requireAuth, agent.setHandled);
 router.get('/dashboard', requireAuth, app.getDashboard);
 router.get('/settings', requireAuth, app.getSettings);
 router.put('/settings', requireAuth, app.putSettings);
