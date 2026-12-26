@@ -1,6 +1,8 @@
+<p align="center"><img src=".github/brand/cover.png" alt="kontor" width="100%"></p>
+
 <div align="center">
 
-# Kontor — Private Back Office
+# <img src=".github/brand/icon.svg" width="32" height="32" alt=""> Kontor — Private Back Office
 
 **Find local businesses, write the _offer_, run the project and send the invoice.**
 One quiet place for a single owner: a lead pipeline, proposals that follow a website analysis, time tracking and Austrian invoices that cannot be edited after issue.
