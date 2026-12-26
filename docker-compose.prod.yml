@@ -7,6 +7,7 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://bos:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/bos
+      GITHUB_READ_TOKEN: ${GITHUB_READ_TOKEN:-}
       APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-}
       GOOGLE_PLACES_API_KEY: ${GOOGLE_PLACES_API_KEY:-}
     depends_on: { postgres: { condition: service_healthy } }
