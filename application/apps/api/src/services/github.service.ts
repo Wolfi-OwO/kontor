@@ -61,7 +61,7 @@ export async function snapshot(token = config.githubReadToken): Promise<Snapshot
                 }
             }),
             part(`${r.name} alerts`, async () => {
-                for (const a of await get<any[]>(`/repos/${r.full_name}/dependabot/alerts?state=open&severity=high,critical&per_page=20`, token)) {
+                for (const a of await get<any[]>(`/repos/${r.full_name}/dependabot/alerts?state=open&severity=high,critical&per_page=100`, token)) {
                     out.alerts.push({ repo: r.name, severity: a.security_advisory.severity, summary: String(a.security_advisory.summary).slice(0, 200), url: a.html_url });
                 }
             }),
