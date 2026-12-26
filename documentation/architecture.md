@@ -36,3 +36,12 @@ Layout follows the user's conventions: layer-first flat folders in `apps/api/src
 ## Deployment
 
 Docker Compose (api, frontend static via Caddy, postgres, optional ollama). Same blue-green and CI shape as the other stacks (`ci-cd-skeleton`). Backups: nightly `pg_dump` to the existing Backblaze/Contabo bucket, restore rehearsal documented.
+
+## Machine access (`/api/agent`)
+
+Scheduled runs and the laptop briefing authenticate with a bearer token, never a session. Tokens are made with
+`scripts/agent-token.ts create <name> <scopes>` inside the app container, stored only as a hash and revoked by name.
+Scopes cover reading and adding leads, adding tasks and writing or reading reports. There is no scope for delete,
+invoices, proposals or settings. Runs may add at most five leads a night. Reports hold short summaries and links,
+never mail bodies, and are purged after 90 days (database backups expire on their own schedule).
+

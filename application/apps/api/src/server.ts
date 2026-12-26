@@ -8,6 +8,7 @@ import { ZodError } from 'zod';
 import { config } from './config/index.ts';
 import { disconnectDatabase, pool } from './database/connection.ts';
 import { router } from './routes/index.ts';
+import { agentRouter } from './routes/agent.ts';
 import { ApiError } from './lib/types.ts';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -40,6 +41,8 @@ app.use('/api/auth/oauth', rateLimit({ windowMs: 15 * 60_000, limit: 40, standar
 // Customer-facing proposal link. Anonymous, so it is throttled per address (kept in memory only) before any database work.
 import { publicView } from './handlers/share.handlers.ts';
 app.get('/p/:file', rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), (req, res, next) => void publicView(req, res).catch(next));
+// Scheduled runs call a handful of times an hour; anything near this limit is guessing or a loop.
+app.use('/api/agent', rateLimit({ windowMs: 15 * 60_000, limit: config.isProduction ? 300 : 3000, standardHeaders: true, legacyHeaders: false }), agentRouter);
 app.use('/api', router);
 
 // In the container the built frontend sits next to the API; in development Vite serves it and proxies /api.
