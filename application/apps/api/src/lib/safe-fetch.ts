@@ -3,16 +3,20 @@ import net from 'node:net';
 
 export class FetchRefused extends Error {}
 
+// Node's BlockList matches an IPv4-mapped address against the IPv4 rules in every spelling. Comparing text did not:
+// a URL writes ::ffff:127.0.0.1 as ::ffff:7f00:1, which passed as public.
+const nonPublic = new net.BlockList();
+for (const [net4, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16], ['224.0.0.0', 3]] as const) {
+    nonPublic.addSubnet(net4, bits, 'ipv4');
+}
+// ::/96 holds ::, ::1 and the old IPv4-compatible form; 64:ff9b::/96 and 2002::/16 carry an IPv4 address inside.
+for (const [net6, bits] of [['::', 96], ['64:ff9b::', 96], ['2002::', 16], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8]] as const) {
+    nonPublic.addSubnet(net6, bits, 'ipv6');
+}
+
 /** True for loopback, private, link-local, CGNAT, multicast and other non-public addresses. */
 export function isPrivateAddress(ip: string): boolean {
-    if (net.isIPv6(ip)) {
-        const v = ip.toLowerCase();
-        if (v.startsWith('::ffff:')) return isPrivateAddress(v.slice(7));
-        return v === '::1' || v === '::' || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe8') || v.startsWith('fe9') || v.startsWith('fea') || v.startsWith('feb') || v.startsWith('ff');
-    }
-    const [a, b] = ip.split('.').map(Number) as [number, number];
-    return a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254)
-        || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224;
+    return nonPublic.check(ip, net.isIPv6(ip) ? 'ipv6' : 'ipv4');
 }
 
 export interface SafeFetchOptions {
