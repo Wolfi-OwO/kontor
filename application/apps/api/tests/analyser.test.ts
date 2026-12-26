@@ -88,3 +88,10 @@ describe('scoreLead', () => {
         expect(s.band).toBe('not_suitable');
     });
 });
+
+it('refuses an internal address in every spelling a URL can give it', async () => {
+    for (const url of ['http://[::ffff:127.0.0.1]/', 'http://[::ffff:10.0.0.1]/', 'http://[64:ff9b::7f00:1]/', 'http://[::1]/']) {
+        await expect(safeFetch(url), url).rejects.toThrow(FetchRefused);
+    }
+    expect(isPrivateAddress('::ffff:8.8.8.8')).toBe(false);
+});
