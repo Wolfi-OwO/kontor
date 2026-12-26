@@ -96,6 +96,7 @@ OWNER_EMAIL=me@example.com OWNER_PASSWORD='twelve+ characters' npm run create-ow
 npm run dev:api                            # API on :8080
 npm run dev -w @kontor/frontend               # UI on :5180, proxies /api
 npm test
+E2E_DATABASE_URL=postgres://bos:bos_local_only@localhost:55440/bos_e2e npm run e2e   # after creating bos_e2e and building the frontend
 ```
 A throwaway demo with clearly fake data: create a database whose name contains `demo`, then `DATABASE_URL=postgres://bos:bos_local_only@localhost:55440/bos_demo npm run seed-demo -w @kontor/api`. It signs in as `demo@woofi.test`. The seed refuses to run against any other database.
 

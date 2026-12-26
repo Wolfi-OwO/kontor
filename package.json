@@ -16,14 +16,15 @@
     "migrate": "npm run migrate -w @kontor/api",
     "test": "npm test -ws --if-present",
     "typecheck": "npm run typecheck -ws --if-present",
-    "lint": "eslint . --max-warnings=200"
+    "lint": "eslint . --max-warnings=200",
+    "e2e": "playwright test -c e2e/playwright.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
-    "playwright": "^1.66.0",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "@playwright/test": "^1.66.0"
   }
 }
