@@ -1,29 +1,41 @@
 {
-  "name": "kontor",
-  "private": true,
+  "name": "@kontor/api",
   "version": "0.33.2",
+  "private": true,
   "type": "module",
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
-  "engines": {
-    "node": ">=22"
-  },
   "scripts": {
-    "dev:api": "npm run dev -w @kontor/api",
-    "migrate": "npm run migrate -w @kontor/api",
-    "test": "npm test -ws --if-present",
-    "typecheck": "npm run typecheck -ws --if-present",
-    "e2e": "node e2e/demo.e2e.mjs",
-    "lint": "eslint . --max-warnings=200"
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "create-owner": "tsx scripts/create-owner.ts",
+    "seed-demo": "tsx scripts/seed-demo.ts",
+    "demo-fixture": "tsx scripts/build-demo-fixture.ts",
+    "migrate": "tsx src/database/migrate.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@kontor/shared": "*",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/schibsted-grotesk": "^5.3.1",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.0.0",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.13.0",
+    "qrcode-generator": "^2.0.4",
+    "tsx": "^4.23.16",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "eslint": "^9.39.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.15.0",
-    "playwright": "^1.66.0",
-    "typescript-eslint": "^8.76.0"
+    "@types/cookie-parser": "^1.4.8",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.11.0",
+    "@types/supertest": "^6.0.0",
+    "supertest": "^7.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.2"
   }
 }
