@@ -30,6 +30,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - run: docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:22-alpine -t kontor:scan .
+      - run: docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:22-alpine -f infrastructure/Dockerfile -t kontor:scan .
       - uses: aquasecurity/trivy-action@v0.36.0
         with: { scan-type: image, image-ref: 'kontor:scan', severity: 'CRITICAL,HIGH', ignore-unfixed: true, exit-code: '1' }
