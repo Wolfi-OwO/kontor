@@ -21,6 +21,8 @@ export const config = {
     encryptionKey: process.env.APP_ENCRYPTION_KEY ?? '',
     /** Fine-grained, read-only token for the briefings' GitHub section. Empty: that section is skipped. */
     githubReadToken: process.env.GITHUB_READ_TOKEN ?? '',
+    /** Repository names the owner does not want to hear about. An env value: this repository is public and they are not. */
+    githubIgnoredRepos: (process.env.GITHUB_IGNORED_REPOS ?? '').split(',').map((r) => r.trim().toLowerCase()).filter(Boolean),
     googlePlacesKey: process.env.GOOGLE_PLACES_API_KEY ?? '',
     aiProvider: process.env.AI_PROVIDER ?? 'template', // template | ollama | anthropic
     ollamaUrl: process.env.OLLAMA_URL ?? 'http://localhost:11434',

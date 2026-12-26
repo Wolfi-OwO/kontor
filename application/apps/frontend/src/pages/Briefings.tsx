@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Overview } from './Overview.tsx';
 import { api } from '../api.ts';
 import { Empty, Select, Skeleton } from '../ui.tsx';
 import { t, getLocale } from '../i18n.ts';
@@ -8,7 +9,7 @@ interface Item { section: string; title: string; summary?: string; certainty: 'f
 interface Report { id: number; kind: string; status: 'ok' | 'partial' | 'failed'; note: string; items: Item[]; created_at: string }
 
 const KINDS: Record<string, string> = { morning: 'Morning', midday: 'Midday', evening: 'Evening', research: 'Lead research' };
-const SECTIONS: [string, string][] = [['problem', 'Problems'], ['email', 'E-mail'], ['calendar', 'Calendar'], ['business', 'Business'], ['kontor', 'Kontor'], ['github', 'GitHub']];
+const SECTIONS: [string, string][] = [['email', 'E-mail'], ['calendar', 'Calendar'], ['business', 'Business'], ['kontor', 'Kontor'], ['github', 'GitHub']];
 const CERTAINTY = { fact: 'Fact', inference: 'Assumption', recommendation: 'Suggestion' };
 
 const when = (iso: string) => new Date(iso).toLocaleString(getLocale() === 'de' ? 'de-AT' : 'en-GB', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -16,8 +17,9 @@ const count = (n: number) => (n === 1 ? t('1 entry') : t('{n} entries', { n }));
 
 /** Suggestions first: they are the next move. Everything else follows by where it came from. */
 function groups(items: Item[]): [string, Item[]][] {
-    const next = items.filter((i) => i.certainty === 'recommendation');
-    const rest = items.filter((i) => i.certainty !== 'recommendation');
+    const shown = items.filter((i) => i.section !== 'problem' && !i.title.startsWith('IGNORED'));
+    const next = shown.filter((i) => i.certainty === 'recommendation');
+    const rest = shown.filter((i) => i.certainty !== 'recommendation');
     const bySection = SECTIONS.map(([key, label]): [string, Item[]] => [label, rest.filter((i) => i.section === key)]);
     return ([['Suggested next', next], ...bySection] as [string, Item[]][]).filter(([, list]) => list.length > 0);
 }
@@ -26,6 +28,20 @@ const Status = ({ status }: { status: Report['status'] }) =>
     status === 'ok' ? null : <span className={`tag ${status === 'failed' ? 'bad' : 'warn'}`}>{status === 'failed' ? t('Failed') : t('Incomplete')}</span>;
 
 export function Briefings() {
+    const [params] = useSearchParams();
+    const runs = params.has('id') || params.get('view') === 'runs';
+    return (
+        <>
+            <div className="top">
+                <div><h1>{t('Briefings')}</h1><p className="sub">{runs ? t('What each scheduled run reported. Kept for 90 days.') : t('What still needs you, from your mail, GitHub and Kontor.')}</p></div>
+                <Link className="btn" to={runs ? '/briefings' : '/briefings?view=runs'}>{runs ? t('Back to overview') : t('Past runs')}</Link>
+            </div>
+            {runs ? <Runs /> : <Overview />}
+        </>
+    );
+}
+
+function Runs() {
     const [reports, setReports] = useState<Report[]>();
     const [error, setError] = useState(false);
     const [params, setParams] = useSearchParams();
@@ -37,7 +53,6 @@ export function Briefings() {
 
     return (
         <>
-            <div className="top"><div><h1>{t('Briefings')}</h1><p className="sub">{t('What the scheduled runs found in your mail, calendar and Kontor. Kept for 90 days.')}</p></div></div>
             {error ? <Empty>{t('The briefings could not be loaded.')} <button className="btn" onClick={load}>{t('Try again')}</button></Empty>
                 : !reports ? <Skeleton rows={6} />
                 : !open ? <Empty>{t('No briefing yet. The first one arrives after the next scheduled run.')}</Empty>

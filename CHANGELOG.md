@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Briefings now opens on an overview of what still needs the owner: mail waiting for an answer, failing workflows, open pull requests and issues, and suggestions. Each row can be opened, ticked off or ignored, and restored again. The list of single runs moved to "Past runs" and no longer shows problem or ignored entries.
+- `GITHUB_IGNORED_REPOS` (comma separated names) leaves repositories out of the GitHub lists.
+
 ## 0.26.2 - 2026-12-18
 - Dashboard: "Needs you today" and the pipeline now sit directly under the revenue tile, so the next move is visible without scrolling (the figure groups follow). Found by comparing against Attio and Pipedrive; the comparison is written up in `documentation/KONTOR_DESIGN_AUDIT.md`.
 
