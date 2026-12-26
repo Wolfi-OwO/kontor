@@ -12,6 +12,16 @@ describe('GitHub snapshot', () => {
         expect(f).not.toHaveBeenCalled();
     });
 
+    it('stays quiet about a feature that is switched off', async () => {
+        vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+            if (url.includes('/user/repos')) return reply([{ name: 'a', full_name: 'o/a', default_branch: 'main' }]);
+            if (url.includes('/actions/runs')) return reply({ workflow_runs: [] });
+            if (url.includes('/issues')) return reply({ message: 'Issues are disabled for this repo' }, 410);
+            return reply({ message: 'Dependabot alerts are disabled for this repository.' }, 403);
+        }));
+        expect((await snapshot('token')).errors).toEqual([]);
+    });
+
     it('keeps the latest result per workflow, splits pulls from issues and names what it could not read', async () => {
         vi.stubGlobal('fetch', vi.fn(async (url: string) => {
             if (url.includes('/user/repos')) return reply([{ name: 'a', full_name: 'o/a', default_branch: 'main' }, { name: 'old', full_name: 'o/old', archived: true }]);
@@ -25,6 +35,6 @@ describe('GitHub snapshot', () => {
         const s = await snapshot('token');
         expect(s.failing.map((x) => x.workflow)).toEqual(['Deploy']);
         expect([s.issues[0]!.title, s.pulls[0]!.title]).toEqual(['bug', 'change']);
-        expect(s.errors).toEqual(['a alerts: GitHub 403']);
+        expect(s.errors).toEqual(['a alerts: GitHub 403: no']);
     });
 });
