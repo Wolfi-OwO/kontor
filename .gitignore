@@ -6,3 +6,4 @@ coverage
 
 # Auto-written session notes hold prompts and file lists; they stay local.
 .caos/
+test-results/

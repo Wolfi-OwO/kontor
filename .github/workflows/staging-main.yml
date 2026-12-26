@@ -48,7 +48,7 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           IMAGE="ghcr.io/wolfi-owo/kontor:${TAG}"
-          docker build \
+          docker build -f infrastructure/Dockerfile \
             --build-arg BUILD_VERSION="${TAG}" --build-arg BUILD_REVISION="${SHA}" \
             --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" -t "$IMAGE" .
           docker image push "$IMAGE"
