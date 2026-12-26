@@ -1,6 +1,6 @@
 # Project status (updated 2026-12-16)
 
-Approval: CAOS-001 approved 2026-12-16 (.caos/approvals/CAOS-001.md).
+Approval: CAOS-001 approved 2026-12-16.
 
 ## Progress
 - Done and verified: environment inspection; live services and sitemap read; Search Console baseline from 2026-12-15 (state/digital-presence/report.md).
