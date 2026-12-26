@@ -34,6 +34,10 @@ export async function findDuplicate(db: Queryable, name: string, city: string, h
           LIMIT 1`, [name, city, host])).rows[0];
 }
 
+export async function isSuppressed(db: Queryable, email: string) {
+    return !!(await db.query('SELECT 1 FROM suppression_list WHERE lower(email) = lower($1)', [email])).rowCount;
+}
+
 export async function createdByRunsToday(db: Queryable) {
     return (await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM leads WHERE source = 'web_search' AND created_at > now() - interval '20 hours'`)).rows[0]!.n;
 }
@@ -66,6 +70,11 @@ export async function insertReport(db: Queryable, r: { kind: string; status: str
 export async function reportsAfter(after: number) {
     return (await pool.query(`SELECT * FROM (SELECT id::int, kind, status, note, items, created_at FROM agent_reports
         WHERE id > $1 ORDER BY id DESC LIMIT 20) r ORDER BY id`, [after])).rows;
+}
+
+/** Newest first, for the owner's page. */
+export async function recentReports() {
+    return (await pool.query('SELECT id::int, kind, status, note, items, created_at FROM agent_reports ORDER BY id DESC LIMIT 60')).rows;
 }
 
 export async function lastRuns() {

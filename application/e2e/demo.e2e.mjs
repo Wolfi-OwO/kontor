@@ -21,7 +21,7 @@ await page.waitForSelector('.demo-note');
 check('the demo opens without sign-in and shows the read-only note', /read-only|demo/i.test(await page.locator('.demo-note').innerText()));
 
 // 2. Every page renders content and no uncaught errors.
-for (const [path, heading] of [['/', /dashboard/i], ['/discover', /discover/i], ['/pipeline', /pipeline/i], ['/proposals', /proposals/i], ['/invoices', /invoices/i], ['/payments', /payments/i], ['/projects', /projects/i], ['/followups', /follow/i], ['/assistant', /assistant|ask/i], ['/activity', /activity/i], ['/settings', /settings/i]]) {
+for (const [path, heading] of [['/', /dashboard/i], ['/discover', /discover/i], ['/pipeline', /pipeline/i], ['/proposals', /proposals/i], ['/invoices', /invoices/i], ['/payments', /payments/i], ['/projects', /projects/i], ['/followups', /follow/i], ['/assistant', /assistant|ask/i], ['/briefings', /briefing/i], ['/activity', /activity/i], ['/settings', /settings/i]]) {
     await page.goto(`${BASE}${path}`);
     await page.waitForSelector('main h1, .main h1', { timeout: 8000 }).catch(() => {});
     const h = await page.locator('h1').first().innerText().catch(() => '');
