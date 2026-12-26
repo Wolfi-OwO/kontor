@@ -967,3 +967,25 @@ dialog.fb[open] { animation: fb-in 220ms var(--ease-out); }
   /* All twelve stages fit here, so they share the width instead of keeping a fixed one. */
   .board .col:not(.rail) { flex: 1 1 0; min-width: 160px; max-width: none; }
 }
+
+/* Briefings: a list of runs beside the one being read; a select replaces the list on narrow screens. */
+.briefs { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: var(--s5); align-items: start; }
+.brief-runs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 70vh; overflow-y: auto; }
+.brief-runs button { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s2); width: 100%; text-align: left; padding: 9px 11px; background: none; border: 1px solid transparent; border-radius: var(--r); color: var(--text); font: inherit; cursor: pointer; }
+.brief-runs button > span:not(.tag) { grid-column: 1 / -1; }
+.brief-runs button:hover { background: var(--surface-2); }
+.brief-runs button[aria-current=true] { background: var(--surface-2); border-color: var(--line-2); }
+.brief-pick { display: none; }
+.brief > p { margin: 0 0 var(--s4); }
+.briefs .feed.next ul { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.briefs .feed li { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.briefs .feed li > span:first-child { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.briefs .feed li > span:last-child { white-space: nowrap; text-align: right; }
+@media (max-width: 800px) {
+    .briefs { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+    .brief-runs { display: none; }
+    .brief-pick { display: block; }
+    .brief > p.muted:not(:has(.tag)) { display: none; }
+    .briefs .feed li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .briefs .feed li > span:last-child { text-align: left; }
+}

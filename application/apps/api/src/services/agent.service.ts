@@ -50,6 +50,7 @@ export async function addLead(body: unknown, actor: string) {
         const host = hostOf(i.website);
         const dup = await repo.findDuplicate(db, i.name, i.city, host);
         if (dup) return { id: dup.lead_id, duplicate: true };
+        if (i.email && (await repo.isSuppressed(db, i.email))) throw new ApiError(409, 'This address objected to being contacted');
         if ((await repo.createdByRunsToday(db)) >= NEW_LEADS_PER_NIGHT) throw new ApiError(429, 'Nightly lead limit reached');
         const id = await crm.createLead(db, {
             name: i.name, city: i.city, industry: i.industry, website: i.website, email: i.email, phone: i.phone,

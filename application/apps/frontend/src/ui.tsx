@@ -13,6 +13,7 @@ const PATHS: Record<string, string> = {
     pulse: 'M2 8h3l2-4 2 8 2-4h3',
     search: 'M7 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM11 11l3 3',
     board: 'M3 3h3v10H3zM7 3h3v6H7zM11 3h2v8h-2z',
+    brief: 'M2.5 4h11M2.5 8h11M2.5 12h7',
     doc: 'M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 11h5',
     folder: 'M2 4.5A1.5 1.5 0 0 1 3.5 3H6l1.5 1.5h5A1.5 1.5 0 0 1 14 6v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z',
     invoice: 'M4 2h8v12l-2-1.2L8 14l-2-1.2L4 14zM6 5.5h4M6 8h4',
