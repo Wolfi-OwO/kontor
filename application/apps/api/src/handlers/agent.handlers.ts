@@ -3,12 +3,14 @@ import { z } from 'zod';
 import * as svc from '../services/agent.service.ts';
 import * as repo from '../repository/agent.repository.ts';
 import { ApiError } from '../lib/types.ts';
+import * as githubService from '../services/github.service.ts';
 import * as followups from '../services/followup.service.ts';
 
 const actor = (req: Request) => `token:${req.agent!.name}`;
 
 export const leads = async (_req: Request, res: Response) => void res.json(await repo.leadIndex());
 export const followUps = async (_req: Request, res: Response) => void res.json(await followups.list());
+export const github = async (_req: Request, res: Response) => void res.json(await githubService.snapshot());
 export const addLead = async (req: Request, res: Response) => {
     const out = await svc.addLead(req.body, actor(req));
     res.status(out.duplicate ? 200 : 201).json(out);

@@ -19,6 +19,8 @@ export const config = {
     sessionDays: 14,
     /** 32 bytes, hex. Optional until an integration that stores tokens is connected. */
     encryptionKey: process.env.APP_ENCRYPTION_KEY ?? '',
+    /** Fine-grained, read-only token for the briefings' GitHub section. Empty: that section is skipped. */
+    githubReadToken: process.env.GITHUB_READ_TOKEN ?? '',
     googlePlacesKey: process.env.GOOGLE_PLACES_API_KEY ?? '',
     aiProvider: process.env.AI_PROVIDER ?? 'template', // template | ollama | anthropic
     ollamaUrl: process.env.OLLAMA_URL ?? 'http://localhost:11434',
