@@ -3,9 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { app } from '../../src/server.ts';
 import { disconnectDatabase, pool } from '../../src/database/connection.ts';
-import { hashPassword } from '../../src/lib/password.ts';
-import { createUser } from '../../src/repository/auth.repository.ts';
-import { resetDatabase } from '../common.ts';
+import { createOwner, resetDatabase, signIn } from '../common.ts';
 
 const agent = request.agent(app);
 let csrf = '';
@@ -13,8 +11,8 @@ const w = (r: request.Test) => r.set('x-csrf-token', csrf);
 
 beforeAll(async () => {
     await resetDatabase();
-    await createUser('o@example.test', await hashPassword('correct horse battery'));
-    csrf = (await agent.post('/api/auth/login').send({ email: 'o@example.test', password: 'correct horse battery' })).body.csrf;
+    await createOwner();
+    csrf = await signIn(agent);
     await pool.query(`UPDATE company_settings SET legal_name='Woofi Developments e.U.', trade_name='Woofi', street='Beispielgasse 1', postal_code='9500', city='Villach',
       iban='AT611904300234573201', bic='GIBAATWWXXX', vat_regime='standard', vat_id='ATU12345678', email='office@example.test', website='woofi-developments.at'`);
 });

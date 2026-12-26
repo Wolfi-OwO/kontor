@@ -86,7 +86,7 @@ export function App() {
                         <div className={`nav-group g-${g.group.toLowerCase()}`} key={g.group}>
                             <div className="small">{t(g.group)}</div>
                             {g.items.filter(([to]) => (to !== '/feedback' || user.role !== 'viewer') && (to !== '/briefings' || user.role === 'owner' || DEMO)).map(([to, label, icon, soon]) => (
-                                <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} /><span>{t(label)}</span>{soon && <span className="soon" title={t('Planned, see documentation/roadmap.md')}>{soon}</span>}</NavLink>
+                                <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} /><span>{t(label)}</span>{soon && <span className="soon" title={t('Planned, not built yet')}>{soon}</span>}</NavLink>
                             ))}
                         </div>
                     ))}

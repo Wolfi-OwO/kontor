@@ -83,7 +83,7 @@ export const de: Record<string, string> = {
  "Search and commands": "Suche und Befehle",
  "Search": "Suchen",
  "Main": "Hauptnavigation",
- "Planned, see documentation/roadmap.md": "Geplant, siehe documentation/roadmap.md",
+ "Planned, not built yet": "Geplant, noch nicht gebaut",
  "Planned": "Geplant",
  "Demo.": "Demo.",
  "Fictional data, read-only. Nothing you click is saved or sent.": "Erfundene Daten, nur lesbar. Nichts, was du anklickst, wird gespeichert oder gesendet.",

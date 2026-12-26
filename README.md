@@ -27,9 +27,9 @@ One quiet place for a single owner: a lead pipeline, proposals that follow a web
 
 </div>
 
-![Walkthrough of the demo with a visible mouse pointer: dashboard, pipeline, a lead, proposals, a new invoice and projects](docs/demo.gif)
+![Walkthrough of the demo with a visible mouse pointer: dashboard, pipeline, a lead, proposals, a new invoice and projects](organizational/screenshots/demo.gif)
 
-[Watch as MP4 (1920x1200, 60 fps)](docs/demo.mp4)
+[Watch as MP4 (1920x1200, 60 fps)](organizational/screenshots/demo.mp4)
 
 </div>
 
@@ -38,38 +38,38 @@ Kontor was called Woofi Business OS until v0.4. It is built for a single owner, 
 ## Features
 
 ### Dashboard
-![Dashboard with revenue, money, sales and delivery figures](docs/screenshots/dashboard.png)
+![Dashboard with revenue, money, sales and delivery figures](organizational/screenshots/dashboard.png)
 - Every figure is computed from the records; nothing is typed in by hand.
 
 ### Pipeline
-![Kanban pipeline with leads in stages from discovered to contacted](docs/screenshots/pipeline.png)
+![Kanban pipeline with leads in stages from discovered to contacted](organizational/screenshots/pipeline.png)
 - Leads move between stages by drag and drop; every move is written to the audit log.
 - Discovery searches OpenStreetMap for businesses in a town, with a mirror and a Nominatim fallback, and shows what it found, what is new and what has no website.
 - First contact is a letter, not a call or an e-mail: unsolicited calls and mails need prior consent in Austria (§174 TKG).
 
 ### Proposals
-![Proposal list with status, validity and net amount](docs/screenshots/proposals.png)
+![Proposal list with status, validity and net amount](organizational/screenshots/proposals.png)
 - A proposal is created from the website findings of a lead and stays a draft until approved.
 - Proposals in Italian and Slovenian need a language model (`AI_PROVIDER`); the template writer covers German and English.
 
 ### Invoices
-![Invoice list with open and paid amounts](docs/screenshots/invoices.png)
+![Invoice list with open and paid amounts](organizational/screenshots/invoices.png)
 - Integer-cent money and Austrian VAT; an issued invoice and the audit log are immutable by database trigger.
 - Payments and receipts are recorded against the invoice, never by editing it.
 
 ### Account menu
-![Account menu with picture, e-mail, Light, Dark and Device theme, Settings and Sign out](docs/screenshots/account-menu.png)
+![Account menu with picture, e-mail, Light, Dark and Device theme, Settings and Sign out](organizational/screenshots/account-menu.png)
 - The picture from Google, Microsoft or GitHub is saved at sign-in; initials stand in until one exists.
 - Theme follows the device or stays fixed on Light or Dark.
 
 ### Sign-in
-![Sign-in page with a pitch panel and a demo button](docs/screenshots/login.png)
+![Sign-in page with a pitch panel and a demo button](organizational/screenshots/login.png)
 - Password, Google, Microsoft or GitHub (PKCE, restricted to an allowlist of e-mails).
 - Six curated colour schemes in light and dark, applied before first paint so nothing flashes.
 
 ## Why it is built this way
 - **One owner.** Every table design choice gets simpler without tenants; the viewer role exists only for the read-only demo.
-- **Money as integers.** Amounts are whole cents, and `application/packages/shared` holds the only money and VAT code.
+- **Money as integers.** Amounts are whole cents, and `packages/shared` holds the only money and VAT code.
 - **Immutable invoices.** Triggers, not application code, refuse updates after issue, so a bug cannot rewrite the books.
 - **Deletes keep the books.** A lead with invoices or projects cannot be deleted, only marked Lost.
 - **The demo has no backend.** `/demo` runs the interface from a bundled snapshot of fictional data, so it can never touch production data; writes are refused in the client layer and the snapshot is regenerated with `npm run demo-fixture -w @kontor/api`.
@@ -79,30 +79,27 @@ TypeScript, Express 5, PostgreSQL 16 (plain SQL migrations), zod, pdfkit, React 
 
 ## Project structure
 ```
-application/
-  apps/api/          layer-first: routes, handlers, services, repository, middlewares
-  apps/frontend/     React app, one stylesheet of design tokens
-  packages/shared/   integer money, VAT and number formatting
-documentation/       architecture, integrations, security and compliance, roadmap
-docs/screenshots/    the images above
-wireframes/ mockups/ prototypes/   earlier frontend stages
+application/        the API: routes, handlers, services, repository, middlewares, migrations, tests
+  client/           the React app, one stylesheet of design tokens
+packages/shared/    integer money, VAT and number formatting
+infrastructure/     Dockerfile, compose files, deploy scripts
+organizational/     use cases, screenshots and release scripts
 ```
 
 ## Getting started
 ```
-docker compose up -d                       # local Postgres on port 55440
-cd application && npm install
+docker compose -f infrastructure/docker-compose.yml up -d   # local Postgres on port 55440
+npm install
 docker exec kontor-postgres-1 psql -U bos -c "CREATE DATABASE bos_test"
 npm run migrate
 OWNER_EMAIL=me@example.com OWNER_PASSWORD='twelve+ characters' npm run create-owner -w @kontor/api
 npm run dev:api                            # API on :8080
 npm run dev -w @kontor/frontend               # UI on :5180, proxies /api
 npm test
-npm run e2e                                # browser flows against the public demo (E2E_URL=http://localhost:5180/demo for another instance)
 ```
 A throwaway demo with clearly fake data: create a database whose name contains `demo`, then `DATABASE_URL=postgres://bos:bos_local_only@localhost:55440/bos_demo npm run seed-demo -w @kontor/api`. It signs in as `demo@woofi.test`. The seed refuses to run against any other database.
 
-Production: `docker-compose.prod.yml` runs the app and its own Postgres. Set `POSTGRES_PASSWORD`, put TLS in front. Fill in Settings before issuing the first invoice, and have an accountant check the template.
+Production: `infrastructure/docker-compose.prod.yml` runs the app and its own Postgres. Set `POSTGRES_PASSWORD`, put TLS in front. Fill in Settings before issuing the first invoice, and have an accountant check the template.
 
 To run the public-demo variant, set `DEMO_MODE=1` on an API that points at the seeded demo database: password and provider sign-in are off and a visitor gets one button that signs in as a read-only viewer.
 
@@ -114,16 +111,10 @@ To run the public-demo variant, set `DEMO_MODE=1` on an API that points at the s
 - The Impressum and Privacy pages are compliance drafts, not reviewed by a lawyer.
 
 ## Documentation
-| File | Content |
-|---|---|
-| `documentation/architecture.md` | layers and data flow |
-| `documentation/integrations.md` | OpenStreetMap, sign-in providers |
-| `documentation/security-and-compliance.md` | sessions, CSRF, GDPR and TKG notes |
-| `documentation/roadmap.md` | what is built and what is next |
-| `CHANGELOG.md` | what changed per release |
+The [use cases](organizational/use-cases/overview.md) describe what the app does; `CHANGELOG.md` records what changed per release.
 
 ## Security
-Sessions are random tokens hashed in the database, every write needs a CSRF header, passwords use scrypt, and issued invoices and the audit log are immutable by database trigger. Details in `documentation/security-and-compliance.md`.
+Sessions are random tokens hashed in the database, every write needs a CSRF header, passwords use scrypt, and issued invoices and the audit log are immutable by database trigger.
 
 ## License
 All rights reserved. The source is public to read; it is not licensed for reuse.
