@@ -1,6 +1,6 @@
 # One image: the API plus the built frontend. Postgres is a separate container (see docker-compose.prod.yml).
 # Docker Hub's token endpoint failed for the CI runners on 2026-12-16, so CI builds from a private Azure mirror of the same image.
-ARG NODE_IMAGE=node:22-alpine
+ARG NODE_IMAGE=node:24-alpine
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
 COPY package*.json tsconfig.base.json ./

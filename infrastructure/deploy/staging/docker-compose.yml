@@ -6,6 +6,9 @@ services:
   app:
     image: ghcr.io/wolfi-owo/kontor:${STAGING_TAG:?set by deploy.sh}
     restart: unless-stopped
+    # The app listens on 8080 as an unprivileged user and needs no capability.
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     environment:
       NODE_ENV: production
       DEMO_MODE: "1"

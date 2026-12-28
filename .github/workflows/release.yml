@@ -39,7 +39,7 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
       - uses: actions/setup-node@v7
-        with: { node-version: 22 }
+        with: { node-version: 24 }
       - name: Write the version into every file that records it
         env:
           TAG: ${{ github.event.release.tag_name }}
@@ -122,7 +122,7 @@ jobs:
       - uses: actions/checkout@v7
         with: { ref: "${{ github.event.release.tag_name }}" }
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm, cache-dependency-path: package-lock.json }
+        with: { node-version: 24, cache: npm, cache-dependency-path: package-lock.json }
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -154,7 +154,7 @@ jobs:
             --label "org.opencontainers.image.revision=${{ github.sha }}"
             --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           )
-          docker build "${LABELS[@]}" -f infrastructure/Dockerfile --build-arg BUILD_VERSION="${{ github.event.release.tag_name }}" --build-arg BUILD_REVISION="${GITHUB_SHA::7}" --build-arg BUILD_DATE="$(date -u +%F)" --build-arg NODE_IMAGE=mirror.gcr.io/library/node:22-alpine -t "$IMAGE" .
+          docker build "${LABELS[@]}" -f infrastructure/Dockerfile --build-arg BUILD_VERSION="${{ github.event.release.tag_name }}" --build-arg BUILD_REVISION="${GITHUB_SHA::7}" --build-arg BUILD_DATE="$(date -u +%F)" --build-arg NODE_IMAGE=mirror.gcr.io/library/node:24-alpine -t "$IMAGE" .
           docker push "$IMAGE"
 
   production:

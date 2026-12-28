@@ -129,6 +129,6 @@ export async function importCandidates(candidates: Candidate[], actor: string) {
 
 export const importInput = z.object({ candidates: z.array(z.object({
     source: z.enum(['osm', 'google_places', 'web_search']), sourceRef: z.string().max(100), name: z.string().min(1).max(200), industry: z.string().max(100),
-    city: z.string().max(100), website: z.url().nullable(), email: z.email().nullable(), phone: z.string().max(60).nullable(),
+    city: z.string().max(100), website: z.url({ protocol: /^https?$/ }).nullable(), email: z.email().nullable(), phone: z.string().max(60).nullable(),
     street: z.string().max(200).nullable(), alreadyKnown: z.boolean(),
 })).min(1).max(100) }).strict();

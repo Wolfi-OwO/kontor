@@ -5,6 +5,9 @@ services:
     image: ${BOS_IMAGE:-kontor:latest}
     build: { context: .., dockerfile: infrastructure/Dockerfile }
     restart: unless-stopped
+    # The app listens on 8080 as an unprivileged user and needs no capability.
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://bos:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/bos

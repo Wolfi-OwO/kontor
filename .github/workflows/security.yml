@@ -16,20 +16,23 @@ jobs:
       - uses: actions/checkout@v7
       # --no-git: the working tree only, never the history (house rule).
       - run: |
-          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz gitleaks
+          # Checked before unpacking: a replaced release asset must not run in CI.
+          curl -fsSLo gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks && rm gitleaks.tar.gz
           ./gitleaks detect --no-git --source . --redact --exit-code 1
   dependencies:
     name: Dependency scan (Trivy filesystem)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - uses: aquasecurity/trivy-action@v0.36.0
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with: { scan-type: fs, scan-ref: ., severity: 'CRITICAL,HIGH', ignore-unfixed: true, exit-code: '1', scanners: 'vuln,misconfig' }
   image:
     name: Container scan (Trivy)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - run: docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:22-alpine -f infrastructure/Dockerfile -t kontor:scan .
-      - uses: aquasecurity/trivy-action@v0.36.0
+      - run: docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:24-alpine -f infrastructure/Dockerfile -t kontor:scan .
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with: { scan-type: image, image-ref: 'kontor:scan', severity: 'CRITICAL,HIGH', ignore-unfixed: true, exit-code: '1' }

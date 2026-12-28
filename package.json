@@ -9,7 +9,7 @@
     "application/client"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.19"
   },
   "scripts": {
     "dev:api": "npm run dev -w @kontor/api",

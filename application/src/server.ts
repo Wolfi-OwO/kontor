@@ -32,7 +32,11 @@ app.get('/readyz', async (_req, res) => {
     }
 });
 
-// Brute-force guard on sign-in only; the rest is behind a session.
+// A ceiling per address over everything that does work, far above what one person clicks; the stricter limits below still apply.
+app.use(rateLimit({ windowMs: 60_000, limit: config.isProduction ? 600 : 6000, standardHeaders: true, legacyHeaders: false, skip: (r) => r.path === '/livez' || r.path === '/readyz' }));
+// Answers carry business data: neither a browser cache nor a proxy may keep them.
+app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+// Brute-force guard on sign-in.
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: true, legacyHeaders: false }));
 // Anonymous endpoint: the limiter keeps the address in memory only, nothing is written to the database.
 app.use('/api/feedback', rateLimit({ windowMs: 60 * 60_000, limit: 8, skip: (r) => r.method !== 'POST', standardHeaders: true, legacyHeaders: false }));
