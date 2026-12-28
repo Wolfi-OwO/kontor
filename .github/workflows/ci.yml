@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm, cache-dependency-path: package-lock.json }
+        with: { node-version: 24, cache: npm, cache-dependency-path: package-lock.json }
       - run: npm ci
       # Errors fail the build. Warnings are capped so the count can only go down.
       - run: npm run lint
@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm, cache-dependency-path: package-lock.json }
+        with: { node-version: 24, cache: npm, cache-dependency-path: package-lock.json }
       - run: node organizational/scripts/check-version-sync.mjs
       - run: npm ci
       - run: npm run typecheck
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:22-alpine -f infrastructure/Dockerfile -t kontor:ci .
+      - run: docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:24-alpine -f infrastructure/Dockerfile -t kontor:ci .
   # The "testing" environment: the image that was just built is started against a real Postgres and answers real
   # requests. Unit tests above never boot the packaged app, so a broken Dockerfile or a failed migration would
   # otherwise first show up on staging.
@@ -51,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build the image
-        run: docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:22-alpine -f infrastructure/Dockerfile -t kontor:ci .
+        run: docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:24-alpine -f infrastructure/Dockerfile -t kontor:ci .
       - name: Start Postgres and the app
         run: |
           docker network create testing
@@ -90,7 +90,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm, cache-dependency-path: package-lock.json }
+        with: { node-version: 24, cache: npm, cache-dependency-path: package-lock.json }
       - run: npm ci
       - run: npm run build -w @kontor/frontend
       - run: npx playwright install --with-deps chromium

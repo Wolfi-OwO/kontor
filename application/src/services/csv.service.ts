@@ -58,7 +58,7 @@ export async function importCsv(body: unknown, actor: string) {
     await withTransaction(async (db) => {
         for (let n = 1; n < rows.length; n++) {
             const raw: Record<string, string> = {};
-            head.forEach((h, i) => { const v = rows[n]![i]?.trim().replace(/^'(?=[=+\-@])/, ''); if (v) raw[h] = v; });
+            head.forEach((h, i) => { const v = rows[n]![i]?.trim().replace(/^'(?=[=+\-@])/, ''); if (v && (COLUMNS as readonly string[]).includes(h)) raw[h] = v; });
             const p = line.safeParse(raw);
             if (!p.success) { result.invalid.push({ row: n + 1, problem: `${p.error.issues[0]!.path.join('.') || 'row'}: ${p.error.issues[0]!.message}` }); continue; }
             const k = key(p.data.name, p.data.city);

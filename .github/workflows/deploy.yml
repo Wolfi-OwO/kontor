@@ -30,20 +30,24 @@ jobs:
     steps:
       - name: Check the tag is a release
         run: |
-          case "${{ inputs.tag }}" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a release tag"; exit 1;; esac
-          gh release view "${{ inputs.tag }}" --repo "${{ github.repository }}" >/dev/null
-        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a release tag"; exit 1;; esac
+          # A glob lets anything follow the version, and the tag ends up in a command on the server.
+          printf '%s' "$TAG" | grep -qxE 'v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?' || { echo "not a release tag"; exit 1; }
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", TAG: "${{ inputs.tag }}" }
       - name: Set up SSH (pinned host key, forced-command key)
         run: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
       - name: Deploy
+        env: { TAG: "${{ inputs.tag }}" }
         run: |
           ssh -i ~/.ssh/deploy_key -o UserKnownHostsFile=~/.ssh/known_hosts -o StrictHostKeyChecking=yes \
-            "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}" "deploy ${{ inputs.tag }}"
+            "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}" "deploy $TAG"
       - name: Verify the live version
         if: inputs.environment == 'production'
+        env: { TAG: "${{ inputs.tag }}" }
         run: |
           sleep 15
-          curl -fsS https://kontor.woofi-developments.at/api/version | tee /dev/stderr | grep -q '"version":"${{ inputs.tag }}"'
+          curl -fsS https://kontor.woofi-developments.at/api/version | tee /dev/stderr | grep -qF "\"version\":\"$TAG\""

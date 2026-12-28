@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+
+- Website analysis reads pages in linear time and connects only to the address it checked.
+- Imported website addresses must be http or https; API answers are not cached and every address has a request ceiling.
+- Containers run without capabilities, CI downloads are pinned, and the image moved to Node 24.
 - Briefings now opens on an overview of what still needs the owner: mail waiting for an answer, failing workflows, open pull requests and issues, and suggestions. Each row can be opened, ticked off or ignored, and restored again. The list of single runs moved to "Past runs" and no longer shows problem or ignored entries.
 - `GITHUB_IGNORED_REPOS` (comma separated names) leaves repositories out of the GitHub lists.
 
