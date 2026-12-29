@@ -1,5 +1,6 @@
 import * as repo from '../repository/agent.repository.ts';
 import * as github from './github.service.ts';
+import { mail } from './mail-identity.ts';
 
 export type State = 'checked' | 'ignored';
 export interface Row {
@@ -12,6 +13,8 @@ export interface Row {
     important: boolean;
     fresh: boolean;
     state: State | null;
+    /** Every key this row was ever marked under. Not sent to the page. */
+    aliases?: string[];
 }
 interface Report { kind: string; status: string; note: string; items: { section: string; title: string; summary?: string; priority?: string; url?: string; externalId?: string }[]; created_at: Date | string }
 interface Mark { key: string; state: State; handled_at: Date | string }
@@ -19,39 +22,59 @@ interface Mark { key: string; state: State; handled_at: Date | string }
 const DAY = 86_400_000;
 const time = (v: Date | string) => new Date(v).getTime();
 
-/** Reports come newest first, so the first sighting of a key is the current one. */
+interface Matter { row: Omit<Row, 'state' | 'fresh'>; names: Set<string>; aliases: Set<string>; answered: boolean; received: number; first: number }
+
+/** Reports come newest first, so the first sighting of a mail is the current one. */
+function mailRows(reports: Report[]) {
+    const byName = new Map<string, Matter>();
+    const matters: Matter[] = [];
+    for (const r of reports) {
+        for (const i of r.items) {
+            const m = mail(i);
+            if (!m) continue;
+            let matter = m.names.map((n) => byName.get(n)).find(Boolean);
+            if (!matter) {
+                const at = new Date(r.created_at).toISOString();
+                matter = { row: { key: m.names[0]!, group: 'reply', title: m.subject, detail: i.summary ?? '', url: i.url, at, important: i.priority === 'high' }, names: new Set(), aliases: new Set(), answered: m.answered, received: 0, first: time(at) };
+                matters.push(matter);
+            }
+            for (const n of m.names) { matter.names.add(n); byName.set(n, matter); }
+            for (const a of m.aliases) matter.aliases.add(a);
+            matter.received = Math.max(matter.received, m.received);
+            matter.first = Math.min(matter.first, time(r.created_at));
+        }
+    }
+    return matters.filter((m) => !m.answered);
+}
+
 export function rows(reports: Report[], marks: Mark[], git: github.Snapshot, now = Date.now()): Row[] {
     const marked = new Map(marks.map((m) => [m.key, m]));
     const out = new Map<string, Row>();
-    const answered = new Set<string>();
-    const add = (row: Omit<Row, 'state' | 'fresh'>, born: string, reopens: boolean) => {
-        if (out.has(row.key) || answered.has(row.key)) return;
-        const mark = marked.get(row.key);
-        // A pull request or workflow that moved after it was ticked off is news again.
-        const state = mark && !(reopens && time(row.at) > time(mark.handled_at)) ? mark.state : null;
-        out.set(row.key, { ...row, state, fresh: now - time(born) < DAY });
+    const add = (row: Omit<Row, 'state' | 'fresh'>, born: number, movedAt: number, aliases = [row.key]) => {
+        if (out.has(row.key)) return;
+        const mark = aliases.map((a) => marked.get(a)).filter((m) => m !== undefined).sort((a, b) => time(b.handled_at) - time(a.handled_at))[0];
+        // Something that moved after it was ticked off (a new mail, a pushed pull request) is news again.
+        const state = mark && !(movedAt > time(mark.handled_at)) ? mark.state : null;
+        out.set(row.key, { ...row, aliases, state, fresh: now - born < DAY });
     };
+    for (const m of mailRows(reports)) {
+        const born = m.received || m.first;
+        add({ ...m.row, at: new Date(born).toISOString() }, born, m.received, [...m.aliases]);
+    }
     // Suggestions age fast: only the newest mail run and the newest research run speak for them.
     const current = new Set([reports.find((r) => r.kind !== 'research'), reports.find((r) => r.kind === 'research')]);
     for (const r of reports) {
+        if (!current.has(r)) continue;
         const at = new Date(r.created_at).toISOString();
         for (const i of r.items) {
-            const base = { title: i.title, detail: i.summary ?? '', url: i.url, at, important: i.priority === 'high' };
-            if (i.section === 'email') {
-                // The link comes first: every run has it, only some send the message id.
-                const key = `mail:${i.url ?? i.externalId ?? i.title}`;
-                const found = /^(NEEDS YOU|DRAFT) · (.+)$/.exec(i.title);
-                if (found) add({ ...base, title: found[2]!, key, group: 'reply' }, at, false);
-                else if (i.title.startsWith('ANSWERED · ') && !out.has(key)) answered.add(key);
-            } else if (i.section !== 'problem' && i.section !== 'github' && current.has(r)) {
-                add({ ...base, key: `${i.section}:${i.title}`, group: 'also' }, at, false);
-            }
+            if (i.section === 'email' || i.section === 'problem' || i.section === 'github') continue;
+            add({ title: i.title, detail: i.summary ?? '', url: i.url, at, important: i.priority === 'high', key: `${i.section}:${i.title}`, group: 'also' }, time(at), 0);
         }
     }
     for (const group of ['pulls', 'issues'] as const) {
-        for (const p of git[group]) add({ key: p.url, group, title: p.title, detail: p.repo, url: p.url, at: p.at, important: false }, p.created ?? p.at, true);
+        for (const p of git[group]) add({ key: p.url, group, title: p.title, detail: p.repo, url: p.url, at: p.at, important: false }, time(p.created ?? p.at), time(p.at));
     }
-    for (const f of git.failing) add({ key: `run:${f.repo}/${f.workflow}`, group: 'failing', title: f.workflow, detail: f.repo, url: f.url, at: f.at, important: true }, f.at, true);
+    for (const f of git.failing) add({ key: `run:${f.repo}/${f.workflow}`, group: 'failing', title: f.workflow, detail: f.repo, url: f.url, at: f.at, important: true }, time(f.at), time(f.at));
     return [...out.values()];
 }
 
@@ -69,11 +92,18 @@ export async function overview() {
     // What could not be read is named, so an empty list is never mistaken for a quiet day.
     const unread = [...(latest && latest.status !== 'ok' && latest.note ? [latest.note] : []), ...(git.errors.length ? [`GitHub: ${git.errors.length} requests failed`] : [])];
     return {
-        rows: rows(reports, marks, git),
+        rows: rows(reports, marks, git).map(({ aliases: _aliases, ...row }) => row),
         counts: counts ? counts.title.slice('MAIL · '.length) : '',
         checkedAt: latest ? new Date(latest.created_at).toISOString() : null,
         alerts: git.alerts.length,
         github: git.configured,
         unread,
     };
+}
+
+/** Restoring a row has to drop the mark under every key it was saved with, or it stays ticked off. */
+export async function restore(key: string) {
+    const [reports, marks, git] = await Promise.all([repo.weekReports(), repo.handled(), snapshot()]);
+    const row = rows(reports, marks, git).find((r) => r.key === key);
+    for (const k of new Set([key, ...(row?.aliases ?? [])])) await repo.setHandled(k, null);
 }

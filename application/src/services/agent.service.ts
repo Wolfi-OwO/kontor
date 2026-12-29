@@ -4,6 +4,7 @@ import { ApiError } from '../lib/types.ts';
 import * as repo from '../repository/agent.repository.ts';
 import * as crm from '../repository/crm.repository.ts';
 import { audit } from '../repository/audit.repository.ts';
+import { mail, withoutRepeats } from './mail-identity.ts';
 
 /** No scope for delete, invoices, proposals or settings exists, so a token can never reach them. */
 export const SCOPES = ['leads:read', 'leads:write', 'tasks:write', 'reports:write', 'reports:research', 'reports:read'] as const;
@@ -78,10 +79,12 @@ export async function addReport(body: unknown, scopes: string[]) {
     const r = report.parse(body);
     const needed: Scope = r.kind === 'research' ? 'reports:research' : 'reports:write';
     if (!scopes.includes(needed)) throw new ApiError(403, `This token may not write ${r.kind} reports`);
+    const [earlier, marks] = await Promise.all([repo.weekReports(), repo.handled()]);
     const out = await withTransaction(async (db) => {
         const items = [];
-        for (const it of r.items) {
-            if (!it.externalId || (await repo.markSeen(db, it.section, it.externalId))) items.push(it);
+        for (const it of withoutRepeats(r.items, earlier, marks)) {
+            // A mail's id stays the same when the owner answers it, so "answered" must not count as seen.
+            if (mail(it) || !it.externalId || (await repo.markSeen(db, it.section, it.externalId))) items.push(it);
         }
         const id = await repo.insertReport(db, { kind: r.kind, status: r.status, note: r.note, items });
         return { id: Number(id), stored: items.length, skipped: r.items.length - items.length };

@@ -6,6 +6,8 @@ import { createToken, purge, revokeToken } from '../../src/repository/agent.repo
 import { createUser } from '../../src/repository/auth.repository.ts';
 import { hashPassword } from '../../src/lib/password.ts';
 import { resetDatabase } from '../common.ts';
+import { rows } from '../../src/services/overview.service.ts';
+import { withoutRepeats } from '../../src/services/mail-identity.ts';
 
 const tokens = { briefing: '', research: '', laptop: '' };
 const get = (path: string, token: string) => request(app).get(path).set('authorization', `Bearer ${token}`);
@@ -85,6 +87,34 @@ describe('reports', () => {
         await pool.query(`UPDATE agent_reports SET created_at = now() - interval '91 days'`);
         await purge();
         expect((await get('/api/agent/reports', tokens.laptop)).body).toEqual([]);
+    });
+});
+
+describe('one row per mail', () => {
+    const item = (url: string, externalId?: string, title = 'NEEDS YOU · Google (Gmail) · Security alert') =>
+        ({ section: 'email', title, url, ...(externalId ? { externalId } : {}) });
+    const run = (items: ReturnType<typeof item>[], created_at = '2026-12-28T06:00:00Z') => ({ kind: 'evening', status: 'ok', note: '', items, created_at });
+    const git = { configured: false, pulls: [], issues: [], failing: [], alerts: [], errors: [] };
+    const now = Date.parse('2026-12-29T18:00:00Z');
+    const later = run([item('https://x.example/new', undefined, 'NEEDS YOU · Google · Security alert')], '2026-12-29T18:00:00Z');
+    const earlier = run([item('https://x.example/old')]);
+
+    it('shows one mail once even when every run links it differently, and keeps an old tick', () => {
+        const marks = [{ key: 'mail:https://x.example/old', state: 'checked' as const, handled_at: '2026-12-28T10:00:00Z' }];
+        const out = rows([later, earlier], marks, git, now);
+        expect(out).toHaveLength(1);
+        expect(out[0]!.state).toBe('checked');
+    });
+
+    it('drops a repeat from a new report but keeps a newer mail and the answer to it', () => {
+        const first = run([item('https://x.example/a', 'gmail:t1@2026-12-28T05:00:00Z')]);
+        const again = item('https://x.example/b', 'gmail:t1@2026-12-28T05:00:00Z');
+        const newer = item('https://x.example/c', 'gmail:t1@2026-12-29T09:00:00Z');
+        const answered = item('https://x.example/d', 'gmail:t1@2026-12-28T05:00:00Z', 'ANSWERED · Google · Security alert');
+        expect(withoutRepeats([again, again], [first], [])).toEqual([]);
+        expect(withoutRepeats([newer, newer], [first], [])).toEqual([newer]);
+        expect(withoutRepeats([answered], [first], [])).toEqual([answered]);
+        expect(rows([run([newer], '2026-12-29T18:00:00Z'), first], [{ key: 'mail:google security alert', state: 'checked', handled_at: '2026-12-28T10:00:00Z' }], git, now)[0]!.state).toBeNull();
     });
 });
 

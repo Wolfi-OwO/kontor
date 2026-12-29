@@ -39,7 +39,7 @@ const mark = z.object({ key: z.string().min(1).max(600), state: z.enum(['checked
 export const setHandled = async (req: Request, res: Response) => {
     ownerOnly(req);
     const { key, state: next } = mark.parse(req.body);
-    await repo.setHandled(key, next);
+    await (next ? repo.setHandled(key, next) : overviewService.restore(key));
     res.status(204).end();
 };
 export const state = async (_req: Request, res: Response) => void res.json({ now: new Date().toISOString(), lastRuns: await repo.lastRuns() });
