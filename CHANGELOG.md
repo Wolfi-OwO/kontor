@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.35.0 - 2026-12-30
+
 - Kontor can be installed as an app; the shell opens offline, says when the server cannot be reached and when a newer version is ready. Signed-in data is never stored.
 - A double click no longer creates a record twice, and refused input names the field.
 - Keyboard: skip link, focus stays in the list after ticking a briefing, each screen has its own tab title.
