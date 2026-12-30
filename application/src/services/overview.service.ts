@@ -57,7 +57,11 @@ export function rows(reports: Report[], marks: Mark[], git: github.Snapshot, now
         const state = mark && !(movedAt > time(mark.handled_at)) ? mark.state : null;
         out.set(row.key, { ...row, aliases, state, fresh: now - born < DAY });
     };
+    // A mail asking to approve a release stays in the inbox long after the release went out.
+    const settled = (title: string) => /deployment review/i.test(title) && git.configured && !git.errors.length
+        && !git.waiting.some((w) => title.toLowerCase().includes(w.repo.toLowerCase()));
     for (const m of mailRows(reports)) {
+        if (settled(m.row.title)) continue;
         const born = m.received || m.first;
         add({ ...m.row, at: new Date(born).toISOString() }, born, m.received, [...m.aliases]);
     }
@@ -78,7 +82,7 @@ export function rows(reports: Report[], marks: Mark[], git: github.Snapshot, now
     return [...out.values()];
 }
 
-/** One page view costs GitHub three requests per repository, so an answer is kept for five minutes. */
+/** One page view costs GitHub four requests per repository, so an answer is kept for five minutes. */
 let cached: { at: number; value: Promise<github.Snapshot> } | undefined;
 function snapshot() {
     if (!cached || Date.now() - cached.at > 5 * 60_000) cached = { at: Date.now(), value: github.snapshot() };
