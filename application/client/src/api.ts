@@ -1,3 +1,4 @@
+import { t } from './i18n.ts';
 let csrf = '';
 export const setCsrf = (t: string) => { csrf = t; };
 
@@ -30,16 +31,36 @@ async function demoApi(path: string, method: string): Promise<any> {
     throw new ApiFail(404, 'This screen is not part of the demo.');
 }
 
-export async function api<T = any>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+/** Writes still on the way, so a double click or a repeated Enter cannot create the same record twice. */
+const inFlight = new Map<string, Promise<any>>();
+
+export function api<T = any>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+    if (!init.method || init.method === 'GET') return request<T>(path, init);
+    const key = `${init.method} ${path} ${JSON.stringify(init.body)}`;
+    let sent = inFlight.get(key);
+    if (!sent) inFlight.set(key, (sent = request<T>(path, init).finally(() => inFlight.delete(key))));
+    return sent;
+}
+
+async function request<T>(path: string, init: { method?: string; body?: unknown }): Promise<T> {
     if (DEMO && path !== '/version') return demoApi(path, init.method ?? 'GET');
     const res = await fetch(`/api${path}`, {
         method: init.method ?? 'GET', credentials: 'same-origin',
         headers: { ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}), ...(csrf ? { 'x-csrf-token': csrf } : {}) },
         body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+    }).catch(() => {
+        // No answer at all (offline, server down). The shell shows it; without this a page just stayed empty.
+        dispatchEvent(new Event('api-unreachable'));
+        throw new ApiFail(0, t('The server cannot be reached.'));
     });
+    dispatchEvent(new Event('api-reachable'));
     if (res.status === 204) return undefined as T;
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new ApiFail(res.status, data.error ?? `Error ${res.status}`, data.issues);
+    if (!res.ok) {
+        // "Invalid input" alone does not say which field to correct.
+        const field = data.issues?.[0]?.path?.join('.');
+        throw new ApiFail(res.status, `${data.error ?? `Error ${res.status}`}${field ? `: ${field}` : ''}`, data.issues);
+    }
     return data as T;
 }
 

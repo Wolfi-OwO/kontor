@@ -64,6 +64,8 @@ if (existsSync(webRoot)) {
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof ZodError) return void res.status(400).json({ error: 'Invalid input', issues: err.issues });
     if (err instanceof ApiError) return void res.status(err.status).json({ error: err.message });
+    // Postgres refuses a NUL byte in text (22021) and in jsonb (22P05): the input was wrong, not the server.
+    if (['22021', '22P05'].includes((err as { code?: string }).code ?? '')) return void res.status(400).json({ error: 'Invalid input' });
     // Database trigger refusals (immutable invoices etc.) are the caller's mistake, not a crash.
     if ((err as { code?: string }).code === 'P0001') return void res.status(409).json({ error: (err as Error).message });
     // body-parser rejects an oversized or malformed body with an http-errors object. Pen test 2026-12-23:

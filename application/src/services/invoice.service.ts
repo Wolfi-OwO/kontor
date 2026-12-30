@@ -103,7 +103,7 @@ export async function recordPayment(invoiceId: string, body: unknown, actor: str
         if (inv.kind !== 'invoice' || !['issued', 'sent', 'partially_paid'].includes(inv.status)) throw new ApiError(409, `A ${inv.status} document cannot receive a payment`);
         const paid = Number((await db.query('SELECT COALESCE(sum(amount_cents),0) AS s FROM payments WHERE invoice_id = $1', [invoiceId])).rows[0].s);
         const open = Number(inv.gross_cents) - paid;
-        if (p.amountCents > open) throw new ApiError(422, `The payment exceeds the open amount of ${open} cents`);
+        if (p.amountCents > open) throw new ApiError(422, `The payment exceeds the open amount of ${new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format(open / 100)}`);
         const payment = (await db.query('INSERT INTO payments (invoice_id, amount_cents, paid_on, method, reference) VALUES ($1,$2,$3,$4,$5) RETURNING id',
             [invoiceId, p.amountCents, p.paidOn, p.method, p.reference ?? null])).rows[0];
         const status = p.amountCents === open ? 'paid' : 'partially_paid';

@@ -59,6 +59,10 @@ describe('settings', () => {
         const r = await agent.put('/api/settings').set('x-csrf-token', csrf).send({ evil: 'x' });
         expect(r.status).toBe(400);
     });
+    it('answers a NUL byte with 400, not a crash', async () => {
+        expect((await agent.put('/api/settings').set('x-csrf-token', csrf).send({ city: 'a\u0000b' })).status).toBe(400);
+    });
+
     it('saves and clears the blockers', async () => {
         const r = await agent.put('/api/settings').set('x-csrf-token', csrf).send({
             legal_name: 'Test e.U.', street: 'Hauptplatz 1', postal_code: '9500', city: 'Villach',

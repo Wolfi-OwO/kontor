@@ -112,7 +112,7 @@ export function ProposalDetail() {
                         </div>))}
                     {draft && <button className="btn" onClick={() => setItems([...items, { description: '', quantityMilli: 1000, unitNetCents: 0, optional: false }])}>{t('Add price line')}</button>}
                     <dl className="kv" style={{ marginTop: 20 }}><dt>{t('Total net')}</dt><dd className="mono"><b>{eur(net)}</b></dd><dt>{t('Valid until')}</dt>
-                        <dd><input type="date" value={valid} disabled={!draft} onChange={(e) => setValid(e.target.value)} style={{ maxWidth: 170 }} /></dd></dl>
+                        <dd><input type="date" aria-label={t('Valid until')} value={valid} disabled={!draft} onChange={(e) => setValid(e.target.value)} style={{ maxWidth: 170 }} /></dd></dl>
                 </aside>
             </div>
         </>
