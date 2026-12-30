@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Kontor can be installed as an app; the shell opens offline, says when the server cannot be reached and when a newer version is ready. Signed-in data is never stored.
+- A double click no longer creates a record twice, and refused input names the field.
+- Keyboard: skip link, focus stays in the list after ticking a briefing, each screen has its own tab title.
+- The sign-in page on phones shows the product name; the first load shows a placeholder instead of a black screen.
+- The assistant lists only overdue invoices when asked for overdue ones; a too large payment is refused in euros, not cents.
+- A NUL byte in input is answered as invalid instead of a server error.
 - Website analysis reads pages in linear time and connects only to the address it checked.
 - Imported website addresses must be http or https; API answers are not cached and every address has a request ceiling.
 - Containers run without capabilities, CI downloads are pinned, and the image moved to Node 24.

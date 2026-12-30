@@ -33,8 +33,12 @@ export function templateAnswer(q: string, c: Ctx): string {
         return c.followUps.length ? `${c.followUps.length} thing${c.followUps.length === 1 ? '' : 's'} need you. First: ${c.followUps[0]!.title}. ${c.followUps[0]!.reason}` + (c.followUps[1] ? ` Then: ${c.followUps[1].title}.` : '') : 'Nothing is flagged today.';
     }
     if (/(overdue|unpaid|owe|offen|überfällig|zahlung|invoice|rechnung)/.test(s)) {
-        if (!c.openInvoices.length) return 'There are no open invoices.';
-        return c.openInvoices.map((i: any) => `${i.number} · ${i.name} · ${eur(Number(i.gross_cents) - Number(i.paid_cents))} open, due ${new Date(i.due_date).toLocaleDateString('de-AT')}`).join('\n');
+        // Asked for overdue ones, an invoice that is not due yet is the wrong answer.
+        const late = /(overdue|überfällig)/.test(s);
+        const today = new Date().toISOString().slice(0, 10);
+        const list = late ? c.openInvoices.filter((i: any) => new Date(i.due_date).toISOString().slice(0, 10) < today) : c.openInvoices;
+        if (!list.length) return late ? 'No invoice is overdue.' : 'There are no open invoices.';
+        return list.map((i: any) => `${i.number} · ${i.name} · ${eur(Number(i.gross_cents) - Number(i.paid_cents))} open, due ${new Date(i.due_date).toLocaleDateString('de-AT')}`).join('\n');
     }
     if (/(lead|score|hot|best|prospect|kunde)/.test(s)) {
         return c.topLeads.length ? 'Highest scored open leads:\n' + c.topLeads.map((l: any) => `${l.name} · score ${l.score} · ${l.stage.replace(/_/g, ' ')}`).join('\n') : 'No open lead has a score yet. Run an analysis on a lead first.';

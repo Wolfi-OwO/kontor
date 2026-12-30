@@ -13,3 +13,6 @@ installTooltips();
 function Root() { const locale = useLocale(); return <Fragment key={locale}><App /></Fragment>; }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><BrowserRouter basename={DEMO ? '/demo' : undefined}><Root /></BrowserRouter></StrictMode>);
+
+// The installable, offline-capable shell. Only in a build: in development a cache would hide edits.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => {});

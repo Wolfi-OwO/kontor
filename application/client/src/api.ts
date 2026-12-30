@@ -1,3 +1,4 @@
+import { t } from './i18n.ts';
 let csrf = '';
 export const setCsrf = (t: string) => { csrf = t; };
 
@@ -47,7 +48,12 @@ async function request<T>(path: string, init: { method?: string; body?: unknown 
         method: init.method ?? 'GET', credentials: 'same-origin',
         headers: { ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}), ...(csrf ? { 'x-csrf-token': csrf } : {}) },
         body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+    }).catch(() => {
+        // No answer at all (offline, server down). The shell shows it; without this a page just stayed empty.
+        dispatchEvent(new Event('api-unreachable'));
+        throw new ApiFail(0, t('The server cannot be reached.'));
     });
+    dispatchEvent(new Event('api-reachable'));
     if (res.status === 204) return undefined as T;
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {

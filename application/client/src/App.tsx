@@ -1,3 +1,4 @@
+import { ConnectionNotice } from './ConnectionNotice.tsx';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { api, setCsrf, DEMO } from './api.ts';
@@ -63,7 +64,7 @@ export function App() {
         const block = (e: MouseEvent) => { const a = (e.target as Element | null)?.closest?.('a[href^="/api/"]'); if (a) { e.preventDefault(); toast(t('PDFs and downloads are not part of the static demo.'), 'error'); } };
         document.addEventListener('click', block); return () => document.removeEventListener('click', block);
     }, []);
-    useEffect(() => { api('/auth/me').then((u) => { if (u) setCsrf(u.csrf); setUser(u ?? null); }, () => setUser(null)); }, []);
+    useEffect(() => { api('/auth/me').then((u) => { if (u) setCsrf(u.csrf); setUser(u ?? null); }, (e) => { if (e.status !== 0) setUser(null); }); }, []);
     // Each screen names itself in the tab, in history and to screen readers; the long title stays for the signed-out page.
     useEffect(() => {
         const items = NAV.flatMap((g) => g.items).filter(([to]) => (to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(to)));
@@ -77,11 +78,12 @@ export function App() {
     if (loc.pathname === '/impressum') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Impressum /></Suspense></>;
     if (loc.pathname === '/privacy') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Privacy /></Suspense></>;
     if (!DEMO && loc.pathname === '/demo' && user !== undefined) return <DemoEntry onDone={(u) => setUser(u)} signedIn={Boolean(user)} />;
-    if (user === undefined) return <p className="boot">{t('Loading')}…</p>;
+    if (user === undefined) return <><ConnectionNotice /><p className="boot">{t('Loading')}…</p></>;
     if (!user) return <Login onDone={(u) => setUser(u)} />;
     return (
         <div className={`shell${open ? ' drawer' : ''}`}>
             <a className="skip-link" href="#main">{t('Skip to content')}</a>
+            <ConnectionNotice />
             <header className="topbar">
                 <button className="icon-btn" aria-label={open ? t('Close menu') : t('Open menu')} aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /></button>
                 <span className="brand"><Mark />Kontor</span>
