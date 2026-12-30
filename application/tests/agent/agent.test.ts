@@ -94,7 +94,7 @@ describe('one row per mail', () => {
     const item = (url: string, externalId?: string, title = 'NEEDS YOU · Google (Gmail) · Security alert') =>
         ({ section: 'email', title, url, ...(externalId ? { externalId } : {}) });
     const run = (items: ReturnType<typeof item>[], created_at = '2026-12-28T06:00:00Z') => ({ kind: 'evening', status: 'ok', note: '', items, created_at });
-    const git = { configured: false, pulls: [], issues: [], failing: [], alerts: [], errors: [] };
+    const git = { configured: false, pulls: [], issues: [], failing: [], waiting: [], alerts: [], errors: [] };
     const now = Date.parse('2026-12-29T18:00:00Z');
     const later = run([item('https://x.example/new', undefined, 'NEEDS YOU · Google · Security alert')], '2026-12-29T18:00:00Z');
     const earlier = run([item('https://x.example/old')]);
@@ -104,6 +104,14 @@ describe('one row per mail', () => {
         const out = rows([later, earlier], marks, git, now);
         expect(out).toHaveLength(1);
         expect(out[0]!.state).toBe('checked');
+    });
+
+    it('lists a release approval only while GitHub is still waiting for it', () => {
+        const mails = run([item('https://x.example/r', undefined, 'NEEDS YOU · GitHub · Deployment review in o/burrow')]);
+        const live = { ...git, configured: true };
+        expect(rows([mails], [], live, now)).toEqual([]);
+        expect(rows([mails], [], { ...live, waiting: [{ repo: 'burrow', workflow: 'Release', url: 'https://x.example', at: '2026-12-29T00:00:00Z' }] }, now)).toHaveLength(1);
+        expect(rows([mails], [], { ...live, errors: ['burrow approvals: 500'] }, now)).toHaveLength(1);
     });
 
     it('drops a repeat from a new report but keeps a newer mail and the answer to it', () => {

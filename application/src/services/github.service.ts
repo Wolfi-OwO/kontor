@@ -8,6 +8,8 @@ import { config } from '../config/index.ts';
 export interface Snapshot {
     configured: boolean;
     failing: { repo: string; workflow: string; url: string; at: string }[];
+    /** Release approvals that are still wanted: the newest run of a workflow, stopped at a protected environment. */
+    waiting: { repo: string; workflow: string; url: string; at: string }[];
     pulls: { repo: string; title: string; url: string; at: string; created?: string }[];
     issues: { repo: string; title: string; url: string; at: string; created?: string }[];
     alerts: { repo: string; severity: string; summary: string; url: string }[];
@@ -26,7 +28,7 @@ async function get<T>(path: string, token: string): Promise<T> {
 }
 
 export async function snapshot(token = config.githubReadToken, ignored = config.githubIgnoredRepos): Promise<Snapshot> {
-    const out: Snapshot = { configured: !!token, failing: [], pulls: [], issues: [], alerts: [], errors: [] };
+    const out: Snapshot = { configured: !!token, failing: [], waiting: [], pulls: [], issues: [], alerts: [], errors: [] };
     if (!token) return out;
     let repos: any[];
     try {
@@ -53,6 +55,17 @@ export async function snapshot(token = config.githubReadToken, ignored = config.
                     if (seen.has(w.workflow_id)) continue; // newest first: only the latest result of each workflow counts
                     seen.add(w.workflow_id);
                     if (w.conclusion === 'failure') out.failing.push({ repo: r.name, workflow: w.name, url: w.html_url, at: w.updated_at });
+                }
+            }),
+            part(`${r.name} approvals`, async () => {
+                // All branches and states: a release runs on a tag, and an older run left waiting is not wanted
+                // any more once a newer one of the same workflow exists.
+                const { workflow_runs } = await get<{ workflow_runs: any[] }>(`/repos/${r.full_name}/actions/runs?per_page=50`, token);
+                const seen = new Set<number>();
+                for (const w of workflow_runs) {
+                    if (seen.has(w.workflow_id)) continue;
+                    seen.add(w.workflow_id);
+                    if (w.status === 'waiting') out.waiting.push({ repo: r.name, workflow: w.name, url: w.html_url, at: w.updated_at });
                 }
             }),
             part(`${r.name} issues`, async () => {

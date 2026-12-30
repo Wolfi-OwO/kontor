@@ -28,12 +28,15 @@ describe('GitHub snapshot', () => {
             if (url.includes('/actions/runs')) return reply({ workflow_runs: [
                 { workflow_id: 1, name: 'CI', conclusion: 'success', html_url: 'u', updated_at: 't' },
                 { workflow_id: 1, name: 'CI', conclusion: 'failure', html_url: 'u', updated_at: 't' },
-                { workflow_id: 2, name: 'Deploy', conclusion: 'failure', html_url: 'u2', updated_at: 't' }] });
+                { workflow_id: 2, name: 'Deploy', conclusion: 'failure', html_url: 'u2', updated_at: 't' },
+                { workflow_id: 2, name: 'Deploy', status: 'waiting', html_url: 'stale', updated_at: 't' },
+                { workflow_id: 3, name: 'Release', status: 'waiting', html_url: 'w', updated_at: 't' }] });
             if (url.includes('/issues')) return reply([{ title: 'bug', html_url: 'i', updated_at: 't' }, { title: 'change', html_url: 'p', updated_at: 't', pull_request: {} }]);
             return reply({ message: 'no' }, 403);
         }));
         const s = await snapshot('token');
         expect(s.failing.map((x) => x.workflow)).toEqual(['Deploy']);
+        expect(s.waiting.map((x) => x.workflow)).toEqual(['Release']); // the older waiting Deploy is superseded
         expect([s.issues[0]!.title, s.pulls[0]!.title]).toEqual(['bug', 'change']);
         expect(s.errors).toEqual(['a alerts: GitHub 403: no']);
     });

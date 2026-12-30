@@ -9,7 +9,7 @@ import { rows } from '../../src/services/overview.service.ts';
 import { resetDatabase } from '../common.ts';
 
 const now = Date.parse('2026-12-27T12:00:00Z');
-const quiet = { configured: true, failing: [], pulls: [], issues: [], alerts: [], errors: [] };
+const quiet = { configured: true, failing: [], waiting: [], pulls: [], issues: [], alerts: [], errors: [] };
 const email = (title: string, url = 'https://mail.example.test/1') => ({ section: 'email', title, summary: '', url });
 const run = (created_at: string, items: unknown[], kind = 'morning') => ({ kind, status: 'ok', note: '', items: items as never, created_at });
 
