@@ -64,14 +64,24 @@ export function App() {
         document.addEventListener('click', block); return () => document.removeEventListener('click', block);
     }, []);
     useEffect(() => { api('/auth/me').then((u) => { if (u) setCsrf(u.csrf); setUser(u ?? null); }, () => setUser(null)); }, []);
+    // Each screen names itself in the tab, in history and to screen readers; the long title stays for the signed-out page.
+    useEffect(() => {
+        const items = NAV.flatMap((g) => g.items).filter(([to]) => (to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(to)));
+        if (!user || !items.length) return;
+        const before = document.title;
+        document.title = `${t(items[0]![1])} · Kontor`;
+        return () => { document.title = before; };
+    }, [loc.pathname, user]);
+
     // The same appearance control as inside the app, so the theme can be changed (and is visibly shared) on every page.
     if (loc.pathname === '/impressum') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Impressum /></Suspense></>;
     if (loc.pathname === '/privacy') return <><div className="corner-picker"><Picker /></div><Suspense fallback={null}><Privacy /></Suspense></>;
     if (!DEMO && loc.pathname === '/demo' && user !== undefined) return <DemoEntry onDone={(u) => setUser(u)} signedIn={Boolean(user)} />;
-    if (user === undefined) return null;
+    if (user === undefined) return <p className="boot">{t('Loading')}…</p>;
     if (!user) return <Login onDone={(u) => setUser(u)} />;
     return (
         <div className={`shell${open ? ' drawer' : ''}`}>
+            <a className="skip-link" href="#main">{t('Skip to content')}</a>
             <header className="topbar">
                 <button className="icon-btn" aria-label={open ? t('Close menu') : t('Open menu')} aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /></button>
                 <span className="brand"><Mark />Kontor</span>
@@ -93,7 +103,7 @@ export function App() {
                 </nav>
             </aside>
             <AccountMenu email={user.email} role={user.role} picture={user.avatar} onSignOut={async () => { await api('/auth/logout', { method: 'POST' }); setUser(null); }} />
-            <main className="main" key={loc.pathname}>
+            <main className="main" id="main" tabIndex={-1} key={loc.pathname}>
                 {user.role === 'viewer' && <p className="demo-note" role="note"><b>{t('Demo.')}</b> {t('Fictional data, read-only. Nothing you click is saved or sent.')}</p>}
                 <ErrorBoundary resetKey={loc.pathname}><Suspense fallback={<Skeleton />}><Routes>
                     <Route path="/" element={<Dashboard />} />
@@ -164,7 +174,8 @@ function Login({ onDone }: { onDone: (u: { email: string; role?: string }) => vo
                     try { const u = await api('/auth/login', { method: 'POST', body: { email: f.get('email'), password: f.get('password') } }); setCsrf(u.csrf); onDone(u); }
                     catch (x) { setErr((x as Error).message); }
                 }}>
-                    <div><h2>{t('Sign in')}</h2><p className="sub">{demo ? t('This is a demo with fictional data.') : t('Welcome back.')}</p></div>
+                    <div><div className="brand login-brand"><Mark />Kontor</div>
+<h2>{t('Sign in')}</h2><p className="sub">{demo ? t('This is a demo with fictional data.') : t('Welcome back.')}</p></div>
                     {demo ? (
                         <button className="btn primary big" type="button" disabled={busy} onClick={async () => { setBusy(true); try { const u = await api('/auth/demo', { method: 'POST' }); setCsrf(u.csrf); onDone(u); } catch (x) { setErr((x as Error).message); setBusy(false); } }}>{busy ? t('Opening') : t('Open the demo')}</button>
                     ) : (<>

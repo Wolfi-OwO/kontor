@@ -441,6 +441,7 @@ export const de: Record<string, string> = {
  "Drafts": "Entwürfe",
  "Declined": "Abgelehnt",
  "Proposal": "Angebot",
+ "Skip to content": "Zum Inhalt springen",
  "Valid until": "Gültig bis",
  "no price yet": "noch kein Preis",
  "Saved.": "Gespeichert.",

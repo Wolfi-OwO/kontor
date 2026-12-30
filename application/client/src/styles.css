@@ -1005,3 +1005,10 @@ dialog.fb[open] { animation: fb-in 220ms var(--ease-out); }
     .briefs .feed li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .briefs .feed li > span:last-child { text-align: left; }
 }
+
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 100; padding: 10px 16px; border-radius: 8px; background: var(--surface, #15161a); color: inherit; border: 1px solid currentColor; transform: translateY(-200%); }
+.skip-link:focus-visible { transform: none; }
+.main:focus, .over-group h2:focus:not(:focus-visible) { outline: none; }
+.boot { margin: 0; min-height: 60vh; display: grid; place-items: center; opacity: .7; }
+.login-card .login-brand { padding: 0 0 6px; }
+@media (min-width: 900px) { .login-card .login-brand { display: none; } }

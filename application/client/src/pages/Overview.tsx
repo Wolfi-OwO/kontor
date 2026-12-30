@@ -20,6 +20,7 @@ const when = (iso: string) => new Date(iso).toLocaleString(getLocale() === 'de' 
 export function Overview() {
     const [data, setData] = useState<Data>();
     const [error, setError] = useState(false);
+    const [said, setSaid] = useState('');
     const load = () => { setError(false); api<Data>('/overview').then(setData).catch(() => setError(true)); };
     useEffect(load, []);
 
@@ -32,10 +33,22 @@ export function Overview() {
         put(row.key, state);
         api('/overview/handled', { method: 'POST', body: { key: row.key, state } }).catch((e: Error) => { put(row.key, row.state); toast(DEMO ? t(e.message) : t('That could not be saved.'), 'error'); });
     };
+    /** The ticked row disappears and would take keyboard focus with it: hand focus to the row that moves up, or to the group heading. */
+    const tick = (button: HTMLElement, row: Row, state: 'checked' | 'ignored') => {
+        const section = button.closest('section')!;
+        const at = [...section.querySelectorAll('li')].indexOf(button.closest('li')!);
+        mark(row, state);
+        setSaid(`${t(state === 'checked' ? 'Checked' : 'Ignored')}: ${row.title}`);
+        requestAnimationFrame(() => {
+            const rows = section.querySelectorAll('li');
+            (rows[Math.min(at, rows.length - 1)]?.querySelector<HTMLElement>('button') ?? section.querySelector('h2'))?.focus();
+        });
+    };
     const handled = data.rows.filter((r) => r.state);
 
     return (
         <div className="over">
+            <p className="sr-only" role="status">{said}</p>
             {data.checkedAt && <p className="muted small">{t('Mail last checked {when}', { when: when(data.checkedAt) })}{data.counts && `, ${data.counts}`}</p>}
             {data.unread.length > 0 && <p className="notice">{t('Not everything could be read: {what}', { what: data.unread.join(' ') })}</p>}
             {GROUPS.map((g) => {
@@ -43,7 +56,7 @@ export function Overview() {
                 if (!open.length && !g.empty) return null;
                 return (
                     <section key={g.id} className="over-group">
-                        <h2><span style={{ color: `var(--c-${g.hue})` }}><Icon name={g.icon} /></span>{t(g.title)}{open.length > 0 && <span className="muted mono">{open.length}</span>}</h2>
+                        <h2 tabIndex={-1}><span style={{ color: `var(--c-${g.hue})` }}><Icon name={g.icon} /></span>{t(g.title)}{open.length > 0 && <span className="muted mono">{open.length}</span>}</h2>
                         {!open.length ? <p className="muted over-none">{t(g.empty!)}</p> : (
                             <ul>{open.map((r) => (
                                 <li key={r.key}>
@@ -54,8 +67,8 @@ export function Overview() {
                                     </div>
                                     <div className="over-do">
                                         {r.url && <a className={g.id === 'reply' ? 'btn primary' : 'btn'} href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`${g.id === 'reply' ? t('Answer') : t('View')}: ${r.title}`}>{g.id === 'reply' ? t('Answer') : t('View')}</a>}
-                                        <button type="button" className="btn" onClick={() => mark(r, 'checked')} aria-label={`${t('Checked')}: ${r.title}`}>{t('Checked')}</button>
-                                        <button type="button" className="btn quiet" onClick={() => mark(r, 'ignored')} aria-label={`${t('Ignore')}: ${r.title}`}>{t('Ignore')}</button>
+                                        <button type="button" className="btn" onClick={(e) => tick(e.currentTarget, r, 'checked')} aria-label={`${t('Checked')}: ${r.title}`}>{t('Checked')}</button>
+                                        <button type="button" className="btn quiet" onClick={(e) => tick(e.currentTarget, r, 'ignored')} aria-label={`${t('Ignore')}: ${r.title}`}>{t('Ignore')}</button>
                                     </div>
                                 </li>))}</ul>)}
                     </section>);
