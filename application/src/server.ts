@@ -52,7 +52,13 @@ app.use('/api', router);
 // In the container the built frontend sits next to the API; in development Vite serves it and proxies /api.
 const webRoot = fileURLToPath(new URL('../client/dist', import.meta.url));
 if (existsSync(webRoot)) {
-    app.use(express.static(webRoot, { index: false, maxAge: '1h' }));
+    const hashed = path.join(webRoot, 'assets') + path.sep;
+    // Vite puts a content hash into every name under assets/, so a browser never has to ask again.
+    app.use(express.static(webRoot, {
+        index: false,
+        maxAge: '1h',
+        setHeaders: (res, file) => { if (file.startsWith(hashed)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); },
+    }));
     // Only the landing page ("/") may be indexed. Every other route is the app, the demo or a login step, so it carries noindex as a header
     // (the shell HTML is the same file for all of them, which is why this cannot live in a meta tag).
     app.get(/^\/(?!api\/).*/, (req, res) => {
