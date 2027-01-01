@@ -19,7 +19,8 @@
     "@radix-ui/react-select": "^2.5.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "tsx": "^4.23.18"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",
