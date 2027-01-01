@@ -20,7 +20,7 @@ export function Footer() {
     return (
         <footer className="app-footer">
             <div className="app-footer-grid">
-                <p className="footer-copy"><span className="nowrap"><span className="mono">© {new Date().getFullYear()}</span> Woofi-Developments</span><span className="nowrap footer-rights">{t('All Rights Reserved.')}</span></p>
+                <p className="footer-copy"><span className="nowrap"><span className="mono">© 2026–{new Date().getFullYear()}</span> Woofi-Developments</span><span className="nowrap footer-rights">{t('All Rights Reserved.')}</span></p>
                 <div className="footer-build">{b?.repositoryUrl ? <a className="build-chip-link" href={b.repositoryUrl} target="_blank" rel="noopener noreferrer">{chip}</a> : chip}</div>
                 <ul className="footer-links" aria-label={t('Legal and contact')}>
                     <li><a href="https://status.woofi-developments.at" className="footer-link"><span className="live-dot" />{t('Status')}</a></li>
